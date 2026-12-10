@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.20.0';
+const VERSION='v0.20.1';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -541,7 +541,7 @@ function jRender(){if(!CANDS.length)return;const ri=S.jroom||0,c=jCur(ri),ph=jPh
   $('jRooms').innerHTML=JR.map((x,i)=>{const q=jCur(i),qp=jPh(q),qv=qp==='open'?jVis(q):q.st.parts,real=qv.filter(p=>p.real).length,mine=qv.some(p=>p.me);
     return `<button class="ghost${ri===i?' on':''}${real?' hasreal':''}" data-jr="${i}">${x.n} <span class="mute">${rLim(x)}</span><small class="jrl">${fm(jPot(qv))} · ${qp==='open'?jItems(qv)+'/'+JMAX:'losuje'}${real?` · 👥 ${real}`:''}${mine?' · ⭐ ty':''}</small></button>`}).join('');
   $('jPot').textContent=fm(P);$('jCnt').textContent=`${n}/${JMAX} skinów · ${vis.length} graczy`;
-  const left=JMAX-n,win=ph!=='open'?jWin(ri,c):null;
+  const left=JMAX-n,win=ph==='done'?jWin(ri,c):null;
   $('jTimer').textContent=ph==='spin'?'🎰 Losowanie…':ph==='done'?`🏆 ${win.real?'⭐ ':''}${win.name}`:`🎯 Zostało ${left} miejsc`;$('jTimer').className='big'+(ph==='open'&&left<=8?' hot':'');
   $('jBar').innerHTML=P?vis.map(p=>`<i style="flex:${p.v};background:${p.col}"></i>`).join(''):'';
   $('jPlayers').innerHTML=vis.length?vis.slice().sort((a,b)=>(!!b.real-!!a.real)||(b.v-a.v)).map(p=>`<div class="${p.me?'me ':''}${p.real?'real':''}${win&&win===p?' win':''}"><i style="background:${p.col}"></i><span>${p.real?'<b class="rtag">GRACZ</b> ':'🤖 '}${esc(p.name)}${p.me?' (ty)':''} · ${p.items.length} skin.</span><b>${fm(p.v)}</b><span class="mute">${P?(p.v/P*100).toFixed(1):0}%</span></div>`).join(''):'<span class="mute">Pusta pula – wrzuć skiny jako pierwszy. Każdy wpłaca raz na rundę, maks. 10 skinów. Losowanie startuje przy 50 skinach – wrzuć ostatnie i zasnajp boty! Rundy są wspólne dla wszystkich graczy. Kasyno bierze 5%.</span>';
