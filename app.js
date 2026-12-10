@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.10.0';
+const VERSION='v0.11.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -15,8 +15,9 @@ const WORD=['FN','MW','FT','WW','BS'],WLO=[0,.07,.15,.38,.45],WHI=[.07,.15,.38,.
 const WFULL={FN:'Factory New',MW:'Minimal Wear',FT:'Field-Tested',WW:'Well-Worn',BS:'Battle-Scarred',V:'Vanilla'};
 const DEF=[.05,.3,1.5,6,120,.02,.03];
 const BM=[null,[1,2,2.5,3,3],[1,3,4,5,6]];
-const BMUL=[1,1.25,1.6,2],SUR=[0,.25,.6,1];
-const boostLvl=()=>(typeof cur!=='undefined'&&cur!=null&&D&&D.cases[cur]&&D.cases[cur].kind==='custom')?0:(S.bl|0);
+const BMUL=[1,1.25,1.6,2],SUR=[0,.25,.6,1],BMUL2=[1,1.5,2.5,4],TOK_MAX=1000;
+const boostKind=()=>{const cs=(typeof cur!=='undefined'&&cur!=null&&D)?D.cases[cur]:null,k=cs?(cs.kind||'case'):(typeof ckind!=='undefined'?ckind:'case');return k==='custom'?'none':k==='case'?'c':'o'};
+const boostLvl=()=>{const k=boostKind();return k==='none'?0:k==='c'?(S.bl|0):(S.bl2|0)};
 function odds(){const b=boostLvl();if(!b)return ODDS;const w=ODDS.map((o,t)=>o*(t>=2?BMUL[b]:1)),sum=w.reduce((a,c)=>a+c,0);return w.map(x=>Math.round(x/sum*10000)/100)}
 const KEY='casepersec-v2';
 const BASE={nick:'',money:5,cl:0,al:0,cr:0,inv:[],opened:0,clicks:0,best:null,uid:1,xp:0,lvl:1,ach:{},daily:{last:'',streak:0},last:0,st:{oCus:0,contracts:0,upgrades:0,bets:0,upW:0,upL:0,spent:0,knives:0,cov:0,dry:0,maxDry:0,dryC:0,maxDryC:0,crits:0,clkM:0,play:0,sold:0,casIn:0,casOut:0,crBest:0,bjH:0,bjW:0,bj21:0,jackW:0,rouG:0,oCase:0,oSt:0,oSv:0,oCol:0,stD:0,conK:0,misD:0,maxStreak:0},boost:{until:0,lvl:0},mis:null,got:{},cdone:{},jroom:0,unl:{},tok:0,bp:null,bl:0};
@@ -46,7 +47,8 @@ const vanilla=n=>n.startsWith('★')&&!n.includes(' | ');
 const isNW=n=>vanilla(n)||!!(D&&D.skins[n]&&D.skins[n].nw);
 const isSt=n=>!!(D&&D.skins[n]&&D.skins[n].k==='st');
 const keyOf=cs=>cs.key??D.key;
-const oneCost=cs=>r2((cs.price+keyOf(cs))*(1+SUR[boostLvl()]));
+// skrzynki: stała dopłata; pamiątki/kolekcje/kapsuły: dopłata = wzrost średniej wartości dropu ×1,1 (zawsze trochę na minus)
+const oneCost=cs=>{const b=boostLvl(),base=cs.price+keyOf(cs);if(!b)return r2(base);if(kindOf(cs)==='case')return r2(base*(1+SUR[b]));const e0=evOf(cs,0),e1=evOf(cs,b);return r2(base*(1+(e0>0?(e1/e0-1)*1.1:0)))};
 const wearOf=f=>WORD[Math.min(4,WHI.findIndex(h=>f<h)<0?4:WHI.findIndex(h=>f<h))];
 function floatIn(n,w){const sk=D.skins[n];if(w==='V')return null;const i=WORD.indexOf(w);let lo=Math.max(WLO[i],sk.min),hi=Math.min(WHI[i],sk.max);if(lo>=hi){lo=sk.min;hi=sk.max}return lo+Math.random()*(hi-lo)}
 function priceOf(it){
@@ -62,13 +64,13 @@ const kindOf=cs=>cs.kind||'case';
 // wartość oczekiwana zawartości (bez podkręcenia) – na tej podstawie wyceniamy pamiątki i kolekcje
 function expPrice(n,sv){const sk=D.skins[n];if(isNW(n))return priceOf({n,w:'V',sv,r:sk.r});const lo=sk.min,hi=Math.max(sk.max,lo+1e-6);let e=0;
   for(let i=0;i<5;i++){const ov=Math.max(0,Math.min(hi,WHI[i])-Math.max(lo,WLO[i]))/(hi-lo);if(ov>0)e+=ov*priceOf({n,w:WORD[i],sv:sv&&!!sk.v,r:sk.r})}return e}
-function evOf(cs){const sv=kindOf(cs)==='souvenir',ts=[...new Set(cs.items.map(n=>D.skins[n].r))].sort((a,b)=>RK(a)-RK(b));
-  const w=ts.map((t,k)=>Math.pow(.2,k)),sum=w.reduce((a,c)=>a+c,0);let ev=0;
-  ts.forEach((t,k)=>{const its=cs.items.filter(n=>D.skins[n].r===t);ev+=w[k]/sum*its.reduce((a,n)=>a+expPrice(n,sv),0)/its.length});return ev}
+function evOf(cs,b=0){cs._ev=cs._ev||{};if(cs._ev[b]!=null)return cs._ev[b];const sv=kindOf(cs)==='souvenir',ts=[...new Set(cs.items.map(n=>D.skins[n].r))].sort((a,b)=>RK(a)-RK(b));
+  const w=ts.map((t,k)=>Math.pow(.2,k)*(b&&k>=ts.length-2?BMUL2[b]:1)),sum=w.reduce((a,c)=>a+c,0);let ev=0;
+  ts.forEach((t,k)=>{const its=cs.items.filter(n=>D.skins[n].r===t);ev+=w[k]/sum*its.reduce((a,n)=>a+expPrice(n,sv),0)/its.length});return cs._ev[b]=ev}
 function oddsFor(cs){
   if(kindOf(cs)==='case'){const od=odds().slice();if(!cs.rare.length)od[4]=0;return od.map((p,t)=>({t,p})).filter(x=>x.p>0)}
   const ts=[...new Set(cs.items.map(n=>D.skins[n].r))].sort((a,b)=>RK(a)-RK(b)),b=boostLvl();
-  const w=ts.map((t,k)=>Math.pow(.2,k)*(b&&k>=ts.length-2?BMUL[b]:1)),sum=w.reduce((a,c)=>a+c,0);
+  const w=ts.map((t,k)=>Math.pow(.2,k)*(b&&k>=ts.length-2?BMUL2[b]:1)),sum=w.reduce((a,c)=>a+c,0);
   return ts.map((t,k)=>({t,p:Math.round(w[k]/sum*10000)/100}));
 }
 function roll(cs){
@@ -114,7 +116,7 @@ function renderTop(){
   $('u2').textContent=fm(c2());$('u2').disabled=S.money<c2();$('u2d').textContent=`Poz. ${S.al} → ${fm(r2((S.al+1)*0.08*mult()))}/s`;
   const m3=c3();$('u3').textContent=m3===Infinity?'MAX':fm(m3);$('u3').disabled=S.money<m3;$('u3d').textContent=`${(critCh()*100).toFixed(1).replace('.0','')}% szans na ×${CRITX}${S.cr<10?` → ${(Math.min(.25,(S.cr+1)*.025)*100).toFixed(1).replace('.0','')}%`:''}`;
   $('m1').textContent=S.opened;$('m2').textContent=S.clicks;$('m3').textContent=fm(invVal());
-  if(cur!=null&&D){const one=oneCost(D.cases[cur]),cost=r2(one*cnt);$('openBtn').textContent=spinning?'Losowanie…':`Otwórz ${cnt>1?cnt+'× ':''}· `+fm(cost);$('cvCost').innerHTML=(keyOf(D.cases[cur])?`Skrzynka <b>${fm(D.cases[cur].price)}</b> + klucz <b>${fm(D.key)}</b>${boostLvl()?` + 🔥 ${Math.round(SUR[boostLvl()]*100)}%`:''} = <b>${fm(one)}</b>`:`${({souvenir:'Pakiet',collection:'Kolekcja',custom:'Skrzynka'})[kindOf(D.cases[cur])]||'Kapsuła'} <b>${fm(one)}</b>${boostLvl()?` (z 🔥 +${Math.round(SUR[boostLvl()]*100)}%)`:''} · bez klucza${D.cases[cur].ev?` · cena wg zawartości (średnio wypada ${fm(D.cases[cur].ev)})`:''}`)+(cnt>1?` · ×${cnt} = <b>${fm(cost)}</b>`:'');$('openBtn').disabled=spinning||S.money<cost;const tk=$('tokBtn');tk.hidden=!(S.tok>0)||kindOf(D.cases[cur])==='custom';tk.textContent=`🎟️ Żeton (${S.tok|0})`;tk.disabled=spinning}
+  if(cur!=null&&D){const one=oneCost(D.cases[cur]),cost=r2(one*cnt);$('openBtn').textContent=spinning?'Losowanie…':`Otwórz ${cnt>1?cnt+'× ':''}· `+fm(cost);$('cvCost').innerHTML=(keyOf(D.cases[cur])?`Skrzynka <b>${fm(D.cases[cur].price)}</b> + klucz <b>${fm(D.key)}</b>${boostLvl()?` + 🔥 ${Math.round(SUR[boostLvl()]*100)}%`:''} = <b>${fm(one)}</b>`:`${({souvenir:'Pakiet',collection:'Kolekcja',custom:'Skrzynka'})[kindOf(D.cases[cur])]||'Kapsuła'} <b>${fm(one)}</b>${boostLvl()?` (z 🍀 +${Math.round((one/(D.cases[cur].price+keyOf(D.cases[cur]))-1)*100)}%)`:''} · bez klucza${D.cases[cur].ev?` · cena wg zawartości (średnio wypada ${fm(D.cases[cur].ev)})`:''}`)+(cnt>1?` · ×${cnt} = <b>${fm(cost)}</b>`:'');$('openBtn').disabled=spinning||S.money<cost;const tk=$('tokBtn');tk.hidden=!(S.tok>0)||kindOf(D.cases[cur])==='custom';tk.textContent=`🎟️ Żeton (${S.tok|0})${D.cases[cur].price+keyOf(D.cases[cur])>TOK_MAX?' – pokrywa '+fm(TOK_MAX):''}`;tk.disabled=spinning}
   if(worth()>=1000)ach('k1');
 }
 let pane='click';
@@ -170,9 +172,9 @@ function renderCases(){
   $('cases').innerHTML=list.map(({c,i})=>unlocked(c)?`<button class="case" data-ci="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><span>${fm(c.price)}</span><small class="mute" style="font-size:11px">${keyOf(c)?'+ 🔑 klucz '+fm(D.key):'bez klucza'}</small></button>`
     :`<button class="case locked" data-lk="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><div class="lockb">🔒 ${badge(c.lv)}</div><span>poziom ${c.lv}</span></button>`).join('');
 }
-$('caseTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ckind=b.dataset.k;document.querySelectorAll('#caseTabs button').forEach(x=>x.classList.toggle('on',x===b));renderCases()});
+$('caseTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ckind=b.dataset.k;document.querySelectorAll('#caseTabs button').forEach(x=>x.classList.toggle('on',x===b));renderCases();renderBoostBtn()});
 $('cases').addEventListener('click',e=>{const l=e.target.closest('[data-lk]');if(l){const c=D.cases[+l.dataset.lk];toast(`🔒 Odblokujesz na poziomie ${c.lv} (${RANKS[rankI(c.lv)][0]})`,2600);return}const b=e.target.closest('[data-ci]');if(b)openView(+b.dataset.ci)});
-function renderOdds(){if(cur==null)return;if(D.cases[cur].kind==='custom'){const cs=D.cases[cur];$('odds').innerHTML=`<span style="--rc:#ffd24a">⭐ Skrzynka gracza ${esc(cs.nick)}</span><span style="--rc:#3ddc84">Cena = średnia wartość dropu ${fm(cs.ev)} + 10%</span><span style="--rc:#8a93a6">${nf(cs.opens)} otwarć</span>`;return}const cs=D.cases[cur],od=oddsFor(cs),b=boostLvl(),cp=collProg(cs);$('odds').innerHTML=(b?'<span style="--rc:#ff8a3c">🔥 Podkręcone!</span>':'')+od.map(o=>`<span style="--rc:${RC[o.t]}">${RN[o.t]} ${o.p}%${b&&RK(o.t)>=4?' ↑':''}</span>`).join('')+(kindOf(cs)==='case'?'<span style="--rc:#cf6a32">StatTrak™ 10%</span>':kindOf(cs)==='souvenir'?'<span style="--rc:#ffd24a">Wszystko jako Souvenir</span>':'')+`<span style="--rc:#3ddc84">📚 Kolekcja ${cp.have}/${cp.total}</span>`}
+function renderOdds(){if(cur==null)return;if(D.cases[cur].kind==='custom'){const cs=D.cases[cur];$('odds').innerHTML=`<span style="--rc:#ffd24a">⭐ Skrzynka gracza ${esc(cs.nick)}</span><span style="--rc:#3ddc84">Cena = średnia wartość dropu ${fm(cs.ev)} + 10%</span><span style="--rc:#8a93a6">${nf(cs.opens)} otwarć</span>`;return}const cs=D.cases[cur],od=oddsFor(cs),b=boostLvl(),cp=collProg(cs);$('odds').innerHTML=(b?`<span style="--rc:#ff8a3c">${kindOf(cs)==='case'?'🔥 Podkręcone!':'🍀 Szczęście ×'+String(BMUL2[b]).replace('.',',')}</span>`:'')+od.map(o=>`<span style="--rc:${RC[o.t]}">${RN[o.t]} ${o.p}%${b&&(kindOf(cs)==='case'?RK(o.t)>=4:od.indexOf(o)>=od.length-2)?' ↑':''}</span>`).join('')+(kindOf(cs)==='case'?'<span style="--rc:#cf6a32">StatTrak™ 10%</span>':kindOf(cs)==='souvenir'?'<span style="--rc:#ffd24a">Wszystko jako Souvenir</span>':'')+`<span style="--rc:#3ddc84">📚 Kolekcja ${cp.have}/${cp.total}</span>`}
 function openView(i){
   cur=i;const cs=D.cases[i];
   $('caseList').hidden=true;$('caseView').hidden=false;$('cvImg').src=IMG(cs.img);$('cvName').textContent=cs.name;
@@ -193,8 +195,8 @@ $('tokBtn').addEventListener('click',()=>doOpen(true));
 function doOpen(free){
   if(spinning||cur==null)return;const cs=D.cases[cur];if(free&&(!(S.tok>0)||kindOf(cs)==='custom'))return;
   if(free&&cnt!==1){cnt=1;document.querySelectorAll('#cntSel button').forEach(x=>x.classList.toggle('on',x.dataset.n==='1'))}
-  const one=oneCost(cs),n=cnt,cost=free?r2(one-(cs.price+keyOf(cs))):r2(one*n);
-  if(cost>0&&!pay(cost)){toast(free?`Dopłata za podkręcenie: ${fm(cost)} – za mało kasy`:n>1?`Na ${n} skrzynek potrzebujesz ${fm(cost)}`:'Za mało kasy – poklikaj jeszcze!');return}
+  const one=oneCost(cs),n=cnt,cost=free?r2(one-Math.min(TOK_MAX,cs.price+keyOf(cs))):r2(one*n);
+  if(cost>0&&!pay(cost)){toast(free?`Dopłata do żetonu: ${fm(cost)} – za mało kasy`:n>1?`Na ${n} skrzynek potrzebujesz ${fm(cost)}`:'Za mało kasy – poklikaj jeszcze!');return}
   if(free)S.tok--;if(boostLvl())for(let k=0;k<6;k++)setTimeout(spark,k*70);
   if(kindOf(cs)==='custom'&&G.net&&G.net.openCustom)G.net.openCustom(cs.id,n);
   S.opened+=n;S.st.spent=r2(S.st.spent+cost);{const k=kindOf(cs),f={case:'oCase',sticker:'oSt',souvenir:'oSv',collection:'oCol',custom:'oCus'}[k];if(f)S.st[f]+=n}spinning=true;addXp(Math.min(60,6+one*2)*n);mis('open',n);if(cs.kind==='sticker')mis('openSt',n);if(n===5)mis('x5');renderTop();save();
@@ -358,7 +360,7 @@ $('upGo').addEventListener('click',()=>{
 /* ===== kasyno ===== */
 let ctab='crash';
 document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{if(cr.state==='run'||rBusy||jBusy||bj.state!=='idle'){toast('Poczekaj na koniec rundy');return}ctab=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));['crash','rou','jack','bj'].forEach(k=>$('c-'+k).hidden=k!==ctab);if(ctab==='jack')renderJack();renderCLock()}));
-const CUNL={crash:[50,'📈 Crash'],rou:[150,'🎡 Ruletka'],bj:[300,'🃏 Blackjack'],jack:[500,'💰 Jackpot']};
+const CUNL={crash:[1000,'📈 Crash'],rou:[2500,'🎡 Ruletka'],bj:[5000,'🃏 Blackjack'],jack:[10000,'💰 Jackpot']};
 function renderCLock(){S.unl=S.unl||{};const lk=!S.unl[ctab],[pr,nm]=CUNL[ctab];$('cLock').hidden=!lk;$('c-'+ctab).hidden=lk;
   if(lk){$('cLockT').textContent=`${nm} jest zablokowany`;$('cLockD').textContent=`Zapłać raz ${fm(pr)}, żeby odblokować tę grę na zawsze.`;$('cLockB').textContent=`🔓 Odblokuj za ${fm(pr)}`;$('cLockB').disabled=S.money<pr}}
 $('cLockB').addEventListener('click',()=>{const [pr,nm]=CUNL[ctab];if(S.unl[ctab])return;if(!pay(pr)){toast(`Potrzebujesz ${fm(pr)}`);return}S.unl[ctab]=1;for(let k=0;k<10;k++)setTimeout(spark,k*60);toast(`🔓 ${nm} odblokowany!`,2600);save();renderTop();renderCLock();if(ctab==='jack')renderJack()});
@@ -520,12 +522,18 @@ $('cvDel').addEventListener('click',e=>{const cs=D.cases[cur];if(!cs||cs.kind!==
 
 /* ===== podkręcenie dropu: dopłata do każdego otwarcia za lepsze szanse ===== */
 const BLV=[['Wyłączone','Zwykłe szanse i zwykła cena.'],['Podkręcenie I','Różowe, czerwone i ★ ×1,25 · każde otwarcie +25% ceny'],['Podkręcenie II','Różowe, czerwone i ★ ×1,6 · każde otwarcie +60% ceny'],['Podkręcenie III','Różowe, czerwone i ★ ×2 · każde otwarcie +100% ceny']];
-function renderBoostBtn(){const b=S.bl|0;$('boostOpen').textContent=b?`🔥 ${BLV[b][0]}`:'🔥 Podkręć drop';$('cvBoost').textContent=b?`🔥 ×${String(BMUL[b]).replace('.',',')}`:'🔥 Podkręć';$('cvBoost').classList.toggle('on',!!b);document.body.classList.toggle('boosted',!!b&&pane==='cases')}
-const openBoost=()=>{$('bOpts').innerHTML=BLV.map((b,i)=>`<button data-bi="${i}" class="${(S.bl|0)===i?'on':''}"><b>${i?'🔥 ':''}${b[0]}</b><span>${b[1]}</span></button>`).join('');$('m-boost').classList.add('on')};
+const BLV2=[['Wyłączone','Zwykłe szanse i zwykła cena.'],['Szczęście I','Dwie najwyższe rzadkości ×1,5 · dopłata liczona z zawartości'],['Szczęście II','Dwie najwyższe rzadkości ×2,5 · dopłata liczona z zawartości'],['Szczęście III','Dwie najwyższe rzadkości ×4 · dopłata liczona z zawartości']];
+function renderBoostBtn(){const k=boostKind(),b=boostLvl(),L=k==='c'?BLV:BLV2,M=k==='c'?BMUL:BMUL2;
+  $('boostOpen').hidden=k==='none';$('boostOpen').textContent=b?`🔥 ${L[b][0]}`:(k==='c'?'🔥 Podkręć drop':'🍀 Podkręć szczęście');
+  $('cvBoost').hidden=k==='none';$('cvBoost').textContent=b?`${k==='c'?'🔥':'🍀'} ×${String(M[b]).replace('.',',')}`:(k==='c'?'🔥 Podkręć':'🍀 Podkręć');$('cvBoost').classList.toggle('on',!!b);document.body.classList.toggle('boosted',!!b&&pane==='cases'&&cur!=null)}
+const openBoost=()=>{const k=boostKind();if(k==='none')return;const L=k==='c'?BLV:BLV2,cur0=k==='c'?(S.bl|0):(S.bl2|0);
+  $('bT').textContent=k==='c'?'🔥 Podkręć drop – skrzynki':'🍀 Podkręć szczęście – pamiątki, kolekcje i kapsuły';
+  $('bD').textContent=k==='c'?'Działa przy każdym otwarciu skrzynki, dopóki nie wyłączysz: szanse na różowe, czerwone i ★ rosną, a otwarcie jest droższe o stały procent. Średnio wychodzi trochę gorzej niż bez podkręcenia.':'Osobne ustawienie dla pamiątek, kolekcji i kapsuł z naklejkami: dwie najwyższe rzadkości w danym pakiecie są dużo częstsze. Dopłatę gra liczy dla każdego pakietu osobno – o ile rośnie średnia wartość dropu, plus 10%. Im droższe skiny na górze, tym większa dopłata.';
+  $('bOpts').innerHTML=L.map((b,i)=>`<button data-bi="${i}" data-bk="${k}" class="${cur0===i?'on':''}"><b>${i?(k==='c'?'🔥 ':'🍀 '):''}${b[0]}</b><span>${b[1]}</span>${i&&k==='o'&&cur!=null?`<em>${fm(r2((()=>{const s0=S.bl2;S.bl2=i;const v=oneCost(D.cases[cur]);S.bl2=s0;return v})()))} / otwarcie</em>`:''}</button>`).join('');$('m-boost').classList.add('on')};
 $('boostOpen').addEventListener('click',openBoost);$('cvBoost').addEventListener('click',()=>{if(!spinning)openBoost()});
 $('bX').addEventListener('click',()=>$('m-boost').classList.remove('on'));
-$('bOpts').addEventListener('click',e=>{const el=e.target.closest('[data-bi]');if(!el)return;S.bl=+el.dataset.bi;$('m-boost').classList.remove('on');
-  if(S.bl){for(let k=0;k<10;k++)setTimeout(spark,k*60);toast(`🔥 ${BLV[S.bl][0]} włączone – działa przy każdym otwarciu, dopóki nie wyłączysz`,3200)}else toast('Podkręcenie wyłączone');
+$('bOpts').addEventListener('click',e=>{const el=e.target.closest('[data-bi]');if(!el)return;const v=+el.dataset.bi,k=el.dataset.bk;if(k==='c')S.bl=v;else S.bl2=v;$('m-boost').classList.remove('on');
+  if(v){for(let q=0;q<10;q++)setTimeout(spark,q*60);toast(`${k==='c'?'🔥':'🍀'} ${(k==='c'?BLV:BLV2)[v][0]} włączone – działa przy każdym otwarciu, dopóki nie wyłączysz`,3200)}else toast('Podkręcenie wyłączone');
   save();renderBoostBtn();renderTop();renderOdds()});
 function spark(){const e=document.createElement('div');e.className='spark';e.textContent=rnd(['🔥','✨','💥','⭐']);e.style.left=(10+Math.random()*80)+'vw';e.style.top=(40+Math.random()*50)+'vh';document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}
 
@@ -780,7 +788,7 @@ function renderPass(){bpCheck();const L=bpLvl(),d=daily(),now=new Date(),end=new
   $('dGo').textContent=d.avail?`📅 Bonus dnia: +${bonus} XP karnetu`:`✓ Bonus odebrany · seria ${S.daily.streak} dni`;$('dGo').disabled=!d.avail;
   const n=bpCan();$('bpAll').textContent=n?`Odbierz wszystko (${n})`:'Nic do odebrania';$('bpAll').disabled=!n;
   $('bpPrem').hidden=S.bp.prem;$('bpPrem').textContent=`⭐ Premium ${fm(BP_PREM)}`;
-  $('bpInfo').textContent=`XP do karnetu zdobywasz za wszystko: skrzynki, klikanie, kontrakty, kasyno, misje. Codzienny bonus rośnie z serią dni (do +550 XP). Premium daje drugi rząd nagród: więcej kasy, żetonów, Coverty i 2× ★. Żeton = darmowe otwarcie dowolnej odblokowanej skrzynki.`}
+  $('bpInfo').textContent=`XP do karnetu zdobywasz za wszystko: skrzynki, klikanie, kontrakty, kasyno, misje. Codzienny bonus rośnie z serią dni (do +550 XP). Premium daje drugi rząd nagród: więcej kasy, żetonów, Coverty i 2× ★. Żeton = darmowe otwarcie dowolnej odblokowanej skrzynki (pokrywa maks. $1000 ceny).`}
 $('bpTrack').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(!b)return;const t=+b.dataset.bt,p=b.dataset.bp==='1';
   if(p&&!S.bp.prem){toast(`Odblokuj Premium za ${fm(BP_PREM)}, żeby odbierać te nagrody`);return}if(t>bpLvl()){toast(`Dostępne od ${t}. poziomu karnetu`);return}
   const g=bpClaim(t,p);if(g)bpAfter([g])});

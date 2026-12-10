@@ -252,7 +252,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </style>
 <section class="pane" id="p-casino">
   <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button></div>
-  <div id="cLock" class="card clock" hidden><div style="font-size:54px">🔒</div><h2 id="cLockT" style="font-size:24px;margin:4px 0"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:48px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $50 · Ruletka $150 · Blackjack $300 · Jackpot $500 – płacisz raz.</p></div>
+  <div id="cLock" class="card clock" hidden><div style="font-size:54px">🔒</div><h2 id="cLockT" style="font-size:24px;margin:4px 0"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:48px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $1 000 · Ruletka $2 500 · Blackjack $5 000 · Jackpot $10 000 – płacisz raz.</p></div>
   <div id="c-crash" class="cgrid">
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
     <div class="card" style="display:grid;gap:8px;align-content:start">
@@ -441,7 +441,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 @keyframes spark{to{transform:translateY(-120px) rotate(200deg);opacity:0}}
 .bopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .bopts button{display:grid;gap:4px;padding:12px;border-radius:14px;text-align:left;background:linear-gradient(180deg,#2a1d22,#1c1820);border:1px solid #ff5a3c66}
-.bopts b{font:700 18px "Chakra Petch"}.bopts span{font-size:12.5px;color:var(--mute)}.bopts em{font-style:normal;font:700 16px "Chakra Petch";color:var(--acc2)}
+.bopts b{font:700 18px "Chakra Petch"}.bopts span{font-size:12.5px;color:var(--mute)}.bopts em{font:700 15px "Chakra Petch";font-style:normal;color:#ffd24a}.bopts em{font-style:normal;font:700 16px "Chakra Petch";color:var(--acc2)}
 .vt{width:100%;border-collapse:collapse;font-size:13.5px}.vt th,.vt td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}.vt td.n{text-align:right;font-weight:700;white-space:nowrap}.vt th{color:var(--mute);font-weight:600;font-size:12px}
 .vhead{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px}.vhead img{width:120px;height:80px;object-fit:contain}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:60vh;overflow:auto}
@@ -467,7 +467,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 </div></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
-<div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px">🔥 Podkręć drop</h2><p class="mute">Podkręcenie działa przy każdym otwarciu, dopóki go nie wyłączysz: szanse na różowe, czerwone i ★ rosną, ale każde otwarcie jest droższe. Średnio wychodzi trochę gorzej niż bez podkręcenia – płacisz za większą szansę na grubszy drop.</p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Zamknij</button></div></div>
+<div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px" id="bT">🔥 Podkręć drop</h2><p class="mute" id="bD"></p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Zamknij</button></div></div>
 <div class="modal" id="m-multi"><div class="box" style="max-width:720px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:20px">Twoje dropy</h2><b class="big" id="mmTot"></b></div><div class="mgrid" id="mmGrid"></div><p class="mute" style="margin:8px 0">Dotknij skina, żeby go sprzedać od razu.</p><div class="acts"><button class="ghost" id="mmKeep">Zachowaj wszystkie</button><button class="ghost" id="mmAgain">Otwórz ponownie ×5</button><button class="btn green" id="mmSellAgain">💸 Sprzedaj i otwórz ponownie</button><button class="btn" id="mmSell">Sprzedaj wszystkie</button></div></div></div>
 <div class="modal" id="m-acct"><div class="box" style="max-width:420px"><h2 style="font-size:22px" id="acT">Konto</h2><p class="mute" id="acD"></p>
   <label class="field" style="margin-top:8px">Login<input id="acLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="np. kacper_cs"></label>
@@ -508,6 +508,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.10.0"></script>
-<script type="module" src="net.js?v=0.10.0"></script>
+<script src="app.js?v=0.11.0"></script>
+<script type="module" src="net.js?v=0.11.0"></script>
 </body></html>
