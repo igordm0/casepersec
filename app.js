@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.19.1';
+const VERSION='v0.20.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -857,7 +857,7 @@ G.setBattles=l=>{const old={};BTL.forEach(x=>old[x.id]=x);BTL=(l||[]).map(x=>{co
 G.setRou=d=>{rouDoc=d;if(pane==='casino'&&ctab==='rou')rRender()};
 G.setJack=m=>{for(const k in m)JDOC[k]=m[k];if(pane==='casino'&&ctab==='jack')jRender()};
 const localFeed=[];
-function announce(name,r,v){const e={at:Date.now(),nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(5,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
+function announce(name,r,v){if(S.tmode)return;const e={at:Date.now(),nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(5,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
 G.setRank=l=>{G.rank=l;$('net').textContent='🟢 Online';if(pane==='rank')renderRank()};
 G.setFeed=l=>{G.feed=l;renderFeed()};
 G.netErr=e=>{console.warn(e);$('net').textContent='⚪ Offline – ranking pokaże się po połączeniu z internetem'};
@@ -1093,6 +1093,27 @@ function sides(){
   $('dbg').textContent=`${VERSION} · okno ${innerWidth}×${innerHeight} · boki ${l}/${r}px`;
 }
 sides();addEventListener('resize',sides);addEventListener('orientationchange',()=>setTimeout(sides,300));
+
+/* ===== panel admina (tymczasowo, tylko konto vvv) ===== */
+const ADMINS=['WbEwsWLQz5UN5aAeHVUjqSe7rqA2'];
+const isAdm=()=>!!G.uid&&ADMINS.includes(G.uid);
+G.tmode=()=>!!S.tmode;
+function admRender(){$('admBtn').hidden=!isAdm();if(!isAdm())return;$('admT').textContent=S.tmode?'🧪 Tryb testowy: WŁĄCZONY (ukryty w rankingu i feedzie)':'🧪 Tryb testowy: wyłączony (widoczny w rankingu)';$('admT').classList.toggle('on',!!S.tmode)}
+setInterval(admRender,2000);
+$('admBtn').addEventListener('click',()=>{if(!isAdm())return;if(S.tmode===undefined)S.tmode=true;admRender();$('m-adm').classList.add('on')});
+$('admX').addEventListener('click',()=>$('m-adm').classList.remove('on'));
+$('m-adm').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b||!isAdm())return;const a=b.dataset.ad;
+  if(a.startsWith('$'))addMoney(+a.slice(1));
+  else if(a==='lvl'){const l=Math.max(1,Math.min(200,parseInt($('admLvl').value)||1));S.lvl=l;S.xp=0;renderLvl();if(pane==='cases')renderCases()}
+  else if(a==='all'){S.unl={crash:1,rou:1,bj:1,jack:1};S.mo=10;if(S.lvl<36){S.lvl=36;S.xp=0}bpCheck();S.bp.prem=true;renderLvl();renderCnt&&renderCnt()}
+  else if(a==='tok')S.tok=(S.tok|0)+50;
+  else if(a==='bp'){bpCheck();S.bp.xp+=10*BP_XP}
+  else if(a==='kn'||a==='cov'||a==='cls'){const it=giftSkin(a);toast('🎁 '+fullName(it)+' · '+fm(it.v0),2500)}
+  else if(a==='clean'){S.cheat=0;S.cheatL=''}
+  else if(a==='tmode')S.tmode=!S.tmode;
+  else if(a==='reset'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Na pewno? Dotknij jeszcze raz';setTimeout(()=>{b.dataset.arm='';b.textContent='♻️ Reset mojego postępu'},3000);return}
+    const keep={nick:S.nick,tmode:S.tmode};S=Object.assign(JSON.parse(JSON.stringify(BASE)),keep,{rev:Date.now()});syncM();save();location.reload();return}
+  if(a!=='tmode')toast('🛠️ Gotowe',1200);save();renderTop();admRender();if(pane==='prof')renderProf();try{G.net&&G.net.push(true)}catch(x){}});
 
 /* ===== wspólny czas + wymuszanie aktualizacji (wszyscy grają tą samą wersją) ===== */
 let verReload=false;

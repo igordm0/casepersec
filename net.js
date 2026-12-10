@@ -39,8 +39,8 @@ G.acct={
 };
 
 /* ---- ranking i feed ---- */
-let started=false,last='';
-function push(force){const S=G.S();if(!S.nick||!G.uid)return;const w=Math.round(G.worth()*100)/100,k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl+'|'+JSON.stringify(G.stats());if(k===last&&!force)return;last=k;
+let started=false,last='',pushHidden=false;
+function push(force){const S=G.S();if(!S.nick||!G.uid)return;if(G.tmode&&G.tmode()){if(force&&!pushHidden){pushHidden=true;deleteDoc(doc(db,'players',G.uid)).catch(()=>{})}return}pushHidden=false;const w=Math.round(G.worth()*100)/100,k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl+'|'+JSON.stringify(G.stats());if(k===last&&!force)return;last=k;
   setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',st:G.stats(),updated:serverTimestamp()}).catch(G.netErr)}
 onAuthStateChanged(auth,u=>{
   if(!u){signInAnonymously(auth).catch(G.netErr);return}
