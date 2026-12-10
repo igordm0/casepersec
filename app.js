@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.17.1';
+const VERSION='v0.17.2';
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
 const RESET_ID='r1-2026-12-10';
 const $=id=>document.getElementById(id);
@@ -742,7 +742,7 @@ G.loadRev=S.rev||0;
 G.stats=myStats;
 G.setCustom=l=>{CUSTRAW=l||[];applyCustom()};
 const localFeed=[];
-function announce(name,r,v){const e={nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(5,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
+function announce(name,r,v){const e={at:Date.now(),nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(5,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
 G.setRank=l=>{G.rank=l;$('net').textContent='🟢 Online';if(pane==='rank')renderRank()};
 G.setFeed=l=>{G.feed=l;renderFeed()};
 G.netErr=e=>{console.warn(e);$('net').textContent='⚪ Offline – ranking pokaże się po połączeniu z internetem'};
@@ -765,9 +765,19 @@ $('plOk').addEventListener('click',()=>$('m-player').classList.remove('on'));
 function renderFeed(){
   const l=G.feed||localFeed;
   const L=l.filter(f=>f.r!==1&&!(f.r===0&&f.v<25&&!/^(🎖|📚)/.test(f.name)));
-  const vt=f=>f.r===5?(f.v?'':''):(f.v?fm(f.v):'');
-  $('feed').innerHTML=L.length?L.map(f=>`<div class="${f.r===5?'loss':''}" style="--rc:${f.r===5?'#ff3c3c':RC[f.r]||RC[0]}"><b>${esc(f.nick)}</b> · ${esc(f.name)} <span class="mute">${vt(f)}</span></div>`).join(''):'<div style="--rc:var(--line)" class="mute">Na razie cisza…</div>';
-  if(L[0])$('ticker').textContent=`${L[0].r===5?'':'🔔 '}${L[0].nick}: ${L[0].name}${vt(L[0])?' ('+vt(L[0])+')':''}`;
+  const isLoss=f=>f.r===5&&/^💀/.test(f.name),isAlert=f=>f.r===5&&!isLoss(f);
+  const isCas=f=>/^(🚀|🎡|🃏|💰)/.test(f.name);
+  const col=f=>isLoss(f)?'#ff4d4d':isAlert(f)?'#ff8a3c':isCas(f)?'#3ddc84':f.r===4?'#f0b93a':f.r===3?'#e05aa0':RC[f.r]||RC[0];
+  const vcol=f=>isLoss(f)?'#ff5a5a':isAlert(f)?'#ff8a3c':'#3ddc84';
+  const ago=f=>{const ms=f.t&&f.t.toMillis?f.t.toMillis():f.at;if(!ms)return '';const m=Math.floor((Date.now()-ms)/6e4);return m<1?'teraz':m<60?m+' min':Math.floor(m/60)+' h'};
+  const val=f=>!f.v?'':isLoss(f)?`−${fm(f.v)}`:fm(f.v);
+  const txt=f=>esc(f.name.replace(/^💀\s*/,'').replace(/:?\s*−\$[\d\s,.]+$/,'').replace(/\s*\(\+\$[\d\s,.]+\)$/,''));
+  const row=f=>`<div class="${isLoss(f)?'loss':isAlert(f)?'alert':f.r===4?'gold':''}" style="--rc:${col(f)}"><span class="fi">${isLoss(f)?'💀':isAlert(f)?'🚨':f.r===4?'★':'●'}</span><span class="fn"><b>${esc(f.nick)}</b> ${txt(f)}<small>${ago(f)}</small></span><em class="v" style="color:${vcol(f)}">${val(f)}</em></div>`;
+  const wins=L.filter(f=>!isLoss(f)&&!isAlert(f)&&f.v),losses=L.filter(isLoss);
+  const bw=wins.slice().sort((a,b)=>b.v-a.v)[0],bl=losses.slice().sort((a,b)=>b.v-a.v)[0];
+  $('feedTop').innerHTML=(bl?`<div class="fcard loss"><span>💀 Największa przegrana</span><b>${esc(bl.nick)}</b><small>${txt(bl)}</small><em>−${fm(bl.v)}</em></div>`:'')+(bw?`<div class="fcard win" style="--rc:#3ddc84"><span>🏆 Największa wygrana</span><b>${esc(bw.nick)}</b><small>${txt(bw)}</small><em>${fm(bw.v)}</em></div>`:'');
+  $('feed').innerHTML=L.length?L.map(f=>row(f).replace('<div class=""',isCas(f)?'<div class="cas"':'<div class=""')).join(''):'<div style="--rc:var(--line)" class="mute">Na razie cisza…</div>';
+  if(L[0])$('ticker').innerHTML=`<span style="color:${col(L[0])}">${isLoss(L[0])?'💀':'🔔'}</span> ${esc(L[0].nick)}: ${txt(L[0])} <b style="color:${vcol(L[0])}">${val(L[0])}</b>`;
 }
 
 /* ===== konto: wspólny postęp na kilku urządzeniach ===== */

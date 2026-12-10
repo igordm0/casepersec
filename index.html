@@ -337,7 +337,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 <section class="pane" id="p-rank">
   <div class="rk">
     <div><h3>Ranking</h3><p class="mute" id="net" style="margin:0 0 8px">Łączenie z rankingiem…</p><div class="sub" id="rankSort" style="flex-wrap:wrap;margin-bottom:8px"></div><div class="rank" id="rank"></div><p class="mute" style="margin:6px 0 0;font-size:12px">Dotknij gracza, żeby zobaczyć jego statystyki.</p></div>
-    <div><h3>Feed dropów</h3><div class="feed" id="feed"></div></div>
+    <div><h3>Feed dropów</h3><div class="ftop" id="feedTop"></div><div class="feed" id="feed"></div></div>
   </div>
 </section>
 
@@ -359,9 +359,24 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
 #rolls.m10{grid-template-columns:1fr 1fr}
-#cntSel{flex-wrap:wrap;max-width:330px}
-#cntSel button{min-width:44px}
-.feed div.loss{background:linear-gradient(90deg,#3a141433,var(--pan))}
+#cntSel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:250px;flex:none}
+#cntSel button{min-width:0;padding:2px 0;text-align:center}
+#cntSel button.lk{font-size:11px;line-height:1.1}
+.feed div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center}
+.feed .fi{color:var(--rc);text-align:center;font-size:12px}
+.feed .fn{overflow:hidden;text-overflow:ellipsis}.feed .fn small{color:var(--mute);font-size:10.5px;margin-left:6px}
+.feed .v{font:700 14px "Chakra Petch";font-style:normal;color:var(--rc);white-space:nowrap}
+.feed div.loss{background:linear-gradient(90deg,#4a1414,#2a1216 55%,var(--pan));border-left-width:6px;box-shadow:inset 0 0 0 1px #ff4d4d44}
+.feed div.loss .fn b{color:#ffb3b3}.feed div.loss .v{color:#ff5a5a;font-size:15px}
+.feed div.alert{background:linear-gradient(90deg,#3a2410,var(--pan))}
+.feed div.cas{background:linear-gradient(90deg,#123a22,var(--pan));box-shadow:inset 0 0 0 1px #3ddc8444}
+.feed div.gold{background:linear-gradient(90deg,#3a2e10,var(--pan));box-shadow:inset 0 0 0 1px #f0b93a44}
+.ftop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px}
+.fcard{display:grid;gap:1px;padding:9px 11px;border-radius:12px;border:1px solid var(--rc,#f0b93a);background:linear-gradient(160deg,#2a2412,#15161c)}
+.fcard.loss{--rc:#ff4d4d;background:linear-gradient(160deg,#4a1414,#1a1216);box-shadow:0 0 16px #ff3c3c33}
+.fcard.win{box-shadow:0 0 16px color-mix(in srgb,var(--rc) 25%,transparent)}
+.fcard span{font-size:11px;color:var(--mute)}.fcard b{font-size:14px}.fcard small{font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard em{font:700 19px "Chakra Petch";font-style:normal;color:var(--rc)}
 #coin.wait{filter:grayscale(.7) brightness(.7)}
 .accap{position:fixed;z-index:70;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#ff5a3c,#b8341c);color:#fff;font-size:36px;display:grid;place-items:center;box-shadow:0 0 30px #ff5a3caa;animation:pulse 1s ease-in-out infinite;line-height:1}
 .accap small{display:block;font:700 10px system-ui;margin-top:-18px}
@@ -524,6 +539,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.17.1"></script>
-<script type="module" src="net.js?v=0.17.1"></script>
+<script src="app.js?v=0.17.2"></script>
+<script type="module" src="net.js?v=0.17.2"></script>
 </body></html>
