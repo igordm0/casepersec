@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASEperSEC">
@@ -20,7 +20,7 @@
 :root{color-scheme:dark;--bg:#121419;--pan:#1b1f28;--pan2:#232836;--line:#2e3445;--ink:#f1f3f8;--mute:#8d95a8;--acc:#ff5a3c;--acc2:#ff8a3c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
-body{background:radial-gradient(120% 60% at 50% 0,#1f2433 0,var(--bg) 60%) var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(120% 60% at 50% 0,#1f2433 0,var(--bg) 60%) var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
 h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
@@ -284,7 +284,9 @@ if('serviceWorker' in navigator){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
 
 renderCases();renderTop();renderFeed();
-const dbg=()=>{$('dbg').textContent=`v0.1.3 · ekran ${screen.width}×${screen.height} · okno ${innerWidth}×${innerHeight} · dół ${$('sab').offsetHeight}px`};dbg();addEventListener('resize',dbg);
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('#coin'))e.preventDefault();lastT=n},{passive:false});
+const dbg=()=>{$('dbg').textContent=`v0.1.4 · ekran ${screen.width}×${screen.height} · okno ${innerWidth}×${innerHeight} · dół ${$('sab').offsetHeight}px`};dbg();addEventListener('resize',dbg);
 if(!S.nick)askNick();
 }
 </script>
