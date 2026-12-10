@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.16.1';
+const VERSION='v0.17.0';
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
 const RESET_ID='r1-2026-12-10';
 const $=id=>document.getElementById(id);
@@ -148,35 +148,36 @@ document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{co
 
 /* ===== klikanie ===== */
 /* anty auto-clicker: limit 14 klików/s, statystyka odstępów (rytm, rozkład), długość wciśnięć, ruch myszy, test człowieka */
-const AC={t:[],until:0,strikes:0,fastSec:0,secStart:0,secN:0,dn:0,dur:[],pos:null,same:0,moves:0,hid:0,since:0,next:200+Math.random()*150,cap:null,kHit:0,kAt:0};
+const AC={t:[],until:0,strikes:0,fastSec:0,secStart:0,secN:0,dn:0,dur:[],pos:null,same:0,moves:0,hid:0,since:0,next:450+Math.random()*300,cap:null,kHit:0,kAt:0};
 document.addEventListener('pointermove',()=>{AC.moves++},{passive:true});
 $('coin').addEventListener('pointerup',e=>{if(!AC.dn)return;const d=performance.now()-AC.dn;AC.dn=0;AC.dur.push(d);if(AC.dur.length>30)AC.dur.shift();
-  if(AC.dur.length>=25){const m=AC.dur.reduce((a,c)=>a+c,0)/AC.dur.length,sd=Math.sqrt(AC.dur.reduce((a,c)=>a+(c-m)**2,0)/AC.dur.length);if(sd<1.5||m<5){AC.dur=[];acBlock('identyczne wciśnięcia – makro')}}});
-function acBlock(why){AC.strikes++;flag('auto-clicker: '+why);const sec=Math.min(1800,60*2**(AC.strikes-1));AC.until=Date.now()+sec*1000;AC.t=[];AC.fastSec=0;AC.kHit=0;capEnd(false);
+  if(AC.dur.length>=30){const m=AC.dur.reduce((a,c)=>a+c,0)/AC.dur.length,sd=Math.sqrt(AC.dur.reduce((a,c)=>a+(c-m)**2,0)/AC.dur.length);if(sd<.8||m<2.5){AC.dur=[];acBlock('identyczne wciśnięcia – makro')}}});
+function acBlock(why){AC.strikes++;flag('auto-clicker: '+why);const sec=Math.min(900,30*2**(AC.strikes-1));AC.until=Date.now()+sec*1000;AC.t=[];AC.fastSec=0;AC.kHit=0;capEnd(false);
   toast(`🤖 Wykryto auto-clicker (${why}). Klikanie zablokowane na ${sec>=60?Math.round(sec/60)+' min':sec+' s'}.`,5000);$('coin').classList.add('locked');setTimeout(()=>$('coin').classList.remove('locked'),sec*1000)}
 // test człowieka: co ~200–350 szybkich kliknięć pojawia się cel w losowym miejscu; auto-clicker klika dalej w monetę i wpada
 function capStart(){if(AC.cap)return;const b=document.createElement('button');b.className='accap';b.innerHTML='🎯<small>Dotknij mnie!</small>';
   const W=innerWidth,H=innerHeight;b.style.left=Math.round(W*.15+Math.random()*W*.65)+'px';b.style.top=Math.round(H*.18+Math.random()*H*.6)+'px';
   b.addEventListener('pointerdown',ev=>{ev.stopPropagation();if(!ev.isTrusted)return;capEnd(true)});document.body.appendChild(b);
   AC.cap={el:b,miss:0,t:setTimeout(()=>capEnd(null),15000)};$('coin').classList.add('wait')}
-function capEnd(ok){const c=AC.cap;if(!c)return;clearTimeout(c.t);c.el.remove();AC.cap=null;$('coin').classList.remove('wait');AC.since=0;AC.next=200+Math.random()*150;if(ok)toast('✅ Dzięki – klikaj dalej!',1200)}
+function capEnd(ok){const c=AC.cap;if(!c)return;clearTimeout(c.t);c.el.remove();AC.cap=null;$('coin').classList.remove('wait');AC.since=0;AC.next=450+Math.random()*300;AC.same=0;AC.fastSec=0;AC.kHit=0;if(ok)toast('✅ Dzięki – klikaj dalej!',1200)}
 function acStats(iv){const n=iv.length,m=iv.reduce((a,c)=>a+c,0)/n,v=iv.reduce((a,c)=>a+(c-m)**2,0)/n,sd=Math.sqrt(v),k=v?iv.reduce((a,c)=>a+(c-m)**4,0)/n/(v*v):0;return {m,sd,cv:m?sd/m:0,k}}
 function acOk(e){
   if(!e.isTrusted){AC.fake=(AC.fake||0)+1;if(AC.fake===5)flag('sztuczne kliknięcia ze skryptu');return false}
   if(document.hidden){if(++AC.hid===10)acBlock('klikanie w ukrytej karcie');return false}
   const now=performance.now();AC.dn=now;
   if(Date.now()<AC.until){toast('🤖 Klikanie zablokowane – wyłącz auto-clicker',1500);return false}
-  if(AC.cap){if(++AC.cap.miss>=12)acBlock('dalej klikał w monetę zamiast w cel testu');else toast('🎯 Najpierw dotknij celu na ekranie',1200);return false}
+  if(AC.cap){if(++AC.cap.miss>=20)acBlock('dalej klikał w monetę zamiast w cel testu');else toast('🎯 Najpierw dotknij celu na ekranie',1200);return false}
   if(e.pointerType==='mouse'){const p=Math.round(e.clientX)+','+Math.round(e.clientY);if(p===AC.pos&&AC.moves===0)AC.same++;else AC.same=0;AC.pos=p;AC.moves=0}
   const t=AC.t;t.push(now);if(t.length>40)t.shift();
   let inSec=0;for(let i=t.length-1;i>=0&&now-t[i]<1000;i--)inSec++;if(inSec>14)return false;
-  if(t.length>=30){const iv=[];for(let i=1;i<t.length;i++)iv.push(t[i]-t[i-1]);const st=acStats(iv);
-    if(st.m<300&&st.cv<.09){acBlock('zbyt równe odstępy kliknięć');return false}
-    if(st.m<220&&new Set(iv.map(x=>Math.round(x/3))).size<=5){acBlock('powtarzalny rytm klikania');return false}
-    if(t.length>=40&&now-AC.kAt>2500){AC.kAt=now;if(st.m<250&&st.cv<.3&&st.k<2.05){if(++AC.kHit>=2){acBlock('sztucznie losowy rytm');return false}}else AC.kHit=0}}
-  if(AC.same>=50&&t.length>=30&&(now-t[t.length-30])<5000){AC.same=0;acBlock('ten sam piksel bez ruchu myszy');return false}
-  if(now-AC.secStart>=1000){AC.fastSec=AC.secN>=10&&now-AC.secStart<2000?AC.fastSec+1:0;AC.secStart=now;AC.secN=0}AC.secN++;
-  if(AC.fastSec>=25){acBlock('25 s klikania ponad 10/s');return false}
+  if(t.length>=40){const iv=[];for(let i=1;i<t.length;i++)iv.push(t[i]-t[i-1]);const st=acStats(iv);
+    if(st.m<250&&st.cv<.04){acBlock('idealnie równe odstępy kliknięć');return false}
+    if(st.m<200&&new Set(iv.map(x=>Math.round(x))).size<=3){acBlock('powtarzalny rytm klikania');return false}
+    if(st.cv<.08&&!AC.cap){capStart();return false}
+    if(t.length>=40&&now-AC.kAt>2500){AC.kAt=now;if(st.m<220&&st.cv<.25&&st.k<1.9){if(++AC.kHit>=2){AC.kHit=0;capStart();return false}}else AC.kHit=0}}
+  if(AC.same>=150){AC.same=0;capStart();return false}
+  if(now-AC.secStart>=1000){AC.fastSec=AC.secN>=12&&now-AC.secStart<2000?AC.fastSec+1:0;AC.secStart=now;AC.secN=0}AC.secN++;
+  if(AC.fastSec>=40){AC.fastSec=0;capStart();return false}
   if(++AC.since>=AC.next&&t.length>=20&&now-t[t.length-20]<5000){capStart();return false}
   return true}
 $('coin').addEventListener('pointerdown',e=>{
@@ -215,8 +216,8 @@ function openView(i){
   renderTop();$('p-cases').scrollTop=0;
 }
 $('back').addEventListener('click',()=>{if(spinning)return;cur=null;$('caseView').hidden=true;$('caseList').hidden=false;renderBoostBtn();if(ckind==='custom')renderCases()});
-function setRolls(cs){$('rolls').className=cnt>1?'m5':'';$('rolls').innerHTML=Array.from({length:cnt},()=>`<div class="roul"><div class="strip">${Array.from({length:12},()=>tile(roll(cs),'',false)).join('')}</div></div>`).join('')}
-const MO_PRICE={2:250,3:1000,4:3000,5:8000};let moArm=0;
+function setRolls(cs){$('rolls').className=cnt>1?(cnt>5?'m5 m10':'m5'):'';$('rolls').innerHTML=Array.from({length:cnt},()=>`<div class="roul"><div class="strip">${Array.from({length:12},()=>tile(roll(cs),'',false)).join('')}</div></div>`).join('')}
+const MO_PRICE={2:250,3:1000,4:3000,5:8000,6:16000,7:32000,8:64000,9:128000,10:256000};let moArm=0;
 function renderCnt(){const mo=S.mo||1;if(cnt>mo)cnt=mo;document.querySelectorAll('#cntSel button').forEach(x=>{const n=+x.dataset.n,lk=n>mo;x.classList.toggle('on',n===cnt);x.classList.toggle('lk',lk);x.textContent=lk?`🔒×${n}`:`×${n}`;x.title=lk?`Ulepszenie: otwieranie ×${n} za ${fm(MO_PRICE[n])}`:''})}
 $('cntSel').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||spinning)return;const n=+b.dataset.n,mo=S.mo||1;
   if(n>mo){if(n!==mo+1){toast(`Najpierw kup ulepszenie ×${mo+1} (${fm(MO_PRICE[mo+1])})`,2600);return}
@@ -233,14 +234,14 @@ function doOpen(free){
   if(cost>0&&!pay(cost)){toast(free?`Dopłata do żetonu: ${fm(cost)} – za mało kasy`:n>1?`Na ${n} skrzynek potrzebujesz ${fm(cost)}`:'Za mało kasy – poklikaj jeszcze!');return}
   if(free)S.tok--;if(boostLvl())for(let k=0;k<6;k++)setTimeout(spark,k*70);
   if(kindOf(cs)==='custom'&&G.net&&G.net.openCustom)G.net.openCustom(cs.id,n);
-  S.opened+=n;S.st.spent=r2(S.st.spent+cost);{const k=kindOf(cs),f={case:'oCase',sticker:'oSt',souvenir:'oSv',collection:'oCol',custom:'oCus'}[k];if(f)S.st[f]+=n}spinning=true;addXp(Math.min(60,6+one*2)*n);mis('open',n);if(cs.kind==='sticker')mis('openSt',n);if(n===5)mis('x5');renderTop();save();
+  S.opened+=n;S.st.spent=r2(S.st.spent+cost);{const k=kindOf(cs),f={case:'oCase',sticker:'oSt',souvenir:'oSv',collection:'oCol',custom:'oCus'}[k];if(f)S.st[f]+=n}spinning=true;addXp(Math.min(60,6+one*2)*n);mis('open',n);if(cs.kind==='sticker')mis('openSt',n);if(n>=5)mis('x5');renderTop();save();
   setRolls(cs);const strips=[...$('rolls').querySelectorAll('.strip')],wins=[],W=0;let done=0;
   strips.forEach((st,k)=>{const win=roll(cs);wins.push(win);const items=[];for(let i=0;i<48;i++)items.push(i===40?win:roll(cs));st.innerHTML=items.map(it=>tile(it,'',false)).join('');
-    spinStrip(st,W,40,5000+k*350,()=>{if(++done<n)return;spinning=false;
+    spinStrip(st,W,40,5000+k*(n>5?160:350),()=>{if(++done<n)return;spinning=false;
       wins.forEach(w=>{addInv(w);const d0=S.st.dry;trackDrop(w,cs);dropAch(w);if(RK(w.r)>=4)mis('pink');if(w.r===3||w.r===4||w.v0>=25)announce(fullName(w)+(w.r===4&&kindOf(cs)==='case'&&d0>=150?` 🥶 po ${d0+1} skrz.`:''),w.r,w.v0)});save();renderTop();
       renderOdds();n===1?showItem(wins[0],'drop'):showMulti(wins)})});
 }
-function showMulti(ws){lastMulti=ws;const here=pane==='cases';$('mmAgain').hidden=!here;$('mmSellAgain').hidden=!here;$('mmGrid').style.gridTemplateColumns=`repeat(${ws.length},minmax(0,1fr))`;$('mmAgain').textContent=`Otwórz ponownie ×${ws.length}`;$('mmSellAgain').textContent=`💸 Sprzedaj i otwórz ponownie ×${ws.length}`;$('mmGrid').innerHTML=ws.map(w=>tile(w,`data-mid="${w.id}"`)).join('');$('mmTot').textContent=fm(ws.reduce((a,w)=>a+priceOf(w),0));$('m-multi').classList.add('on')}
+function showMulti(ws){lastMulti=ws;const here=pane==='cases';$('mmAgain').hidden=!here;$('mmSellAgain').hidden=!here;$('mmGrid').style.gridTemplateColumns=`repeat(${Math.min(5,ws.length)},minmax(0,1fr))`;$('mmAgain').textContent=`Otwórz ponownie ×${ws.length}`;$('mmSellAgain').textContent=`💸 Sprzedaj i otwórz ponownie ×${ws.length}`;$('mmGrid').innerHTML=ws.map(w=>tile(w,`data-mid="${w.id}"`)).join('');$('mmTot').textContent=fm(ws.reduce((a,w)=>a+priceOf(w),0));$('m-multi').classList.add('on')}
 $('mmGrid').addEventListener('click',e=>{const el=e.target.closest('[data-mid]');if(!el)return;const v=sellId(+el.dataset.mid);if(v){el.classList.add('sold');toast('Sprzedano za '+fm(v));rerender()}});
 $('mmKeep').addEventListener('click',()=>$('m-multi').classList.remove('on'));
 $('mmSell').addEventListener('click',()=>{let t=0;lastMulti.forEach(w=>t+=sellId(w.id));$('m-multi').classList.remove('on');toast('Sprzedano za '+fm(t));rerender()});
@@ -322,7 +323,7 @@ function renderCon(){
   $('conVal').textContent='Wkład: '+fm(sel.reduce((a,i)=>a+priceOf(i),0));
   $('conSlots').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
   $('conSlots').innerHTML=Array.from({length:n},(_,k)=>sel[k]?`<div class="f" style="--rc:${RC[sel[k].r]}"><img src="${esc(imgOf(sel[k].n))}" alt="" ${IMGERR}></div>`:'<div></div>').join('');
-  $('conGo').disabled=sel.length!==n;
+  $('conGo').disabled=sel.length!==n;{const k=conMaxN();$('conMax').textContent=`⚡ Maks kontraktów (${k})`;$('conMax').disabled=!k}
   const pool=S.inv.filter(i=>i.r===conTier&&!isSt(i.n)&&!i.sv).sort((a,b)=>priceOf(a)-priceOf(b));
   $('conInv').innerHTML=pool.length?pool.map(it=>{const s=conSel.includes(it.id),ok=s||(sel.length<n&&(st===undefined||it.st===st));return tile(it,`data-cid="${it.id}"`,true,s?'sel':ok?'':'dim')}).join(''):`<div class="empty">Nie masz skinów ${RN[conTier]}${conTier>=5?' (wypadają z Kolekcji – zakładka 🗂️ w Skrzynkach; pamiątek Souvenir nie da się wrzucić do kontraktu, jak w CS2)':''}. Otwórz kilka skrzynek!</div>`;
   const outs=conOutcomes(sel);
@@ -347,6 +348,18 @@ $('conAuto').addEventListener('click',()=>{const n=conNeed(),cand=S.inv.filter(i
   let st=conSel.length?S.inv.find(i=>i.id===conSel[0]).st:(cand.filter(i=>!i.st).length>=n?false:cand.filter(i=>i.st).length>=n?true:false);
   cand.filter(i=>i.st===st&&!conSel.includes(i.id)).sort((a,b)=>priceOf(a)-priceOf(b)).forEach(i=>{if(conSel.length<n)conSel.push(i.id)});
   if(conSel.length<n)toast(`Masz za mało pasujących skinów (${conSel.length}/${n})`);renderCon()});
+function conRun(sel){const outs=conOutcomes(sel);let x=Math.random(),pick=outs[outs.length-1];for(const o of outs){x-=o.p;if(x<=0){pick=o;break}}
+  takeInv(sel.map(i=>i.id));const it=addInv({n:pick.n,w:pick.w,f:pick.f,st:pick.st,r:pick.r});
+  S.st.contracts++;addXp(30);mis('con');ach('con');if(it.r===4){ach('conK');S.st.conK++}dropAch(it);
+  if(RK(it.r)>=5||it.v0>=25)announce('📜 Kontrakt → '+fullName(it),it.r,it.v0);return it}
+function conMaxN(){const n=conNeed(),c=S.inv.filter(i=>i.r===conTier&&!isSt(i.n)&&!i.sv);return Math.floor(c.filter(i=>!i.st).length/n)+Math.floor(c.filter(i=>i.st).length/n)}
+$('conMax').addEventListener('click',()=>{const n=conNeed(),k=conMaxN();if(!k){toast(`Potrzebujesz min. ${n} skinów ${RN[conTier]} (bez Souvenir)`);return}
+  const b=$('conMax');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`Na pewno? ${k} kontrakt. z najtańszych – dotknij jeszcze raz`;setTimeout(()=>{b.dataset.arm='';renderCon()},3500);return}b.dataset.arm='';
+  conSel=[];const res=[];let inV=0;
+  for(const st of [false,true]){let pool=S.inv.filter(i=>i.r===conTier&&!isSt(i.n)&&!i.sv&&i.st===st).sort((a,b)=>priceOf(a)-priceOf(b));
+    while(pool.length>=n){const sel=pool.splice(0,n);inV+=sel.reduce((a,i)=>a+priceOf(i),0);res.push(conRun(sel))}}
+  save();renderTop();renderCon();const outV=res.reduce((a,i)=>a+priceOf(i),0);
+  toast(`📜 ${res.length} kontraktów: wkład ${fm(inV)} → ${fm(outV)}`,3500);showMulti(res)});
 $('conGo').addEventListener('click',()=>{
   const sel=conSel.map(id=>S.inv.find(i=>i.id===id));if(sel.length!==conNeed()||sel.some(x=>!x))return;
   const outs=conOutcomes(sel);let x=Math.random(),pick=outs[outs.length-1];for(const o of outs){x-=o.p;if(x<=0){pick=o;break}}
@@ -463,9 +476,10 @@ setInterval(rTick,250);
 /* jackpot – rundy w każdym pokoju trwają cały czas; 30 s od drugiego gracza albo start od razu przy 50 skinach */
 const BOTS=['xX_Sniper_Xx','maciek_cs','kebabMaster','NoScope420','Zbyszek','AWPerka','ruski_rush','pan_kleks','headshot_hubert','gamba_god','silver_elite','dziadek_rush','fazi','TaZ_fan','szmaciarz','pasha_biceps'];
 const PCOL=['#ff5a3c','#4b9bff','#f0b93a','#b86bff','#3ddc84','#ff6fb1','#5fe0d6','#c9d1dc'];
-const JMAX=50,JT=30000;
+const JMAX=50;
 let jSel=[],jBusy=false;
-const JR=[{n:'Mała pula',min:0,max:10,lo:.1,hi:10},{n:'Średnia',min:0,max:100,lo:1,hi:100},{n:'Duża',min:0,max:1000,lo:10,hi:1000},{n:'High roller',min:1000,max:1e9,lo:1000,hi:25000}];
+const JR=[{n:'Mała',min:0,max:10,lo:.1,hi:10},{n:'Średnia',min:0,max:100,lo:1,hi:100},{n:'Duża',min:0,max:1000,lo:10,hi:1000},{n:'Wielka',min:0,max:5000,lo:50,hi:5000},{n:'Mega',min:0,max:10000,lo:100,hi:10000},{n:'High roller',min:0,max:25000,lo:250,hi:25000}];
+if((S.jroom||0)>=JR.length)S.jroom=0;
 const room=()=>JR[S.jroom||0];
 const JRS=JR.map(()=>({ph:'wait',pl:[],ends:0,nb:Date.now()+1500+Math.random()*4000,res:null}));
 const jItems=r=>r.pl.reduce((a,p)=>a+p.items.length,0),jPot=r=>r.pl.reduce((a,p)=>a+p.v,0);
@@ -495,19 +509,19 @@ function jTick(){const now=Date.now();
   JRS.forEach((r,ri)=>{
     if(r.ph==='done'){if(now-r.done>5000){JRS[ri]={ph:'wait',pl:[],ends:0,nb:now+1000+Math.random()*3000,res:null};}return}
     if(r.ph==='spin')return;
-    if(now>=r.nb){jBot(ri);const left=r.ph==='count'?r.ends-now:JT;r.nb=now+(left<8000?700+Math.random()*2500:2000+Math.random()*6000)}
-    if(r.ph==='wait'&&r.pl.length>=2){r.ph='count';r.ends=now+JT}
-    if(jItems(r)>=JMAX||(r.ph==='count'&&now>=r.ends))jDraw(ri)});
+    if(now>=r.nb){jBot(ri);r.nb=now+1500+Math.random()*5500}
+    if(r.pl.length>=2)r.ph='count';
+    if(jItems(r)>=JMAX&&r.pl.length>=2)jDraw(ri)});
   if(pane==='casino'&&ctab==='jack')jRender()}
 function jRender(){const ri=S.jroom||0,r=JRS[ri],R=JR[ri],P=jPot(r),now=Date.now();
-  $('jRooms').innerHTML=JR.map((x,i)=>{const q=JRS[i];return `<button class="ghost${ri===i?' on':''}" data-jr="${i}">${x.n} <span class="mute">${x.min?'od '+fm(x.min):'do '+fm(x.max)}</span><small class="jrl">${fm(jPot(q))}${q.ph==='count'?' · '+Math.max(0,Math.ceil((q.ends-now)/1000))+' s':q.ph==='spin'?' · losuje':''}${q.pl.some(p=>p.me)?' · ⭐ ty':''}</small></button>`}).join('');
+  $('jRooms').innerHTML=JR.map((x,i)=>{const q=JRS[i];return `<button class="ghost${ri===i?' on':''}" data-jr="${i}">${x.n} <span class="mute">do ${fm(x.max).replace(',00','')}</span><small class="jrl">${fm(jPot(q))} · ${q.ph==='spin'||q.ph==='done'?'losuje':jItems(q)+'/'+JMAX}${q.pl.some(p=>p.me)?' · ⭐ ty':''}</small></button>`}).join('');
   $('jPot').textContent=fm(P);$('jCnt').textContent=`${jItems(r)}/${JMAX} skinów`;
-  const sec=r.ph==='count'?Math.max(0,Math.ceil((r.ends-now)/1000)):null;
-  $('jTimer').textContent=r.ph==='wait'?'⏳ Czeka na graczy':r.ph==='count'?`⏱️ ${sec} s`:r.ph==='spin'?'🎰 Losowanie…':`🏆 ${r.res?r.res.win.name:''}`;$('jTimer').className='big'+(sec!=null&&sec<=5?' hot':'');
+  const left=JMAX-jItems(r),sec=(r.ph==='wait'||r.ph==='count')?left:null;
+  $('jTimer').textContent=r.ph==='spin'?'🎰 Losowanie…':r.ph==='done'?`🏆 ${r.res?r.res.win.name:''}`:`🎯 Zostało ${left} miejsc`;$('jTimer').className='big'+(sec!=null&&sec<=8?' hot':'');
   $('jBar').innerHTML=P?r.pl.map(p=>`<i style="flex:${p.v};background:${p.col}"></i>`).join(''):'';
-  $('jPlayers').innerHTML=r.pl.length?r.pl.slice().sort((a,b)=>b.v-a.v).map(p=>`<div class="${p.me?'me':''}"><i style="background:${p.col}"></i><span>${esc(p.name)}${p.me?' (ty)':''} · ${p.items.length} skin.</span><b>${fm(p.v)}</b><span class="mute">${(p.v/P*100).toFixed(1)}%</span></div>`).join(''):'<span class="mute">Pusta pula – wrzuć skiny jako pierwszy. Runda startuje 30 s po dołączeniu drugiego gracza albo od razu przy 50 skinach. Kasyno bierze 5%.</span>';
+  $('jPlayers').innerHTML=r.pl.length?r.pl.slice().sort((a,b)=>b.v-a.v).map(p=>`<div class="${p.me?'me':''}"><i style="background:${p.col}"></i><span>${esc(p.name)}${p.me?' (ty)':''} · ${p.items.length} skin.</span><b>${fm(p.v)}</b><span class="mute">${(p.v/P*100).toFixed(1)}%</span></div>`).join(''):'<span class="mute">Pusta pula – wrzuć skiny jako pierwszy. Losowanie startuje dopiero, gdy w puli będzie 50 skinów – wrzuć ostatnie i zasnajp boty! Kasyno bierze 5%.</span>';
   const can=r.ph==='wait'||r.ph==='count',me=r.pl.find(p=>p.me);
-  $('jGo').disabled=!can;$('jGo').textContent=!can?'Runda się kończy…':me?(sec!=null&&sec<=5?'🎯 Snajp! Dorzuć skiny':'Dorzuć skiny'):(sec!=null&&sec<=5?'🎯 Snajp! Wejdź w ostatniej chwili':'Dołącz do rundy')}
+  $('jGo').disabled=!can;$('jGo').textContent=!can?'Runda się kończy…':(sec!=null&&sec<=8?`🎯 Snajp! (${sec} miejsc)`:me?'Dorzuć skiny':'Dołącz do rundy')}
 function renderJack(){if(!D)return;const ids=new Set(S.inv.map(i=>i.id));jSel=jSel.filter(id=>ids.has(id));
   const s=S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a));
   $('jInv').innerHTML=s.length?s.map(it=>tile(it,`data-jid="${it.id}"`,true,jSel.includes(it.id)?'sel':'')).join(''):'<div class="empty">Brak skinów do wrzucenia.</div>';
@@ -521,8 +535,8 @@ $('jGo').addEventListener('click',()=>{const ri=S.jroom||0,r=JRS[ri],R=JR[ri];if
   if(!mine.length||V<.1||V<R.min||V>R.max){S.inv.push(...mine);toast(!mine.length||V<.1?'Wybierz skiny warte łącznie min. $0,10':`W pokoju „${R.n}” wpłata musi być ${R.min?'od '+fm(R.min):'do '+fm(R.max)}`,2800);renderJack();return}
   jSel=[];let me=r.pl.find(p=>p.me);if(!me){me={name:S.nick||'Ty',me:true,items:[],v:0,col:PCOL[0]};r.pl.push(me);S.st.bets++;mis('jack')}
   me.items.push(...mine);me.v+=V;betXp(V);S.jlive={items:me.items};
-  const sec=r.ph==='count'?(r.ends-Date.now())/1000:99;if(sec<=5)toast(`🎯 Snajp! Wpadłeś z ${fm(V)} na ${sec.toFixed(1)} s przed końcem`,2600);
-  if(r.ph==='wait'&&r.pl.length>=2){r.ph='count';r.ends=Date.now()+JT}
+  const left=JMAX-jItems(r);if(left===0)toast(`🎯 Snajp! Domknąłeś pulę ${fm(jPot(r))} – losowanie!`,2600);else if(left<=8)toast(`🎯 Zostało ${left} miejsc – czekamy na pełną pulę`,2200);
+  if(r.pl.length>=2)r.ph='count';if(left<=0&&r.pl.length>=2)jDraw(ri);
   save();renderTop();renderJack()});
 // skiny z rundy przerwanej przeładowaniem strony wracają do ekwipunku
 if(S.jlive&&Array.isArray(S.jlive.items)&&S.jlive.items.length){S.inv.push(...S.jlive.items);setTimeout(()=>toast('↩️ Skiny z przerwanej rundy jackpota wróciły do ekwipunku',3500),2500)}S.jlive=null;

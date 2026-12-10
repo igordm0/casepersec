@@ -155,7 +155,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 <section class="pane" id="p-cases">
   <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button><button class="ghost" data-k="collection">🗂️ Kolekcje</button><button class="ghost" data-k="custom">⭐ Skrzynki graczy</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
-    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="ghost cvb" id="cvBoost">🔥 Podkręć</button><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button></div><button class="btn" id="openBtn" title="Spacja"></button><button class="btn tokb" id="tokBtn" hidden></button><button class="ghost" id="cvDel" hidden>🗑️ Usuń</button></div>
+    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="ghost cvb" id="cvBoost">🔥 Podkręć</button><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button><button data-n="6">×6</button><button data-n="7">×7</button><button data-n="8">×8</button><button data-n="9">×9</button><button data-n="10">×10</button></div><button class="btn" id="openBtn" title="Spacja"></button><button class="btn tokb" id="tokBtn" hidden></button><button class="ghost" id="cvDel" hidden>🗑️ Usuń</button></div>
     <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
     <div class="odds" id="odds"></div>
     <p class="mute" style="margin:0 0 6px">Dotknij przedmiotu, żeby zobaczyć ceny wszystkich stanów zużycia i wariantów.</p><div class="grid" id="contents"></div>
@@ -199,7 +199,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="ctop">
       <div class="card"><div class="row2" style="justify-content:space-between"><b id="conTitle"></b><span class="mute" id="conVal"></span></div>
         <div class="slots" id="conSlots"></div>
-        <div class="row2"><button class="ghost" id="conAuto">Dobierz najtańsze</button><button class="ghost" id="conClear">Wyczyść</button><button class="btn" id="conGo">Podpisz kontrakt</button></div>
+        <div class="row2"><button class="ghost" id="conAuto">Dobierz najtańsze</button><button class="btn green" id="conMax">⚡ Maks kontraktów</button><button class="ghost" id="conClear">Wyczyść</button><button class="btn" id="conGo">Podpisz kontrakt</button></div>
         <p class="mute" style="margin:6px 0 0">Jak w CS2: wynik jest z kolekcji (skrzynek) twoich skinów, a stan zużycia zależy od średniego floata wkładu. Wszystkie skiny muszą być StatTrak™ albo wszystkie zwykłe.</p></div>
       <div class="card"><b>Możliwe wyniki</b><div class="outs" id="conOuts" style="margin-top:6px"><div class="mute" style="border:0;display:block">Dodaj skiny do kontraktu.</div></div></div>
     </div>
@@ -358,6 +358,9 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
+#rolls.m10{grid-template-columns:1fr 1fr}
+#cntSel{flex-wrap:wrap;max-width:330px}
+#cntSel button{min-width:44px}
 .feed div.loss{background:linear-gradient(90deg,#3a141433,var(--pan))}
 #coin.wait{filter:grayscale(.7) brightness(.7)}
 .accap{position:fixed;z-index:70;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#ff5a3c,#b8341c);color:#fff;font-size:36px;display:grid;place-items:center;box-shadow:0 0 30px #ff5a3caa;animation:pulse 1s ease-in-out infinite;line-height:1}
@@ -521,6 +524,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.16.1"></script>
-<script type="module" src="net.js?v=0.16.1"></script>
+<script src="app.js?v=0.17.0"></script>
+<script type="module" src="net.js?v=0.17.0"></script>
 </body></html>
