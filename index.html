@@ -155,7 +155,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 <section class="pane" id="p-cases">
   <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button><button class="ghost" data-k="collection">🗂️ Kolekcje</button><button class="ghost" data-k="custom">⭐ Skrzynki graczy</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
-    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="ghost cvb" id="cvBoost">🔥 Podkręć</button><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button></div><button class="btn" id="openBtn"></button><button class="btn tokb" id="tokBtn" hidden></button><button class="ghost" id="cvDel" hidden>🗑️ Usuń</button></div>
+    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="ghost cvb" id="cvBoost">🔥 Podkręć</button><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button></div><button class="btn" id="openBtn" title="Spacja"></button><button class="btn tokb" id="tokBtn" hidden></button><button class="ghost" id="cvDel" hidden>🗑️ Usuń</button></div>
     <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
     <div class="odds" id="odds"></div>
     <p class="mute" style="margin:0 0 6px">Dotknij przedmiotu, żeby zobaczyć ceny wszystkich stanów zużycia i wariantów.</p><div class="grid" id="contents"></div>
@@ -358,6 +358,8 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
+kbd{font:600 10px system-ui;padding:1px 5px;border-radius:4px;border:1px solid #ffffff44;margin-left:6px;opacity:.75}
+@media (pointer:coarse){kbd{display:none}}
 .chf{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#ff3c3c33;border:1px solid #ff5a3c;color:#ff8a7a;font:700 11px system-ui}
 .rstat{display:grid;place-items:center;font:700 17px "Chakra Petch";border-radius:10px;background:#0c0e13;border:1px solid var(--line);min-height:42px}
 .rstat.hot,.big.hot{color:#ff5a3c;animation:pulse 1s ease-in-out infinite}
@@ -514,6 +516,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.14.0"></script>
-<script type="module" src="net.js?v=0.14.0"></script>
+<script src="app.js?v=0.15.0"></script>
+<script type="module" src="net.js?v=0.15.0"></script>
 </body></html>

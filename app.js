@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.14.0';
+const VERSION='v0.15.0';
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
 const RESET_ID='r1-2026-12-10';
 const $=id=>document.getElementById(id);
@@ -228,6 +228,13 @@ $('mmSell').addEventListener('click',()=>{let t=0;lastMulti.forEach(w=>t+=sellId
 $('mmAgain').addEventListener('click',()=>{$('m-multi').classList.remove('on');$('openBtn').click()});
 $('mmSellAgain').addEventListener('click',()=>{let t=0;lastMulti.forEach(w=>t+=sellId(w.id));$('m-multi').classList.remove('on');toast('Sprzedano za '+fm(t));rerender();setTimeout(()=>$('openBtn').click(),60)});
 
+/* spacja = otwórz ponownie, Shift+spacja = sprzedaj i otwórz ponownie */
+document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.key!==' ')return;const tg=e.target;if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
+  if(pane!=='cases'||cur==null)return;e.preventDefault();if(e.repeat||spinning)return;
+  if($('m-item').classList.contains('on')){const b=$('dActs').querySelector(e.shiftKey?'[data-a=sellagain]':'[data-a=again]');if(b)b.click();return}
+  if($('m-multi').classList.contains('on')){$(e.shiftKey?'mmSellAgain':'mmAgain').click();return}
+  if(document.querySelector('.modal.on'))return;$('openBtn').click()});
+
 /* ===== okno przedmiotu ===== */
 let shown=null;
 function showItem(it,mode){
@@ -237,7 +244,7 @@ function showItem(it,mode){
   $('dName').innerHTML=(it.st?'<span class="st">StatTrak™</span> ':'')+(it.sv?'<span class="sv">Souvenir</span> ':'')+esc(it.n);
   $('dWear').textContent=it.w==='V'?(isSt(it.n)?'Naklejka':'Vanilla (bez floata)'):`${WFULL[it.w]} · float ${it.f.toFixed(6)}`;
   $('dPrice').textContent=fm(v);
-  $('dActs').innerHTML=(mode==='drop'?'<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną</button><button class="btn green" data-a="sellagain">💸 Sprzedaj i otwórz ponownie</button>':`<button class="ghost" data-a="keep">${mode==='inv'?'Zamknij':'Zachowaj'}</button>`)+`<button class="btn" data-a="sell">Sprzedaj ${fm(v)}</button>`;
+  $('dActs').innerHTML=(mode==='drop'?'<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną<kbd>spacja</kbd></button><button class="btn green" data-a="sellagain">💸 Sprzedaj i otwórz ponownie<kbd>⇧+spacja</kbd></button>':`<button class="ghost" data-a="keep">${mode==='inv'?'Zamknij':'Zachowaj'}</button>`)+`<button class="btn" data-a="sell">Sprzedaj ${fm(v)}</button>`;
   box.classList.add('on');
 }
 $('dActs').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
