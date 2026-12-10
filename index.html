@@ -153,9 +153,9 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .empty{text-align:center;padding:30px 10px;color:var(--mute);grid-column:1/-1}
 </style>
 <section class="pane" id="p-cases">
-  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button><button class="ghost" data-k="collection">🗂️ Kolekcje</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
+  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button><button class="ghost" data-k="collection">🗂️ Kolekcje</button><button class="ghost" data-k="custom">⭐ Skrzynki graczy</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
-    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button></div><button class="btn" id="openBtn"></button></div>
+    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="ghost cvb" id="cvBoost">🔥 Podkręć</button><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button></div><button class="btn" id="openBtn"></button><button class="btn tokb" id="tokBtn" hidden></button><button class="ghost" id="cvDel" hidden>🗑️ Usuń</button></div>
     <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
     <div class="odds" id="odds"></div>
     <p class="mute" style="margin:0 0 6px">Dotknij przedmiotu, żeby zobaczyć ceny wszystkich stanów zużycia i wariantów.</p><div class="grid" id="contents"></div>
@@ -248,6 +248,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </style>
 <section class="pane" id="p-casino">
   <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button></div>
+  <div id="cLock" class="card clock" hidden><div style="font-size:54px">🔒</div><h2 id="cLockT" style="font-size:24px;margin:4px 0"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:48px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $50 · Ruletka $150 · Blackjack $300 · Jackpot $500 – płacisz raz.</p></div>
   <div id="c-crash" class="cgrid">
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
     <div class="card" style="display:grid;gap:8px;align-content:start">
@@ -353,6 +354,29 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
+.sti.wide{grid-column:span 2;border-color:var(--rc)}.sti.wide b{font-size:13px;color:var(--rc)}.sti em{font:700 15px "Chakra Petch";font-style:normal}
+.bptrack{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.bpc{flex:0 0 60px;display:grid;gap:4px;text-align:center}.bpc i{font-style:normal;font:700 12px "Chakra Petch";color:var(--mute)}.bpc.ok i{color:var(--win)}.bpc.next i{color:var(--acc)}
+.bpc.lab{flex-basis:56px}.bpc.lab span{font-size:10px;color:var(--mute);height:46px;display:grid;place-items:center}
+.bpc button{height:46px;border-radius:9px;border:1px solid var(--line);background:#0c0e13;color:var(--rc);font:700 11px system-ui;padding:2px;opacity:.55}
+.bpc button.prem{background:linear-gradient(180deg,#2a2210,#14110a);border-color:#f0b93a44}
+.bpc button.can{opacity:1;border-color:var(--rc);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 45%,transparent);animation:pulse 1.4s ease-in-out infinite}
+.bpc button.got{opacity:.35;color:var(--win)}
+.chn{position:absolute;top:4px;right:6px;font:700 11px "Chakra Petch";font-style:normal;background:#000b;border-radius:6px;padding:1px 5px;color:#ffd24a}
+.it{position:relative}
+.case.cnew{border-style:dashed;border-color:#ffd24a88;justify-content:center;color:#ffd24a}.case.mine{border-color:#ffd24a}
+.cvb.on{border-color:#ff8a3c;color:#ff8a3c;box-shadow:0 0 12px #ff5a3c55}.tokb{background:linear-gradient(90deg,#1f9d5a,#3ddc84)}
+.clock{text-align:center;padding:30px 16px;display:grid;justify-items:center}
+.cbgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}
+.cbres{max-height:46vh;overflow:auto;display:grid;gap:4px;margin-top:6px}
+.cbres button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:left;background:#0c0e13;border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:8px;padding:4px 6px;color:inherit;font-size:12px}
+.cbres img,.cbrow img{width:44px;height:32px;object-fit:contain}.cbres span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbsel{max-height:40vh;overflow:auto;display:grid;gap:4px;margin:6px 0}
+.cbrow{display:grid;grid-template-columns:44px minmax(0,1fr) 74px 12px 28px;gap:6px;align-items:center;background:#0c0e13;border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:8px;padding:4px 6px;font-size:12px}
+.cbrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbrow small{display:block;color:var(--mute)}.cbrow input{width:74px;padding:6px}.cbrow em{font-style:normal}.cbrow button{background:none;border:0;color:#ff6b5c;font-size:16px}
+.cbsum{font-size:13px;line-height:1.5}
+.bopts button.on{border-color:#ff8a3c;box-shadow:0 0 12px #ff5a3c55}
+i.st{font-style:normal;color:#cf6a32;font-weight:700}
 </style>
 <section class="pane" id="p-prof">
   <div class="pf">
@@ -360,7 +384,12 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div class="card"><div class="row2" style="justify-content:space-between"><b id="pfNick"></b><span class="lv" id="pfLvl"></span></div>
         <div class="xpbar" style="width:100%;height:8px;margin:8px 0 4px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span>
         <p class="mute" style="margin:6px 0 0" id="pfBonus"></p></div>
-      <div class="card"><b>Nagroda dnia</b><span class="mute" id="dStreak" style="float:right"></span><div class="days" id="days"></div><button class="btn" id="dGo" style="width:100%"></button></div>
+      <div class="card bpcard"><div class="row2" style="justify-content:space-between"><b>🎖️ Karnet bojowy</b><span class="mute" id="bpSeason"></span></div>
+        <div class="row2" style="justify-content:space-between;margin-top:6px"><span>Poziom karnetu <b id="bpLvl" style="font:700 18px 'Chakra Petch'"></b> / 50</span><span class="mute" id="bpXpT"></span></div>
+        <div class="xpbar" style="width:100%;height:8px;margin:6px 0 8px"><i id="bpBar"></i></div>
+        <div class="bptrack" id="bpTrack"></div>
+        <div class="row2" style="margin-top:8px;flex-wrap:wrap"><button class="btn" id="dGo" style="flex:1"></button><button class="ghost" id="bpAll"></button><button class="ghost" id="bpPrem"></button></div>
+        <p class="mute" id="bpInfo" style="margin:6px 0 0;font-size:12px"></p></div>
       <div class="card"><div class="row2" style="justify-content:space-between"><b>Konto (telefon + komputer)</b><span class="mute" id="acSt"></span></div><p class="mute" style="margin:4px 0 8px" id="acInfo"></p><div class="row2" id="acBtns"></div></div>
       <div class="card"><b>Zapis postępu</b><p class="mute" style="margin:4px 0 8px" id="saveInfo"></p><div class="row2"><button class="ghost" id="bkCopy">📋 Kopiuj kod zapisu</button><button class="ghost" id="bkLoad">📥 Wczytaj kod</button></div><input id="bkIn" placeholder="Wklej tu kod zapisu i dotknij Wczytaj kod" style="width:100%;margin-top:8px" hidden></div>
       <div class="row2"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
@@ -429,13 +458,17 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 </div></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
-<div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px">🔥 Podkręć drop</h2><p class="mute">Przez określony czas szanse na lepsze skiny w skrzynkach rosną. Cena zależy od wartości twojego konta.</p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Anuluj</button></div></div>
+<div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px">🔥 Podkręć drop</h2><p class="mute">Podkręcenie działa przy każdym otwarciu, dopóki go nie wyłączysz: szanse na różowe, czerwone i ★ rosną, ale każde otwarcie jest droższe. Średnio wychodzi trochę gorzej niż bez podkręcenia – płacisz za większą szansę na grubszy drop.</p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Zamknij</button></div></div>
 <div class="modal" id="m-multi"><div class="box" style="max-width:720px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:20px">Twoje dropy</h2><b class="big" id="mmTot"></b></div><div class="mgrid" id="mmGrid"></div><p class="mute" style="margin:8px 0">Dotknij skina, żeby go sprzedać od razu.</p><div class="acts"><button class="ghost" id="mmKeep">Zachowaj wszystkie</button><button class="ghost" id="mmAgain">Otwórz ponownie ×5</button><button class="btn" id="mmSell">Sprzedaj wszystkie</button></div></div></div>
 <div class="modal" id="m-acct"><div class="box" style="max-width:420px"><h2 style="font-size:22px" id="acT">Konto</h2><p class="mute" id="acD"></p>
   <label class="field" style="margin-top:8px">Login<input id="acLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="np. kacper_cs"></label>
   <label class="field" style="margin-top:8px">Hasło (min. 6 znaków)<input id="acPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <p id="acErr" style="color:#ff6b5c;font-size:13px;min-height:18px;margin:6px 0"></p>
   <div class="acts"><button class="ghost" id="acCancel">Anuluj</button><button class="btn" id="acGo" style="flex:1"></button></div><button class="ghost" id="acSw" style="width:100%;margin-top:8px" hidden></button></div></div>
+<div class="modal" id="m-cust"><div class="box" style="max-width:900px;width:100%"><h2 style="font-size:22px">⭐ Stwórz własną skrzynkę</h2><p class="mute" style="margin:2px 0 8px">Wybierz 2–20 skinów i ustal szanse. Cenę liczy gra: średnia wartość dropu + 10%. Utworzenie kosztuje $25, maks. 5 skrzynek na gracza.</p>
+  <div class="cbgrid"><div><label class="field">Nazwa skrzynki<input id="cbName" maxlength="30" placeholder="np. Skrzynka Kacpra"></label><label class="field" style="margin-top:6px">Szukaj skina<input id="cbQ" placeholder="np. AWP Asiimov" autocomplete="off"></label><div class="cbres" id="cbRes"></div></div>
+  <div><div class="row2" style="justify-content:space-between"><b>Zawartość (<span id="cbN">0</span>/20)</b><button class="ghost" id="cbAuto">⚖️ Auto szanse</button></div><div class="cbsel" id="cbSel"></div><div class="cbsum" id="cbSum"></div></div></div>
+  <div class="acts" style="margin-top:10px"><button class="ghost" id="cbX">Anuluj</button><button class="btn" id="cbGo" style="flex:1">Stwórz skrzynkę za $25</button></div></div></div>
 <div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div class="stg" id="plStats" style="max-height:60vh;overflow:auto"></div><div class="acts" style="margin-top:10px"><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
@@ -466,6 +499,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.8.0"></script>
-<script type="module" src="net.js?v=0.8.0"></script>
+<script src="app.js?v=0.9.0"></script>
+<script type="module" src="net.js?v=0.9.0"></script>
 </body></html>
