@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.21.0';
+const VERSION='v0.21.1';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -128,7 +128,7 @@ function renderTop(){
   $('u2').textContent=fm(c2());$('u2').disabled=S.money<c2();$('u2d').textContent=`Poz. ${S.al} → ${fm(r2((S.al+1)*0.08*mult()))}/s`;
   const m3=c3();$('u3').textContent=m3===Infinity?'MAX':fm(m3);$('u3').disabled=S.money<m3;$('u3d').textContent=`${(critCh()*100).toFixed(1).replace('.0','')}% szans na ×${CRITX}${S.cr<10?` → ${(Math.min(.25,(S.cr+1)*.025)*100).toFixed(1).replace('.0','')}%`:''}`;
   $('m1').textContent=S.opened;$('m2').textContent=S.clicks;$('m3').textContent=fm(invVal());
-  if(cur!=null&&D){const one=oneCost(D.cases[cur]),cost=r2(one*cnt);$('openBtn').textContent=spinning?'Losowanie…':`Otwórz ${cnt>1?cnt+'× ':''}· `+fm(cost);$('cvCost').innerHTML=(keyOf(D.cases[cur])?`Skrzynka <b>${fm(D.cases[cur].price)}</b> + klucz <b>${fm(D.key)}</b>${boostLvl()?` + 🔥 ${Math.round(SUR[boostLvl()]*100)}%`:''} = <b>${fm(one)}</b>`:`${({souvenir:'Pakiet',collection:'Kolekcja',custom:'Skrzynka'})[kindOf(D.cases[cur])]||'Kapsuła'} <b>${fm(one)}</b>${boostLvl()?` (z 🍀 +${Math.round((one/(D.cases[cur].price+keyOf(D.cases[cur]))-1)*100)}%)`:''} · bez klucza${D.cases[cur].ev?` · cena wg zawartości (średnio wypada ${fm(D.cases[cur].ev)})`:''}`)+(cnt>1?` · ×${cnt} = <b>${fm(cost)}</b>`:'');$('openBtn').disabled=spinning||S.money<cost;const tk=$('tokBtn');tk.hidden=!(S.tok>0)||kindOf(D.cases[cur])==='custom';tk.textContent=`🎟️ Żeton (${S.tok|0})${D.cases[cur].price+keyOf(D.cases[cur])>TOK_MAX?' – pokrywa '+fm(TOK_MAX):''}`;tk.disabled=spinning}
+  if(cur!=null&&D){const one=oneCost(D.cases[cur]),cost=r2(one*cnt);$('openBtn').textContent=spinning?'Losowanie…':`Otwórz ${cnt>1?cnt+'× ':''}· `+fm(cost);$('cvCost').innerHTML=(keyOf(D.cases[cur])?`Skrzynka <b>${fm(D.cases[cur].price)}</b> + klucz <b>${fm(D.key)}</b>${boostLvl()?` + 🔥 ${Math.round(SUR[boostLvl()]*100)}%`:''} = <b>${fm(one)}</b>`:`${({souvenir:'Pakiet',collection:'Kolekcja',custom:'Skrzynka'})[kindOf(D.cases[cur])]||'Kapsuła'} <b>${fm(one)}</b>${boostLvl()?` (z 🍀 +${Math.round((one/(D.cases[cur].price+keyOf(D.cases[cur]))-1)*100)}%)`:''} · bez klucza${D.cases[cur].ev?` · cena wg zawartości (średnio wypada ${fm(D.cases[cur].ev)})`:''}`)+(cnt>1?` · ×${cnt} = <b>${fm(cost)}</b>`:'');$('openBtn').disabled=spinning||S.money<cost;const tk=$('tokBtn');tk.hidden=true;tk.textContent=`🎟️ Żeton (${S.tok|0})${D.cases[cur].price+keyOf(D.cases[cur])>TOK_MAX?' – pokrywa '+fm(TOK_MAX):''}`;tk.disabled=spinning}
   if(worth()>=1000)ach('k1');
 }
 let pane='click';
@@ -230,7 +230,7 @@ $('cntSel').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if
 let lastMulti=[];
 $('openBtn').addEventListener('click',()=>doOpen(false));
 $('tokBtn').addEventListener('click',()=>doOpen(true));
-function doOpen(free){
+function doOpen(free){if(free)return;
   if(spinning||cur==null||pane!=='cases')return;if(cnt>(S.mo||1)){cnt=S.mo||1;renderCnt()}if(D.cases[cur].kind==='custom'&&cnt!==1){cnt=1;renderCnt();setRolls(D.cases[cur])}const cs=D.cases[cur];if(free&&(!(S.tok>0)||kindOf(cs)==='custom'))return;
   if(free&&cnt!==1){cnt=1;document.querySelectorAll('#cntSel button').forEach(x=>x.classList.toggle('on',x.dataset.n==='1'))}
   const one=oneCost(cs),n=cnt,cost=free?r2(one-Math.min(TOK_MAX,cs.price+keyOf(cs))):r2(one*n);
@@ -755,11 +755,11 @@ $('bkLoad').addEventListener('click',()=>{const inp=$('bkIn');if(inp.hidden||!in
 /* ===== kolekcje: zbierz wszystkie skiny z pojemnika ===== */
 function collProg(cs){const total=cs.items.length+(cs.rare.length?1:0);const have=cs.items.filter(n=>S.got[n]).length+(cs.rare.length&&cs.rare.some(n=>S.got[n])?1:0);return {have,total,done:have>=total}}
 // nagroda rośnie stopniowo z każdą skompletowaną kolekcją (k = ile już masz)
-const collRew=cs=>{const t=cs.items.length+(cs.rare.length?1:0),k=Object.keys(S.cdone||{}).length;return {cash:r2(Math.max(5,(cs.price+keyOf(cs))*t*Math.min(2,.5+.08*k))),xp:Math.round(need(S.lvl)*Math.min(.6,.08+.03*k)),tok:Math.min(4,1+Math.floor(k/4)),gift:cs.rare.length?'kn':'top',k}};
+const collRew=cs=>{const t=cs.items.length+(cs.rare.length?1:0),k=Object.keys(S.cdone||{}).length;return {cash:r2(Math.max(5,(cs.price+keyOf(cs))*t*Math.min(2,.5+.08*k))),xp:Math.round(need(S.lvl)*Math.min(.6,.08+.03*k)),tok:0,gift:cs.rare.length?'kn':'top',k}};
 const giftTxt=rw=>rw.gift==='kn'?'★ nóż/rękawice z tej skrzynki':'🎁 gwarantowany skin najwyższej rzadkości';
 function checkColl(n){D.cases.forEach(cs=>{if(cs.kind==='custom'||S.cdone[cs.name]||!(cs.items.includes(n)||cs.rare.includes(n)))return;if(collProg(cs).done)toast(`📚 Kolekcja ${cs.name} skompletowana! Odbierz nagrodę w Misjach`,3500)});misDot()}
 function renderColl(){if(!D)return;const list=D.cases.filter(c=>unlocked(c)&&c.kind!=='custom').map(c=>({c,p:collProg(c)})).sort((a,b)=>(S.cdone[a.c.name]?1:0)-(S.cdone[b.c.name]?1:0)||b.p.have/b.p.total-a.p.have/a.p.total);
-  $('misColl').innerHTML=list.map(({c,p})=>{const rw=collRew(c),cl=S.cdone[c.name];return `<div class="mi${p.done?' done':''}${cl?' claimed':''}"><i><img src="${esc(IMG(c.img))}" alt="" style="width:34px;height:26px;object-fit:contain" ${IMGERR}></i><div><b>${esc(c.name)}</b><span class="mute">${p.have} / ${p.total} skinów · nagroda (${rw.k+1}. kolekcja): ${fm(rw.cash)} + ${rw.xp} XP + 🎟️×${rw.tok} + ${giftTxt(rw)}</span><div class="mbar"><span style="width:${p.have/p.total*100}%"></span></div></div>${cl?'<span class="mute">✓ odebrane</span>':p.done?`<button class="btn green" data-cc="${esc(c.name)}">Odbierz</button>`:''}</div>`}).join('')}
+  $('misColl').innerHTML=list.map(({c,p})=>{const rw=collRew(c),cl=S.cdone[c.name];return `<div class="mi${p.done?' done':''}${cl?' claimed':''}"><i><img src="${esc(IMG(c.img))}" alt="" style="width:34px;height:26px;object-fit:contain" ${IMGERR}></i><div><b>${esc(c.name)}</b><span class="mute">${p.have} / ${p.total} skinów · nagroda (${rw.k+1}. kolekcja): ${fm(rw.cash)} + ${rw.xp} XP + ${giftTxt(rw)}</span><div class="mbar"><span style="width:${p.have/p.total*100}%"></span></div></div>${cl?'<span class="mute">✓ odebrane</span>':p.done?`<button class="btn green" data-cc="${esc(c.name)}">Odbierz</button>`:''}</div>`}).join('')}
 
 /* ===== misje ===== */
 const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -779,7 +779,7 @@ function newMis(){if(!D)return;const t=dstr(new Date()),w=weekId();let ch=false;
   if(S.mis.day!==t){S.mis.day=t;S.mis.d=mkMis(MP,'d'+t,3,.3,0);ch=true}
   if(S.mis.week!==w){S.mis.week=w;S.mis.w=mkMis(WP,'w'+w,1,1.5,0);ch=true}
   (S.mis.d||[]).forEach(m=>{if(m.v!==3){m.v=3;m.cash=r2(4+S.lvl*1.5);m.xp=Math.round(need(S.lvl)*.35);m.tok=0;ch=true}});
-  (S.mis.w||[]).forEach(m=>{if(m.v!==3){m.v=3;m.cash=r2(40+S.lvl*12);m.xp=Math.round(need(S.lvl)*1.6);m.tok=3;ch=true}});
+  (S.mis.w||[]).forEach(m=>{if(m.v!==3){m.v=3;m.cash=r2(40+S.lvl*12);m.xp=Math.round(need(S.lvl)*1.6);m.tok=0;ch=true}});
   if(ch){save();if(pane==='mis')renderMis()}misDot()}
 function mis(id,amt=1){if(!S.mis||!S.mis.d)return;[...S.mis.d,...(S.mis.w||[])].forEach(m=>{if(m.id!==id||m.done)return;m.prog=Math.min(m.goal,m.prog+amt);
   if(m.prog>=m.goal){m.done=true;toast(`🎯 Misja wykonana: ${MTXT(m,S.mis.w.includes(m))} – odbierz w zakładce Misje`,3200);misDot()}});if(pane==='mis')renderMis()}
@@ -794,7 +794,7 @@ function renderMis(){newMis();if(!S.mis||!S.mis.d){$('misDay').innerHTML='<div c
 document.querySelector('#p-mis').addEventListener('click',e=>{const cc=e.target.closest('[data-cc]');if(cc){const cs=D.cases.find(c=>c.name===cc.dataset.cc);if(!cs||S.cdone[cs.name]||!collProg(cs).done)return;const rw=collRew(cs);S.cdone[cs.name]=Date.now();addMoney(rw.cash);addXp(rw.xp);S.tok=(S.tok|0)+rw.tok;
   let g;if(rw.gift==='kn')g=addInv(mkItem(rnd(cs.rare),null,Math.random()<.25));else{const top=Math.max(...cs.items.map(n=>RK(D.skins[n].r))),pool=cs.items.filter(n=>RK(D.skins[n].r)===top);g=addInv(mkItem(rnd(pool),null,false,kindOf(cs)==='souvenir'))}
   for(let k=0;k<16;k++)setTimeout(spark,k*70);announce(`📚 Skompletował ${cs.name} → ${fullName(g)}`,Math.max(3,g.r===4?4:3),g.v0);
-  msg('📚',`Kolekcja ${cs.name} skompletowana!`,`Nagroda: ${fm(rw.cash)} + ${rw.xp} XP + 🎟️×${rw.tok} żetonów + ${fullName(g)} (${fm(g.v0)})!`);save();renderTop();renderMis();return}
+  msg('📚',`Kolekcja ${cs.name} skompletowana!`,`Nagroda: ${fm(rw.cash)} + ${rw.xp} XP + ${fullName(g)} (${fm(g.v0)})!`);save();renderTop();renderMis();return}
   const b=e.target.closest('[data-mc]');if(!b)return;const m=(b.dataset.mc[0]==='w'?S.mis.w:S.mis.d)[+b.dataset.mc.slice(1)];if(!m||!m.done||m.cl)return;
   m.cl=true;S.st.misD++;addMoney(m.cash);addXp(m.xp);if(m.tok)S.tok=(S.tok|0)+m.tok;toast(`🎯 +${m.xp} XP i ${fm(m.cash)}${m.tok?` + 🎟️×${m.tok}`:''}`);save();renderTop();renderMis()});
 setInterval(()=>{newMis();if(pane==='mis')renderMis()},60000);
@@ -988,10 +988,10 @@ const FAM=[
  ['ac','🏅','Łowca trofeów',g=>`Zdobądź ${nf(g)} osiągnięć`,()=>Object.keys(S.ach).length,[10,25,50,100,150,200,250],10]
 ];
 const ACHT=[];
-ACH.forEach(a=>{a[4]=r2(a[4]*2);a[5]=a[4]>=100?1:0});
-FAM.forEach(([k,ico,nm,desc,get,goals,base])=>goals.forEach((g,i)=>{const id=`t_${k}${i}`,rew=r2(base*1.5*Math.pow(2.2,i));ACH.push([id,ico,`${nm} ${ROM[i]}`,desc(g),rew,i>=3?Math.min(5,Math.floor((i-1)/2)):0]);ACHT.push({id,k,i,get,g})}));
-RANKS.forEach((r,i)=>{if(i){const id='rk'+i;ACH.push([id,'🎖️',r[0],`Zdobądź rangę ${r[0]}`,r2(10*Math.pow(1.5,i)),Math.ceil(i/3)]);ACHT.push({id,k:'rk',i,get:()=>rankI(S.lvl),g:i})}});
-function ach(id,quiet){if(S.ach[id])return 0;const a=ACH.find(x=>x[0]===id);if(!a)return 0;S.ach[id]=Date.now();addMoney(a[4]);if(a[5])S.tok=(S.tok|0)+a[5];if(!quiet){toast(`🏆 ${a[2]} · +${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}`,3000);if(pane==='prof')renderProf()}return a[4]}
+ACH.forEach(a=>{a[4]=r2(a[4]*2);a[5]=0});
+FAM.forEach(([k,ico,nm,desc,get,goals,base])=>goals.forEach((g,i)=>{const id=`t_${k}${i}`,rew=r2(base*1.5*Math.pow(2.2,i));ACH.push([id,ico,`${nm} ${ROM[i]}`,desc(g),rew,0]);ACHT.push({id,k,i,get,g})}));
+RANKS.forEach((r,i)=>{if(i){const id='rk'+i;ACH.push([id,'🎖️',r[0],`Zdobądź rangę ${r[0]}`,r2(10*Math.pow(1.5,i)),0]);ACHT.push({id,k:'rk',i,get:()=>rankI(S.lvl),g:i})}});
+function ach(id,quiet){if(S.ach[id])return 0;const a=ACH.find(x=>x[0]===id);if(!a)return 0;S.ach[id]=Date.now();addMoney(a[4]);if(!quiet){toast(`🏆 ${a[2]} · +${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}`,3000);if(pane==='prof')renderProf()}return a[4]}
 function checkAch(){let n=0,sum=0,last=null;for(let pass=0;pass<2;pass++)for(const t of ACHT){if(S.ach[t.id])continue;let v=0;try{v=t.get()}catch(e){}if(v>=t.g){sum+=ach(t.id,true);n++;last=t.id}}
   if(!n)return;const a=ACH.find(x=>x[0]===last);toast(n===1?`🏆 ${a[2]} · +${fm(sum)}`:`🏆 ${n} nowych osiągnięć · +${fm(sum)}`,3200);renderTop();if(pane==='prof')renderProf();save()}
 setInterval(()=>{if(D)checkAch()},3000);
@@ -1001,8 +1001,8 @@ const MON=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sie
 const seasonId=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function bpCheck(){if(!S.bp||S.bp.s!==seasonId()){const had=S.bp&&S.bp.s;S.bp={s:seasonId(),xp:0,cl:{},cp:{},prem:false};if(had)setTimeout(()=>msg('🎖️','Nowy sezon karnetu!',`Startuje sezon ${MON[new Date().getMonth()]}. 50 poziomów nagród czeka.`),500)}}
 const bpLvl=()=>{bpCheck();return Math.min(BP_T,Math.floor(S.bp.xp/BP_XP))};
-function bpRew(t,p){if(!p){if(t===50)return{k:'cov'};if(t%10===0)return{k:'cls'};if(t%5===0)return{k:'tok',n:2};if(t%3===0)return{k:'tok',n:1};return{k:'$',v:r2(3+t*1.5)}}
-  if(t%25===0)return{k:'kn'};if(t%10===0)return{k:'cov'};if(t%5===0)return{k:'tok',n:5};if(t%2===0)return{k:'$',v:r2(8+t*3.5)};if(t%3===0)return{k:'cls'};return{k:'tok',n:1}}
+function bpRew(t,p){if(!p){if(t===50)return{k:'cov'};if(t%10===0)return{k:'cls'};return{k:'$',v:r2(3+t*1.5)}}
+  if(t%25===0)return{k:'kn'};if(t%10===0)return{k:'cov'};if(t%5===0)return{k:'cls'};return{k:'$',v:r2(6+t*3)}}
 const rewTxt=r=>r.k==='$'?fm(r.v).replace(',00',''):r.k==='tok'?`🎟️ ×${r.n}`:r.k==='cls'?'💗 Skin':r.k==='cov'?'🔴 Covert':'🔪 ★';
 const rewCol=r=>r.k==='cls'?RC[2]:r.k==='cov'?RC[3]:r.k==='kn'?RC[4]:r.k==='tok'?'#3ddc84':'#c9d1dc';
 function giftSkin(k){const all=D.cases.filter(c=>kindOf(c)==='case'&&c.rare.length),ul=all.filter(unlocked),c=rnd(ul.length?ul:all);
@@ -1022,7 +1022,7 @@ function renderPass(){bpCheck();const L=bpLvl(),d=daily(),now=new Date(),end=new
   $('dGo').textContent=d.avail?`📅 Bonus dnia: +${bonus} XP karnetu`:`✓ Bonus odebrany · seria ${S.daily.streak} dni`;$('dGo').disabled=!d.avail;
   const n=bpCan();$('bpAll').textContent=n?`Odbierz wszystko (${n})`:'Nic do odebrania';$('bpAll').disabled=!n;
   $('bpPrem').hidden=S.bp.prem;$('bpPrem').textContent=`⭐ Premium ${fm(BP_PREM)}`;
-  $('bpInfo').textContent=`XP do karnetu zdobywasz za wszystko: skrzynki, klikanie, kontrakty, kasyno, misje. Codzienny bonus rośnie z serią dni (do +550 XP). Premium daje drugi rząd nagród: więcej kasy, żetonów, Coverty i 2× ★. Żeton = darmowe otwarcie dowolnej odblokowanej skrzynki (pokrywa maks. $1000 ceny).`}
+  $('bpInfo').textContent=`XP do karnetu zdobywasz za wszystko: skrzynki, klikanie, kontrakty, kasyno, misje. Codzienny bonus rośnie z serią dni (do +550 XP). Premium daje drugi rząd nagród: więcej kasy, skiny Classified+, Coverty i 2× ★.`}
 $('bpTrack').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(!b)return;const t=+b.dataset.bt,p=b.dataset.bp==='1';
   if(p&&!S.bp.prem){toast(`Odblokuj Premium za ${fm(BP_PREM)}, żeby odbierać te nagrody`);return}if(t>bpLvl()){toast(`Dostępne od ${t}. poziomu karnetu`);return}
   const g=bpClaim(t,p);if(g)bpAfter([g])});
@@ -1070,6 +1070,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),4,2);
   S.inv.forEach(i=>{S.got[i.n]=1});
   newMis();applyCustom();renderBoostBtn();
+  S.tok=0;
   if(loadCheat){const r=loadCheat;loadCheat=null;setTimeout(()=>flag(r),1500)}
   if(G0reset){save();msg('🔄','Nowy start!','Wszystkie postępy zostały wyzerowane – każdy zaczyna od zera z $5. Twoje konto i nick zostały. Powodzenia!')}
   renderCases();renderTop();({inv:renderInv,work:renderWork,casino:renderJack,rank:renderRank})[pane]?.();
@@ -1107,7 +1108,6 @@ $('m-adm').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if
   if(a.startsWith('$'))addMoney(+a.slice(1));
   else if(a==='lvl'){const l=Math.max(1,Math.min(200,parseInt($('admLvl').value)||1));S.lvl=l;S.xp=0;renderLvl();if(pane==='cases')renderCases()}
   else if(a==='all'){S.unl={crash:1,rou:1,bj:1,jack:1};S.mo=10;if(S.lvl<36){S.lvl=36;S.xp=0}bpCheck();S.bp.prem=true;renderLvl();renderCnt&&renderCnt()}
-  else if(a==='tok')S.tok=(S.tok|0)+50;
   else if(a==='bp'){bpCheck();S.bp.xp+=10*BP_XP}
   else if(a==='kn'||a==='cov'||a==='cls'){const it=giftSkin(a);toast('🎁 '+fullName(it)+' · '+fm(it.v0),2500)}
   else if(a==='clean'){S.cheat=0;S.cheatL=''}
