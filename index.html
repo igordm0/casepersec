@@ -237,10 +237,17 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .jp div{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--pan)}
 .jp i{width:12px;height:12px;border-radius:50%}
 .jbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:6px 0}
+.bjt{border-radius:16px;background:radial-gradient(120% 90% at 50% 50%,#17603a,#0d3a23 70%);border:6px solid #3a2414;box-shadow:inset 0 0 40px #0008;padding:12px 16px;display:grid;gap:10px;min-height:250px}
+.bjrow{display:grid;gap:6px}.bjrow .mute{color:#cfe8d8}.bjrow b{color:#fff;font-family:"Chakra Petch"}
+.hand{display:flex;gap:6px;min-height:84px;flex-wrap:wrap}
+.pc{width:58px;height:84px;border-radius:8px;background:linear-gradient(180deg,#fffdf7,#eee8da);color:#15171c;display:grid;grid-template-rows:auto 1fr;padding:4px 6px;font:700 18px "Chakra Petch";box-shadow:0 4px 10px #0007;animation:popin .35s cubic-bezier(.2,1.6,.4,1) both}
+.pc.red{color:#c0392b}.pc i{font-style:normal;font-size:30px;align-self:center;justify-self:center}
+.pc.back{background:repeating-linear-gradient(45deg,#ff5a3c,#ff5a3c 6px,#b8341c 6px,#b8341c 12px);border:3px solid #fff}
+.bjmsg{text-align:center;font:700 18px "Chakra Petch";color:#fff;text-shadow:0 2px 6px #000}
 .jtile{flex:none;width:86px;height:64px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;text-align:center;padding:4px;color:#0b0c10}
 </style>
 <section class="pane" id="p-casino">
-  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button></div>
+  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button></div>
   <div id="c-crash" class="cgrid">
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
     <div class="card" style="display:grid;gap:8px;align-content:start">
@@ -269,6 +276,22 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="cgrid">
       <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny do puli (maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"><span class="mute">Wrzuć skiny i dołącz do rundy. Szansa wygranej = twój udział w puli. Kasyno bierze 5%.</span></div><button class="btn" id="jGo">Dołącz do rundy</button></div>
+    </div>
+  </div>
+  <div id="c-bj" hidden>
+    <div class="cgrid">
+      <div class="bjt">
+        <div class="bjrow"><span class="mute">Krupier <b id="bjDT"></b></span><div class="hand" id="bjD"></div></div>
+        <div class="bjmsg" id="bjMsg">Postaw zakład i rozdaj karty</div>
+        <div class="bjrow"><span class="mute">Ty <b id="bjPT"></b></span><div class="hand" id="bjP"></div></div>
+      </div>
+      <div class="card" style="display:grid;gap:8px;align-content:start">
+        <label class="field">Stawka ($)<input id="bjBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <div class="quick" data-for="bjBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max">MAX</button></div>
+        <button class="btn" id="bjDeal" style="min-height:46px">Rozdaj</button>
+        <div class="row2"><button class="ghost" id="bjHit" style="flex:1" disabled>Dobierz</button><button class="ghost" id="bjStand" style="flex:1" disabled>Pas</button><button class="ghost" id="bjDbl" style="flex:1" disabled>Podwój</button></div>
+        <p class="mute" style="margin:0">Blackjack płaci 3:2, wygrana 1:1, remis zwraca stawkę. Krupier dobiera do 17. Gra 6 taliami.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -434,6 +457,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.6.1"></script>
-<script type="module" src="net.js?v=0.6.1"></script>
+<script src="app.js?v=0.7.0"></script>
+<script type="module" src="net.js?v=0.7.0"></script>
 </body></html>
