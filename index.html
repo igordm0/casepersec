@@ -358,6 +358,11 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
+.feed div.loss{background:linear-gradient(90deg,#3a141433,var(--pan))}
+#coin.wait{filter:grayscale(.7) brightness(.7)}
+.accap{position:fixed;z-index:70;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#ff5a3c,#b8341c);color:#fff;font-size:36px;display:grid;place-items:center;box-shadow:0 0 30px #ff5a3caa;animation:pulse 1s ease-in-out infinite;line-height:1}
+.accap small{display:block;font:700 10px system-ui;margin-top:-18px}
+#cntSel button.lk{opacity:.6;font-size:11px}
 kbd{font:600 10px system-ui;padding:1px 5px;border-radius:4px;border:1px solid #ffffff44;margin-left:6px;opacity:.75}
 @media (pointer:coarse){kbd{display:none}}
 .chf{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#ff3c3c33;border:1px solid #ff5a3c;color:#ff8a7a;font:700 11px system-ui}
@@ -516,6 +521,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.15.0"></script>
-<script type="module" src="net.js?v=0.15.0"></script>
+<script src="app.js?v=0.16.1"></script>
+<script type="module" src="net.js?v=0.16.1"></script>
 </body></html>
