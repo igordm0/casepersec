@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.9.0';
+const VERSION='v0.10.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -204,11 +204,12 @@ function doOpen(free){
       wins.forEach(w=>{addInv(w);trackDrop(w,cs);dropAch(w);if(RK(w.r)>=4){mis('pink');announce(fullName(w),w.r,w.v0)}});save();renderTop();
       renderOdds();n===1?showItem(wins[0],'drop'):showMulti(wins)})});
 }
-function showMulti(ws){lastMulti=ws;$('mmGrid').style.gridTemplateColumns=`repeat(${ws.length},minmax(0,1fr))`;$('mmAgain').textContent=`Otwórz ponownie ×${ws.length}`;$('mmGrid').innerHTML=ws.map(w=>tile(w,`data-mid="${w.id}"`)).join('');$('mmTot').textContent=fm(ws.reduce((a,w)=>a+priceOf(w),0));$('m-multi').classList.add('on')}
+function showMulti(ws){lastMulti=ws;$('mmGrid').style.gridTemplateColumns=`repeat(${ws.length},minmax(0,1fr))`;$('mmAgain').textContent=`Otwórz ponownie ×${ws.length}`;$('mmSellAgain').textContent=`💸 Sprzedaj i otwórz ponownie ×${ws.length}`;$('mmGrid').innerHTML=ws.map(w=>tile(w,`data-mid="${w.id}"`)).join('');$('mmTot').textContent=fm(ws.reduce((a,w)=>a+priceOf(w),0));$('m-multi').classList.add('on')}
 $('mmGrid').addEventListener('click',e=>{const el=e.target.closest('[data-mid]');if(!el)return;const v=sellId(+el.dataset.mid);if(v){el.classList.add('sold');toast('Sprzedano za '+fm(v));rerender()}});
 $('mmKeep').addEventListener('click',()=>$('m-multi').classList.remove('on'));
 $('mmSell').addEventListener('click',()=>{let t=0;lastMulti.forEach(w=>t+=sellId(w.id));$('m-multi').classList.remove('on');toast('Sprzedano za '+fm(t));rerender()});
 $('mmAgain').addEventListener('click',()=>{$('m-multi').classList.remove('on');$('openBtn').click()});
+$('mmSellAgain').addEventListener('click',()=>{let t=0;lastMulti.forEach(w=>t+=sellId(w.id));$('m-multi').classList.remove('on');toast('Sprzedano za '+fm(t));rerender();setTimeout(()=>$('openBtn').click(),60)});
 
 /* ===== okno przedmiotu ===== */
 let shown=null;
@@ -219,43 +220,67 @@ function showItem(it,mode){
   $('dName').innerHTML=(it.st?'<span class="st">StatTrak™</span> ':'')+(it.sv?'<span class="sv">Souvenir</span> ':'')+esc(it.n);
   $('dWear').textContent=it.w==='V'?(isSt(it.n)?'Naklejka':'Vanilla (bez floata)'):`${WFULL[it.w]} · float ${it.f.toFixed(6)}`;
   $('dPrice').textContent=fm(v);
-  $('dActs').innerHTML=(mode==='drop'?'<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną</button>':`<button class="ghost" data-a="keep">${mode==='inv'?'Zamknij':'Zachowaj'}</button>`)+`<button class="btn" data-a="sell">Sprzedaj ${fm(v)}</button>`;
+  $('dActs').innerHTML=(mode==='drop'?'<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną</button><button class="btn green" data-a="sellagain">💸 Sprzedaj i otwórz ponownie</button>':`<button class="ghost" data-a="keep">${mode==='inv'?'Zamknij':'Zachowaj'}</button>`)+`<button class="btn" data-a="sell">Sprzedaj ${fm(v)}</button>`;
   box.classList.add('on');
 }
 $('dActs').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
   $('m-item').classList.remove('on');
   if(a==='sell'){const v=sellId(shown.id);toast('Sprzedano za '+fm(v));rerender()}
   if(a==='again')$('openBtn').click();
+  if(a==='sellagain'){const v=sellId(shown.id);toast('Sprzedano za '+fm(v));rerender();setTimeout(()=>$('openBtn').click(),60)}
 });
 function rerender(){renderTop();save();({inv:renderInv,work:renderWork,casino:renderJack})[pane]?.()}
 
 /* ===== ekwipunek ===== */
 const SORTS=[['cena',(a,b)=>priceOf(b)-priceOf(a)],['rzadkość',(a,b)=>RK(b.r)-RK(a.r)||priceOf(b)-priceOf(a)],['najnowsze',(a,b)=>b.id-a.id]];let sortI=0;
+const SORTS2=[['Cena ↓',(a,b)=>priceOf(b)-priceOf(a)],['Cena ↑',(a,b)=>priceOf(a)-priceOf(b)],['Rzadkość',(a,b)=>RK(b.r)-RK(a.r)||priceOf(b)-priceOf(a)],['Najnowsze',(a,b)=>b.id-a.id],['Nazwa',(a,b)=>a.n.localeCompare(b.n)||priceOf(b)-priceOf(a)]];
+const INV={r:'all',k:'all',q:'',max:'',sel:new Set(),mode:false};
+const kindIt=it=>isSt(it.n)?'stk':it.r===4?'kn':it.sv?'sv':it.st?'st':'w';
+function invList(){const q=INV.q.toLowerCase().split(/\s+/).filter(Boolean),mx=parseFloat(String(INV.max).replace(',','.'));
+  return S.inv.filter(it=>(INV.r==='all'||it.r===+INV.r)&&(INV.k==='all'||(INV.k==='st'?it.st:INV.k==='sv'?it.sv:kindIt(it)===INV.k))&&(!q.length||q.every(w=>fullName(it).toLowerCase().includes(w)))&&(!(mx>0)||priceOf(it)<=mx)).sort(SORTS2[sortI%SORTS2.length][1])}
 function renderInv(){
-  if(!D)return;const s=S.inv.slice().sort(SORTS[sortI][1]);
-  $('invsum').textContent=`${S.inv.length} przedm. · ${fm(invVal())}`;$('sortBtn').textContent='Sortuj: '+SORTS[sortI][0];
-  $('inv').innerHTML=s.length?s.map(it=>tile(it,`data-id="${it.id}"`)).join(''):'<div class="empty">Pusto. Otwórz pierwszą skrzynkę!</div>';
+  if(!D)return;const ids=new Set(S.inv.map(i=>i.id));INV.sel.forEach(id=>{if(!ids.has(id))INV.sel.delete(id)});
+  const l=invList(),cnt={};S.inv.forEach(i=>cnt[i.r]=(cnt[i.r]||0)+1);
+  $('invsum').textContent=`${S.inv.length} przedm. · ${fm(invVal())}`;$('sortBtn').textContent='Sortuj: '+SORTS2[sortI%SORTS2.length][0];
+  $('invR').innerHTML=`<button class="ghost${INV.r==='all'?' on':''}" data-ir="all">Wszystkie</button>`+[5,6,0,1,2,3,4].filter(r=>cnt[r]).map(r=>`<button class="ghost${INV.r===String(r)?' on':''}" data-ir="${r}" style="border-left:3px solid ${RC[r]}">${RN[r].replace('★ Rzadki specjalny','★')} <span class="mute">${cnt[r]}</span></button>`).join('');
+  const lv=l.reduce((a,i)=>a+priceOf(i),0),sv=[...INV.sel].reduce((a,id)=>{const i=S.inv.find(x=>x.id===id);return a+(i?priceOf(i):0)},0);
+  $('invFsum').textContent=l.length===S.inv.length?'':`Pokazano ${l.length} · ${fm(lv)}`;
+  $('selMode').classList.toggle('on',INV.mode);$('selMode').textContent=INV.mode?'✓ Zaznaczanie':'☑️ Zaznaczanie';
+  $('sellSel').hidden=!INV.mode;$('sellSel').textContent=`Sprzedaj zaznaczone (${INV.sel.size}) ${fm(sv)}`;$('sellSel').disabled=!INV.sel.size;
+  $('selAll').hidden=!INV.mode;
+  $('sellVis').textContent=`Sprzedaj widoczne (${l.length}) ${fm(lv)}`;$('sellVis').disabled=!l.length;$('sellVis').dataset.arm='';
+  $('inv').innerHTML=l.length?l.map(it=>tile(it,`data-id="${it.id}"`,true,INV.sel.has(it.id)?'sel':'')).join(''):`<div class="empty">${S.inv.length?'Nic nie pasuje do filtrów.':'Pusto. Otwórz pierwszą skrzynkę!'}</div>`;
 }
-$('sortBtn').addEventListener('click',()=>{sortI=(sortI+1)%SORTS.length;renderInv()});
-$('inv').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(!el)return;const it=S.inv.find(x=>x.id===+el.dataset.id);if(it)showItem(it,'inv')});
+$('sortBtn').addEventListener('click',()=>{sortI=(sortI+1)%SORTS2.length;renderInv()});
+$('invR').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;INV.r=b.dataset.ir;renderInv()});
+$('invK').addEventListener('change',e=>{INV.k=e.target.value;renderInv()});
+$('invQ').addEventListener('input',e=>{INV.q=e.target.value;renderInv()});
+$('invMax').addEventListener('input',e=>{INV.max=e.target.value;renderInv()});
+$('selMode').addEventListener('click',()=>{INV.mode=!INV.mode;if(!INV.mode)INV.sel.clear();renderInv()});
+$('selAll').addEventListener('click',()=>{const l=invList();const all=l.every(i=>INV.sel.has(i.id));l.forEach(i=>all?INV.sel.delete(i.id):INV.sel.add(i.id));renderInv()});
+$('inv').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(!el)return;const id=+el.dataset.id;if(INV.mode){INV.sel.has(id)?INV.sel.delete(id):INV.sel.add(id);renderInv();return}const it=S.inv.find(x=>x.id===id);if(it)showItem(it,'inv')});
+$('sellSel').addEventListener('click',()=>{let t=0,n=0;[...INV.sel].forEach(id=>{t+=sellId(id);n++});INV.sel.clear();toast(`Sprzedano ${n} przedm. za ${fm(t)}`);rerender()});
+$('sellVis').addEventListener('click',e=>{const l=invList();if(!l.length)return;const b=e.target;if(!b.dataset.arm&&(l.some(i=>RK(i.r)>=5)||l.length>20)){b.dataset.arm=1;b.textContent=`Na pewno? ${l.length} przedm.${l.some(i=>i.r===4)?' (w tym ★!)':''} – dotknij jeszcze raz`;setTimeout(()=>{if(b.dataset.arm){b.dataset.arm='';renderInv()}},3500);return}
+  let t=0;l.forEach(i=>t+=sellId(i.id));toast(`Sprzedano ${l.length} przedm. za ${fm(t)}`);rerender()});
 $('sellBlue').addEventListener('click',()=>{let s=0;S.inv.filter(i=>RK(i.r)<=2).forEach(i=>s+=sellId(i.id));toast(s?'Sprzedano szare i niebieskie za '+fm(s):'Brak szarych i niebieskich przedmiotów');rerender()});
 
 /* ===== warsztat: kontrakty ===== */
 let wtab='con',conTier=0,conSel=[];
 document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{if(upBusy)return;wtab=b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));$('w-con').hidden=wtab!=='con';$('w-upg').hidden=wtab!=='upg';renderWork()}));
 function renderWork(){if(!D)return;wtab==='con'?renderCon():renderUpg()}
+const NEXT={5:6,6:0,0:1,1:2,2:3,3:4},CTIERS=[5,6,0,1,2,3];
 const conNeed=()=>conTier===3?5:10;
 function renderCon(){
   const ids=new Set(S.inv.map(i=>i.id));conSel=conSel.filter(id=>ids.has(id));
-  $('conTiers').innerHTML=[0,1,2,3].map(t=>`<button class="ghost${t===conTier?' on':''}" data-t="${t}" style="border-left:3px solid ${RC[t]}">${RN[t]} → ${t===3?'★':RN[t+1]}</button>`).join('');
+  $('conTiers').innerHTML=CTIERS.map(t=>`<button class="ghost${t===conTier?' on':''}" data-t="${t}" style="border-left:3px solid ${RC[t]}">${RN[t]} → ${t===3?'★':RN[NEXT[t]]}</button>`).join('');
   const sel=conSel.map(id=>S.inv.find(i=>i.id===id)),n=conNeed(),st=sel[0]?.st;
-  $('conTitle').textContent=`${sel.length}/${n} · ${RN[conTier]} → ${conTier===3?'★ nóż / rękawice':RN[conTier+1]}`;
+  $('conTitle').textContent=`${sel.length}/${n} · ${RN[conTier]} → ${conTier===3?'★ nóż / rękawice':RN[NEXT[conTier]]}`;
   $('conVal').textContent='Wkład: '+fm(sel.reduce((a,i)=>a+priceOf(i),0));
   $('conSlots').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
   $('conSlots').innerHTML=Array.from({length:n},(_,k)=>sel[k]?`<div class="f" style="--rc:${RC[sel[k].r]}"><img src="${esc(imgOf(sel[k].n))}" alt="" ${IMGERR}></div>`:'<div></div>').join('');
   $('conGo').disabled=sel.length!==n;
   const pool=S.inv.filter(i=>i.r===conTier&&!isSt(i.n)&&!i.sv).sort((a,b)=>priceOf(a)-priceOf(b));
-  $('conInv').innerHTML=pool.length?pool.map(it=>{const s=conSel.includes(it.id),ok=s||(sel.length<n&&(st===undefined||it.st===st));return tile(it,`data-cid="${it.id}"`,true,s?'sel':ok?'':'dim')}).join(''):`<div class="empty">Nie masz skinów ${RN[conTier]}. Otwórz kilka skrzynek!</div>`;
+  $('conInv').innerHTML=pool.length?pool.map(it=>{const s=conSel.includes(it.id),ok=s||(sel.length<n&&(st===undefined||it.st===st));return tile(it,`data-cid="${it.id}"`,true,s?'sel':ok?'':'dim')}).join(''):`<div class="empty">Nie masz skinów ${RN[conTier]}${conTier>=5?' (wypadają z Kolekcji – zakładka 🗂️ w Skrzynkach; pamiątek Souvenir nie da się wrzucić do kontraktu, jak w CS2)':''}. Otwórz kilka skrzynek!</div>`;
   const outs=conOutcomes(sel);
   $('conOuts').innerHTML=outs.length?outs.map(o=>`<div style="--rc:${RC[o.r]}"><img src="${esc(imgOf(o.n))}" alt="" ${IMGERR}><span>${o.st?'ST ':''}${esc(o.n)}${o.w!=='V'?' ('+o.w+')':''}</span><b>${fm(o.v)}</b><span class="mute">${(o.p*100).toFixed(1)}%</span></div>`).join('')+`<div style="--rc:var(--gold);display:block"><b>Średnio: ${fm(outs.reduce((a,o)=>a+o.p*o.v,0))}</b></div>`:'<div class="mute" style="border:0;display:block">Dodaj skiny do kontraktu.</div>';
 }
@@ -264,8 +289,8 @@ function conOutcomes(sel){
   const avg=sel.reduce((a,i)=>{const sk=D.skins[i.n];return a+(sk.max>sk.min&&i.f!=null?(i.f-sk.min)/(sk.max-sk.min):0)},0)/sel.length;
   const st=sel.every(i=>i.st);
   for(const it of sel){
-    const cs=(COLL[it.n]||[]).filter(ci=>(t===3?D.cases[ci].rare:D.cases[ci].items.filter(x=>D.skins[x].r===t+1)).length);
-    for(const ci of cs){const c=D.cases[ci],outs=t===3?c.rare:c.items.filter(x=>D.skins[x].r===t+1);
+    const cs=(COLL[it.n]||[]).filter(ci=>D.cases[ci].kind!=='custom'&&(t===3?D.cases[ci].rare:D.cases[ci].items.filter(x=>D.skins[x].r===NEXT[t])).length);
+    for(const ci of cs){const c=D.cases[ci],outs=t===3?c.rare:c.items.filter(x=>D.skins[x].r===NEXT[t]);
       for(const o of outs){const p=1/sel.length/cs.length/outs.length;res.set(o,(res.get(o)||0)+p)}}
   }
   const tot=[...res.values()].reduce((a,b)=>a+b,0)||1;
@@ -388,6 +413,7 @@ function renderJack(){if(!D||jBusy)return;$('jRooms').innerHTML=JR.map((r,i)=>`<
   const s=S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a));
   $('jInv').innerHTML=s.length?s.map(it=>tile(it,`data-jid="${it.id}"`,true,jSel.includes(it.id)?'sel':'')).join(''):'<div class="empty">Brak skinów do wrzucenia.</div>';
   const V=jSel.reduce((a,id)=>a+priceOf(S.inv.find(i=>i.id===id)),0),R=room();$('jVal').textContent=`${fm(V)} · limit ${R.min?'od '+fm(R.min):'do '+fm(R.max)}`;$('jVal').style.color=V&&(V<R.min||V>R.max)?'#ff6b5c':''}
+$('jAll').addEventListener('click',()=>{if(jBusy)return;const R=room();let tot=0;jSel=[];S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a)).forEach(it=>{const v=priceOf(it);if(jSel.length<10&&tot+v<=R.max){jSel.push(it.id);tot+=v}});if(!jSel.length){toast('Brak skinów mieszczących się w limicie pokoju');return}if(tot<R.min)toast(`Twoje najlepsze skiny są warte ${fm(tot)} – za mało na ten pokój (od ${fm(R.min)})`,3000);else toast(`🔥 ALL IN: ${jSel.length} skinów za ${fm(tot)}`);renderJack()});
 $('jRooms').addEventListener('click',e=>{const b=e.target.closest('[data-jr]');if(!b||jBusy)return;S.jroom=+b.dataset.jr;renderJack()});
 $('jInv').addEventListener('click',e=>{if(jBusy)return;const el=e.target.closest('[data-jid]');if(!el)return;const id=+el.dataset.jid,i=jSel.indexOf(id);if(i>=0)jSel.splice(i,1);else if(jSel.length<10)jSel.push(id);renderJack()});
 function botItem(target){let lo=0,hi=CANDS.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CANDS[m].v<target)lo=m+1;else hi=m}const c=CANDS[Math.max(0,Math.min(CANDS.length-1,lo+Math.floor((Math.random()-.5)*16)))];return mkItem(c.n,floatIn(c.n,c.w),c.st)}
@@ -535,14 +561,16 @@ function mkMis(pool,seed,n,frac,cash){const r=rng(hash(seed)),p=pool.slice(),out
     out.push({id,ico,goal:g==='sell'?Math.max(5,Math.round(Math.max(worth(),20)*.1)):Math.round(g[0]+gr*(g[1]-g[0])),prog:0,xp:Math.round(need(S.lvl)*frac),cash,done:false,cl:false})}
   return out}
 function newMis(){if(!D)return;const t=dstr(new Date()),w=weekId();let ch=false;if(!S.mis)S.mis={};
-  if(S.mis.day!==t){S.mis.day=t;S.mis.d=mkMis(MP,'d'+t,3,.3,r2(1+S.lvl*.5));ch=true}
-  if(S.mis.week!==w){S.mis.week=w;S.mis.w=mkMis(WP,'w'+w,1,1.5,r2(10+S.lvl*3));ch=true}
+  if(S.mis.day!==t){S.mis.day=t;S.mis.d=mkMis(MP,'d'+t,3,.3,0);ch=true}
+  if(S.mis.week!==w){S.mis.week=w;S.mis.w=mkMis(WP,'w'+w,1,1.5,0);ch=true}
+  (S.mis.d||[]).forEach(m=>{if(m.v!==2){m.v=2;m.cash=r2(8+S.lvl*3);m.xp=Math.round(need(S.lvl)*.6);m.tok=1;ch=true}});
+  (S.mis.w||[]).forEach(m=>{if(m.v!==2){m.v=2;m.cash=r2(80+S.lvl*25);m.xp=Math.round(need(S.lvl)*3);m.tok=6;ch=true}});
   if(ch){save();if(pane==='mis')renderMis()}misDot()}
 function mis(id,amt=1){if(!S.mis||!S.mis.d)return;[...S.mis.d,...(S.mis.w||[])].forEach(m=>{if(m.id!==id||m.done)return;m.prog=Math.min(m.goal,m.prog+amt);
   if(m.prog>=m.goal){m.done=true;toast(`🎯 Misja wykonana: ${MTXT(m,S.mis.w.includes(m))} – odbierz w zakładce Misje`,3200);misDot()}});if(pane==='mis')renderMis()}
 const misDot=()=>{const any=(S.mis&&[...(S.mis.d||[]),...(S.mis.w||[])].some(m=>m.done&&!m.cl))||(D&&D.cases.some(c=>c.kind!=='custom'&&!S.cdone[c.name]&&collProg(c).done));$('misDot').classList.toggle('on',!!any)};
 function misRow(m,k,week){const pct=Math.min(100,m.prog/m.goal*100),pg=m.id==='sell'?`${fm(m.prog)} / ${fm(m.goal)}`:`${Math.floor(m.prog)} / ${m.goal}`;
-  return `<div class="mi${m.done?' done':''}${m.cl?' claimed':''}"><i>${m.ico}</i><div><b>${MTXT(m,week)}</b><span class="mute">${pg} · nagroda ${m.xp} XP + ${fm(m.cash)}</span><div class="mbar"><span style="width:${pct}%"></span></div></div>${m.cl?'<span class="mute">✓ odebrane</span>':m.done?`<button class="btn green" data-mc="${week?'w':'d'}${k}">Odbierz</button>`:''}</div>`}
+  return `<div class="mi${m.done?' done':''}${m.cl?' claimed':''}"><i>${m.ico}</i><div><b>${MTXT(m,week)}</b><span class="mute">${pg} · nagroda ${m.xp} XP + ${fm(m.cash)}${m.tok?` + 🎟️×${m.tok}`:''}</span><div class="mbar"><span style="width:${pct}%"></span></div></div>${m.cl?'<span class="mute">✓ odebrane</span>':m.done?`<button class="btn green" data-mc="${week?'w':'d'}${k}">Odbierz</button>`:''}</div>`}
 function renderMis(){newMis();if(!S.mis||!S.mis.d){$('misDay').innerHTML='<div class="empty">Ładowanie…</div>';return}
   $('misDay').innerHTML=S.mis.d.map((m,k)=>misRow(m,k,false)).join('');$('misWeek').innerHTML=S.mis.w.map((m,k)=>misRow(m,k,true)).join('');
   const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),left=mid-n;$('misReset').textContent=`nowe za ${Math.floor(left/36e5)} h ${Math.floor(left%36e5/6e4)} min`;
@@ -550,7 +578,7 @@ function renderMis(){newMis();if(!S.mis||!S.mis.d){$('misDay').innerHTML='<div c
   renderColl();misDot()}
 document.querySelector('#p-mis').addEventListener('click',e=>{const cc=e.target.closest('[data-cc]');if(cc){const cs=D.cases.find(c=>c.name===cc.dataset.cc);if(!cs||S.cdone[cs.name]||!collProg(cs).done)return;const rw=collRew(cs);S.cdone[cs.name]=Date.now();addMoney(rw.cash);addXp(rw.xp);announce(`📚 Skompletował kolekcję ${cs.name}`,4,rw.cash);toast(`📚 +${rw.xp} XP i ${fm(rw.cash)}`);save();renderTop();renderMis();return}
   const b=e.target.closest('[data-mc]');if(!b)return;const m=(b.dataset.mc[0]==='w'?S.mis.w:S.mis.d)[+b.dataset.mc.slice(1)];if(!m||!m.done||m.cl)return;
-  m.cl=true;S.st.misD++;addMoney(m.cash);addXp(m.xp);toast(`🎯 +${m.xp} XP i ${fm(m.cash)}`);save();renderTop();renderMis()});
+  m.cl=true;S.st.misD++;addMoney(m.cash);addXp(m.xp);if(m.tok)S.tok=(S.tok|0)+m.tok;toast(`🎯 +${m.xp} XP i ${fm(m.cash)}${m.tok?` + 🎟️×${m.tok}`:''}`);save();renderTop();renderMis()});
 setInterval(()=>{newMis();if(pane==='mis')renderMis()},60000);
 
 /* ===== blackjack ===== */
@@ -718,9 +746,10 @@ const FAM=[
  ['ac','🏅','Łowca trofeów',g=>`Zdobądź ${nf(g)} osiągnięć`,()=>Object.keys(S.ach).length,[10,25,50,100,150,200,250],10]
 ];
 const ACHT=[];
-FAM.forEach(([k,ico,nm,desc,get,goals,base])=>goals.forEach((g,i)=>{const id=`t_${k}${i}`,rew=r2(base*Math.pow(2.1,i));ACH.push([id,ico,`${nm} ${ROM[i]}`,desc(g),rew]);ACHT.push({id,k,i,get,g})}));
-RANKS.forEach((r,i)=>{if(i){const id='rk'+i;ACH.push([id,'🎖️',r[0],`Zdobądź rangę ${r[0]}`,r2(3*Math.pow(1.45,i))]);ACHT.push({id,k:'rk',i,get:()=>rankI(S.lvl),g:i})}});
-function ach(id,quiet){if(S.ach[id])return 0;const a=ACH.find(x=>x[0]===id);if(!a)return 0;S.ach[id]=Date.now();addMoney(a[4]);if(!quiet){toast(`🏆 ${a[2]} · +${fm(a[4])}`,3000);if(pane==='prof')renderProf()}return a[4]}
+ACH.forEach(a=>{a[4]=r2(a[4]*4);a[5]=a[4]>=100?2:a[4]>=30?1:0});
+FAM.forEach(([k,ico,nm,desc,get,goals,base])=>goals.forEach((g,i)=>{const id=`t_${k}${i}`,rew=r2(base*3*Math.pow(2.2,i));ACH.push([id,ico,`${nm} ${ROM[i]}`,desc(g),rew,i>=2?Math.min(10,i-1):0]);ACHT.push({id,k,i,get,g})}));
+RANKS.forEach((r,i)=>{if(i){const id='rk'+i;ACH.push([id,'🎖️',r[0],`Zdobądź rangę ${r[0]}`,r2(10*Math.pow(1.5,i)),Math.ceil(i/3)]);ACHT.push({id,k:'rk',i,get:()=>rankI(S.lvl),g:i})}});
+function ach(id,quiet){if(S.ach[id])return 0;const a=ACH.find(x=>x[0]===id);if(!a)return 0;S.ach[id]=Date.now();addMoney(a[4]);if(a[5])S.tok=(S.tok|0)+a[5];if(!quiet){toast(`🏆 ${a[2]} · +${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}`,3000);if(pane==='prof')renderProf()}return a[4]}
 function checkAch(){let n=0,sum=0,last=null;for(let pass=0;pass<2;pass++)for(const t of ACHT){if(S.ach[t.id])continue;let v=0;try{v=t.get()}catch(e){}if(v>=t.g){sum+=ach(t.id,true);n++;last=t.id}}
   if(!n)return;const a=ACH.find(x=>x[0]===last);toast(n===1?`🏆 ${a[2]} · +${fm(sum)}`:`🏆 ${n} nowych osiągnięć · +${fm(sum)}`,3200);renderTop();if(pane==='prof')renderProf();save()}
 setInterval(()=>{if(D)checkAch()},3000);
@@ -768,10 +797,10 @@ function renderProf(){
   $('pfStats').innerHTML=statsHTML(myStats());
   const singles=ACH.filter(a=>!a[0].startsWith('t_')&&!/^rk\d/.test(a[0]));
   const fams=FAM.map(([k,ico,nm,desc,get,goals])=>{const done=goals.filter((g,i)=>S.ach[`t_${k}${i}`]).length,i=Math.min(done,goals.length-1),a=ACH.find(x=>x[0]===`t_${k}${i}`);let v=0;try{v=get()}catch(e){}const full=done===goals.length,pr=full?100:Math.min(100,v/goals[i]*100);
-    return `<div class="ach${done?' on':''}${full?' full':''}"><i>${ico}</i><div><b>${a[2]} <small class="mute">${done}/${goals.length}</small></b><span>${full?'Ukończone! ':''}${a[3]} · ${fm(a[4])}</span><u class="achp"><s style="width:${pr}%"></s></u></div></div>`});
+    return `<div class="ach${done?' on':''}${full?' full':''}"><i>${ico}</i><div><b>${a[2]} <small class="mute">${done}/${goals.length}</small></b><span>${full?'Ukończone! ':''}${a[3]} · ${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}</span><u class="achp"><s style="width:${pr}%"></s></u></div></div>`});
   const rkDone=RANKS.filter((r,i)=>i&&S.ach['rk'+i]).length;
   fams.push(`<div class="ach${rkDone?' on':''}"><i>🎖️</i><div><b>Drabinka rang <small class="mute">${rkDone}/17</small></b><span>Każda nowa ranga = osiągnięcie</span><u class="achp"><s style="width:${rkDone/17*100}%"></s></u></div></div>`);
-  $('achs').innerHTML=fams.join('')+singles.map(a=>`<div class="ach${S.ach[a[0]]?' on':''}"><i>${a[1]}</i><div><b>${a[2]}</b><span>${a[3]} · ${fm(a[4])}</span></div></div>`).join('');
+  $('achs').innerHTML=fams.join('')+singles.map(a=>`<div class="ach${S.ach[a[0]]?' on':''}"><i>${a[1]}</i><div><b>${a[2]}</b><span>${a[3]} · ${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}</span></div></div>`).join('');
   $('profDot').classList.toggle('on',d.avail||bpCan()>0);saveInfo();renderAcct();
 }
 $('dGo').addEventListener('click',()=>{const d=daily();if(!d.avail)return;const bonus=250+50*Math.min(Math.max(0,d.next-1),6);S.daily={last:dstr(new Date()),streak:d.next};S.st.maxStreak=Math.max(S.st.maxStreak,d.next);bpCheck();const L0=bpLvl();S.bp.xp+=bonus;addXp(20);if(d.next>=7)ach('d7');toast(`📅 +${bonus} XP karnetu${bpLvl()>L0?` · poziom karnetu ${bpLvl()}!`:''}`,2600);save();renderTop();renderProf()});

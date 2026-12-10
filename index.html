@@ -164,7 +164,11 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 
 <section class="pane" id="p-inv">
   <div class="row2" style="justify-content:space-between;margin-bottom:8px"><div><h2 style="font-size:19px">Ekwipunek</h2><span class="mute" id="invsum"></span></div>
-    <div class="row2"><button class="ghost" id="sortBtn">Sortuj: cena</button><button class="ghost" id="sellBlue">Sprzedaj szare i niebieskie</button></div></div>
+    <div class="row2"><button class="ghost" id="sortBtn">Sortuj: cena</button><button class="ghost" id="selMode">☑️ Zaznaczanie</button><button class="ghost" id="selAll" hidden>Zaznacz widoczne</button></div></div>
+  <div class="invbar"><div class="sub" id="invR" style="margin:0;flex-wrap:wrap"></div>
+    <div class="row2" style="flex-wrap:wrap"><select id="invK"><option value="all">Wszystkie typy</option><option value="w">Zwykłe skiny</option><option value="kn">★ Noże i rękawice</option><option value="st">StatTrak™</option><option value="sv">Souvenir</option><option value="stk">Naklejki</option></select>
+    <input id="invQ" placeholder="🔎 Szukaj, np. AK-47" autocomplete="off" style="flex:1;min-width:140px"><label class="mute" style="display:flex;align-items:center;gap:4px">tańsze niż $<input id="invMax" type="number" inputmode="decimal" min="0" step="0.01" style="width:80px"></label></div>
+    <div class="row2" style="flex-wrap:wrap"><span class="mute" id="invFsum" style="flex:1"></span><button class="btn green" id="sellSel" hidden></button><button class="ghost" id="sellVis"></button><button class="ghost" id="sellBlue">Sprzedaj szare i niebieskie</button></div></div>
   <div class="grid" id="inv"></div>
 </section>
 
@@ -253,7 +257,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
     <div class="card" style="display:grid;gap:8px;align-content:start">
       <label class="field">Stawka ($)<input id="crBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
-      <div class="quick" data-for="crBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max">MAX</button></div>
+      <div class="quick" data-for="crBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">🔥 ALL IN</button></div>
       <label class="field">Auto wypłata przy (×)<input id="crAuto" type="number" inputmode="decimal" min="1.01" step="0.01" value="2"></label>
       <button class="btn green" id="crGo" style="min-height:48px">Postaw</button>
       <p class="mute" style="margin:0">Mnożnik rośnie, dopóki się nie rozbije. Wypłać, zanim to nastąpi.</p>
@@ -266,7 +270,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
         <div class="hist" id="rHist"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start">
         <label class="field">Kwota zakładu ($) – dotknij koloru, żeby postawić<input id="rAmt" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
-        <div class="quick" data-for="rAmt"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max">MAX</button></div>
+        <div class="quick" data-for="rAmt"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">🔥 ALL IN</button></div>
         <div class="row2"><button class="ghost" id="rClear">Wyczyść</button><button class="btn" id="rGo" style="flex:1">Kręć</button></div>
       </div>
     </div>
@@ -276,7 +280,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="jbar" id="jBar"></div>
     <div class="cgrid">
       <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny do puli (maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
-      <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"><span class="mute">Wrzuć skiny i dołącz do rundy. Szansa wygranej = twój udział w puli. Kasyno bierze 5%.</span></div><button class="btn" id="jGo">Dołącz do rundy</button></div>
+      <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"><span class="mute">Wrzuć skiny i dołącz do rundy. Szansa wygranej = twój udział w puli. Kasyno bierze 5%.</span></div><button class="ghost allin" id="jAll">🔥 ALL IN – wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
     </div>
   </div>
   <div id="c-bj" hidden>
@@ -288,7 +292,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       </div>
       <div class="card" style="display:grid;gap:8px;align-content:start">
         <label class="field">Stawka ($)<input id="bjBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
-        <div class="quick" data-for="bjBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max">MAX</button></div>
+        <div class="quick" data-for="bjBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">🔥 ALL IN</button></div>
         <button class="btn" id="bjDeal" style="min-height:46px">Rozdaj</button>
         <div class="row2"><button class="ghost" id="bjHit" style="flex:1" disabled>Dobierz</button><button class="ghost" id="bjStand" style="flex:1" disabled>Pas</button><button class="ghost" id="bjDbl" style="flex:1" disabled>Podwój</button></div>
         <p class="mute" style="margin:0">Blackjack płaci 3:2, wygrana 1:1, remis zwraca stawkę. Krupier dobiera do 17. Gra 6 taliami.</p>
@@ -377,6 +381,11 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .cbsum{font-size:13px;line-height:1.5}
 .bopts button.on{border-color:#ff8a3c;box-shadow:0 0 12px #ff5a3c55}
 i.st{font-style:normal;color:#cf6a32;font-weight:700}
+.invbar{display:grid;gap:6px;margin-bottom:8px;padding:8px;border-radius:12px;background:var(--pan);border:1px solid var(--line)}
+.invbar select,.invbar input{background:#0c0e13;border:1px solid var(--line);border-radius:9px;color:inherit;padding:7px 9px}
+#selMode.on{border-color:var(--win);color:var(--win)}
+.allin{background:linear-gradient(90deg,#ff3c6e,#ff8a3c)!important;color:#fff!important;font-weight:800;border:0!important}
+#m-multi .acts{flex-wrap:wrap}
 </style>
 <section class="pane" id="p-prof">
   <div class="pf">
@@ -459,7 +468,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
 <div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px">🔥 Podkręć drop</h2><p class="mute">Podkręcenie działa przy każdym otwarciu, dopóki go nie wyłączysz: szanse na różowe, czerwone i ★ rosną, ale każde otwarcie jest droższe. Średnio wychodzi trochę gorzej niż bez podkręcenia – płacisz za większą szansę na grubszy drop.</p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Zamknij</button></div></div>
-<div class="modal" id="m-multi"><div class="box" style="max-width:720px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:20px">Twoje dropy</h2><b class="big" id="mmTot"></b></div><div class="mgrid" id="mmGrid"></div><p class="mute" style="margin:8px 0">Dotknij skina, żeby go sprzedać od razu.</p><div class="acts"><button class="ghost" id="mmKeep">Zachowaj wszystkie</button><button class="ghost" id="mmAgain">Otwórz ponownie ×5</button><button class="btn" id="mmSell">Sprzedaj wszystkie</button></div></div></div>
+<div class="modal" id="m-multi"><div class="box" style="max-width:720px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:20px">Twoje dropy</h2><b class="big" id="mmTot"></b></div><div class="mgrid" id="mmGrid"></div><p class="mute" style="margin:8px 0">Dotknij skina, żeby go sprzedać od razu.</p><div class="acts"><button class="ghost" id="mmKeep">Zachowaj wszystkie</button><button class="ghost" id="mmAgain">Otwórz ponownie ×5</button><button class="btn green" id="mmSellAgain">💸 Sprzedaj i otwórz ponownie</button><button class="btn" id="mmSell">Sprzedaj wszystkie</button></div></div></div>
 <div class="modal" id="m-acct"><div class="box" style="max-width:420px"><h2 style="font-size:22px" id="acT">Konto</h2><p class="mute" id="acD"></p>
   <label class="field" style="margin-top:8px">Login<input id="acLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="np. kacper_cs"></label>
   <label class="field" style="margin-top:8px">Hasło (min. 6 znaków)<input id="acPass" type="password" autocomplete="current-password" maxlength="64"></label>
@@ -499,6 +508,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.9.0"></script>
-<script type="module" src="net.js?v=0.9.0"></script>
+<script src="app.js?v=0.10.0"></script>
+<script type="module" src="net.js?v=0.10.0"></script>
 </body></html>
