@@ -284,7 +284,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     </div>
   </div>
   <div id="c-bt" hidden>
-    <div id="btLobby"><div class="row2" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:18px">⚔️ Skin battle</b><p class="mute" style="margin:2px 0 0;font-size:12px">2–4 graczy otwiera te same skrzynki. Kto wylosuje najwięcej (wartość), zabiera wszystkie dropy. Wolne miejsca możesz dopełnić botami albo wyzwać znajomego z rankingu.</p></div><button class="btn" id="btNew">＋ Stwórz battle</button></div><div class="btl" id="btList"></div></div>
+    <div id="btLobby"><div class="row2" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:18px">⚔️ Skin battle</b><p class="mute" style="margin:2px 0 0;font-size:12px">2–4 graczy otwiera te same skrzynki. Kto wylosuje najwięcej (wartość), zabiera dropy (kasyno bierze 10%). Od poziomu 10. Wolne miejsca możesz dopełnić botami albo wyzwać znajomego z rankingu.</p></div><button class="btn" id="btNew">＋ Stwórz battle</button></div><div class="btl" id="btList"></div></div>
     <div id="btView" hidden></div>
   </div>
   <div id="c-bj" hidden>
@@ -537,7 +537,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <label class="field" style="margin-top:8px">Hasło (min. 6 znaków)<input id="acPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <p id="acErr" style="color:#ff6b5c;font-size:13px;min-height:18px;margin:6px 0"></p>
   <div class="acts"><button class="ghost" id="acCancel">Anuluj</button><button class="btn" id="acGo" style="flex:1"></button></div><button class="ghost" id="acSw" style="width:100%;margin-top:8px" hidden></button></div></div>
-<div class="modal" id="m-cust"><div class="box" style="max-width:900px;width:100%"><h2 style="font-size:22px">⭐ Stwórz własną skrzynkę</h2><p class="mute" style="margin:2px 0 8px">Wybierz 2–20 skinów i ustal szanse. Cenę liczy gra: średnia wartość dropu + 10%. Utworzenie kosztuje $25, maks. 5 skrzynek na gracza.</p>
+<div class="modal" id="m-cust"><div class="box" style="max-width:900px;width:100%"><h2 style="font-size:22px">⭐ Stwórz własną skrzynkę</h2><p class="mute" style="margin:2px 0 8px">Wybierz 2–20 skinów i ustal szanse. Cenę liczy gra: średnia wartość dropu + 10%. Cena = średnia wartość dropu + 60%. Otwiera się po 1, bez XP i misji. Utworzenie kosztuje $25, maks. 5 skrzynek na gracza.</p>
   <div class="cbgrid"><div><label class="field">Nazwa skrzynki<input id="cbName" maxlength="30" placeholder="np. Skrzynka Kacpra"></label><label class="field" style="margin-top:6px">Szukaj skina<input id="cbQ" placeholder="np. AWP Asiimov" autocomplete="off"></label><div class="cbres" id="cbRes"></div></div>
   <div><div class="row2" style="justify-content:space-between"><b>Zawartość (<span id="cbN">0</span>/20)</b><button class="ghost" id="cbAuto">⚖️ Auto szanse</button></div><div class="cbsel" id="cbSel"></div><div class="cbsum" id="cbSum"></div></div></div>
   <div class="acts" style="margin-top:10px"><button class="ghost" id="cbX">Anuluj</button><button class="btn" id="cbGo" style="flex:1">Stwórz skrzynkę za $25</button></div></div></div>
@@ -577,6 +577,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.18.1"></script>
-<script type="module" src="net.js?v=0.18.1"></script>
+<script src="app.js?v=0.19.0"></script>
+<script type="module" src="net.js?v=0.19.0"></script>
 </body></html>
