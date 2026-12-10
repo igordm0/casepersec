@@ -1,20 +1,56 @@
-// Ranking online i feed – Firebase (anonimowe logowanie + Firestore)
+// Ranking online, feed i wspólne konto – Firebase (Auth + Firestore)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import {getFirestore,doc,setDoc,addDoc,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {getFirestore,doc,setDoc,getDoc,addDoc,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 const G=window.G;
 const app=initializeApp({apiKey:"AIzaSyAcpEjzgHYEjebDj_KB5O8Pdkry1LFZRsQ",authDomain:"casepersec.firebaseapp.com",projectId:"casepersec",storageBucket:"casepersec.firebasestorage.app",messagingSenderId:"929532223559",appId:"1:929532223559:web:b2510dd91534c40f091162"});
 const auth=getAuth(app),db=getFirestore(app);
-let started=false;
+const mail=l=>`${l.toLowerCase()}@casepersec.app`;
+let DEV='';try{DEV=localStorage.getItem('casepersec-dev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem('casepersec-dev',DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
+
+/* ---- zapis w chmurze ---- */
+let user=null,baseRev=0,unsubSave=null,pendingLogin=false;
+const linked=()=>user&&!user.isAnonymous;
+function upload(force){
+  if(!linked())return Promise.resolve();const S=G.S();
+  if(!force&&!(S.rev>baseRev))return Promise.resolve();
+  const rev=S.rev||Date.now();baseRev=rev;
+  return setDoc(doc(db,'saves',user.uid),{data:JSON.stringify(S),rev,dev:DEV,updated:serverTimestamp()}).then(()=>G.syncInfo()).catch(G.netErr);
+}
+function watchSave(){
+  unsubSave&&unsubSave();if(!linked())return;
+  unsubSave=onSnapshot(doc(db,'saves',user.uid),s=>{
+    if(!s.exists()||pendingLogin)return;const d=s.data();
+    if(d.dev===DEV){G.syncInfo();return}
+    if(d.rev>baseRev){try{G.applyCloud(JSON.parse(d.data));baseRev=d.rev;G.syncInfo('☁️ Wczytano postęp z innego urządzenia')}catch(e){console.warn(e)}}
+  },G.netErr);
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&G.active())upload()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&G.active())upload()});
+
+G.acct={
+  register:(l,p)=>linkWithCredential(auth.currentUser,EmailAuthProvider.credential(mail(l),p)).then(c=>{user=c.user;G.login=l;baseRev=0;return upload(true)}).then(()=>{watchSave();push(true)}),
+  login:(l,p)=>{pendingLogin=true;return signInWithEmailAndPassword(auth,mail(l),p).then(async c=>{
+      user=c.user;G.uid=user.uid;G.login=l;
+      const s=await getDoc(doc(db,'saves',user.uid));
+      if(s.exists()){const d=s.data();G.applyCloud(JSON.parse(d.data));baseRev=d.rev}else{baseRev=0;await upload(true)}
+      pendingLogin=false;watchSave();push(true);G.syncInfo()}).finally(()=>{pendingLogin=false})},
+  logout:()=>signOut(auth).then(()=>G.wipe())
+};
+
+/* ---- ranking i feed ---- */
+let started=false,last='';
+function push(force){const S=G.S();if(!S.nick||!G.uid)return;const w=Math.round(G.worth()*100)/100,k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl;if(k===last&&!force)return;last=k;
+  setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',updated:serverTimestamp()}).catch(G.netErr)}
 onAuthStateChanged(auth,u=>{
   if(!u){signInAnonymously(auth).catch(G.netErr);return}
-  G.uid=u.uid;if(started)return;started=true;
+  user=u;G.uid=u.uid;G.login=u.isAnonymous?null:(u.email||'').split('@')[0];
+  if(linked()&&!pendingLogin){baseRev=G.loadRev||0;watchSave()}
+  if(G.login)G.syncInfo();
+  if(started)return;started=true;
   onSnapshot(query(collection(db,'players'),orderBy('worth','desc'),limit(30)),s=>G.setRank(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   onSnapshot(query(collection(db,'feed'),orderBy('t','desc'),limit(20)),s=>G.setFeed(s.docs.map(d=>d.data())),G.netErr);
-  let last='';
-  const push=force=>{const S=G.S();if(!S.nick)return;const w=Math.round(G.worth()*100)/100,k=S.nick+'|'+w+'|'+S.opened+'|'+S.lvl;if(k===last&&!force)return;last=k;
-    setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',updated:serverTimestamp()}).catch(G.netErr)};
   G.net={push,drop:e=>addDoc(collection(db,'feed'),{uid:G.uid,nick:String(e.nick).slice(0,16),name:String(e.name).slice(0,60),r:e.r|0,v:Math.round(e.v*100)/100,t:serverTimestamp()}).catch(G.netErr)};
-  push(true);setInterval(push,15000);
+  push(true);setInterval(()=>push(),15000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
 });

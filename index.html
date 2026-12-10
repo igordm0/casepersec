@@ -83,7 +83,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </nav>
 <div class="main">
 <header class="top">
-  <div class="brand"><h1 class="logo">CASE<span>per</span>SEC</h1><div class="lvl">Poz. <b id="lvlN">1</b><div class="xpbar"><i id="xpBar"></i></div></div></div>
+  <div class="brand"><h1 class="logo">CASE<span>per</span>SEC</h1><div class="lvl"><span id="rankB"></span>Poz. <b id="lvlN">1</b><div class="xpbar"><i id="xpBar"></i></div></div></div>
   <button class="boostchip" id="boostChip" hidden>🔥 <b id="boostT">0:00</b></button>
   <div class="ticker" id="ticker">🔔 Witaj w CASEperSEC!</div>
   <div class="wallet"><div class="disp" id="money">$0.00</div><small id="rate"></small></div>
@@ -153,8 +153,8 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 <section class="pane" id="p-cases">
   <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
-    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="btn" id="openBtn"></button></div>
-    <div class="roul"><div class="strip" id="strip"></div></div>
+    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="5">×5</button></div><button class="btn" id="openBtn"></button></div>
+    <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
     <div class="odds" id="odds"></div>
     <p class="mute" style="margin:0 0 6px">Dotknij przedmiotu, żeby zobaczyć ceny wszystkich stanów zużycia i wariantów.</p><div class="grid" id="contents"></div>
   </div>
@@ -307,6 +307,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
         <div class="xpbar" style="width:100%;height:8px;margin:8px 0 4px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span>
         <p class="mute" style="margin:6px 0 0" id="pfBonus"></p></div>
       <div class="card"><b>Nagroda dnia</b><span class="mute" id="dStreak" style="float:right"></span><div class="days" id="days"></div><button class="btn" id="dGo" style="width:100%"></button></div>
+      <div class="card"><div class="row2" style="justify-content:space-between"><b>Konto (telefon + komputer)</b><span class="mute" id="acSt"></span></div><p class="mute" style="margin:4px 0 8px" id="acInfo"></p><div class="row2" id="acBtns"></div></div>
       <div class="card"><b>Zapis postępu</b><p class="mute" style="margin:4px 0 8px" id="saveInfo"></p><div class="row2"><button class="ghost" id="bkCopy">📋 Kopiuj kod zapisu</button><button class="ghost" id="bkLoad">📥 Wczytaj kod</button></div><input id="bkIn" placeholder="Wklej tu kod zapisu i dotknij Wczytaj kod" style="width:100%;margin-top:8px" hidden></div>
       <div class="row2"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
       <p class="mute" id="dbg" style="margin:0"></p>
@@ -318,6 +319,22 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </div></div></div>
 
 <style>
+.rk-b{display:inline-flex;align-items:center;gap:4px;font:700 10.5px "Chakra Petch";letter-spacing:.3px;padding:1px 6px 1px 4px;border-radius:6px;color:#0d0f14;background:var(--rkc);box-shadow:inset 0 1px 0 #ffffff66,0 0 8px color-mix(in srgb,var(--rkc) 45%,transparent);white-space:nowrap;margin-right:6px}
+.rk-b::before{content:"";width:9px;height:9px;background:#0d0f14;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);opacity:.75}
+.rk-b.ge{background:linear-gradient(90deg,#f0b93a,#fff0b8,#f0b93a);background-size:200% 100%;animation:shine 2.5s linear infinite}
+.rrow .rk-b{margin:0 0 0 6px}
+.cnt{display:flex;background:#0c0e13;border:1px solid var(--line);border-radius:10px;padding:2px}
+.cnt button{min-height:34px;padding:2px 12px;border-radius:8px;font:700 14px "Chakra Petch";color:var(--mute)}
+.cnt button.on{background:var(--pan2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+#rolls{display:grid;gap:5px;margin-bottom:8px}#rolls .roul{margin:0}
+#rolls.m5{gap:4px}#rolls.m5 .roul{height:48px;border-radius:9px}
+#rolls.m5 .strip{padding:4px 0;gap:4px}
+#rolls.m5 .it{width:80px;height:40px;padding:2px 4px;gap:0;border-bottom-width:3px;flex-direction:row}
+#rolls.m5 .it img{height:30px;width:38px;flex:none}
+#rolls.m5 .it b{font-size:9px}#rolls.m5 .it small{display:none}
+.mgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mgrid .it{width:auto;cursor:pointer;animation:popin .4s cubic-bezier(.2,1.6,.4,1) both}
+.mgrid .it.sold{opacity:.3;pointer-events:none}
+.field{display:grid;gap:3px;font-size:12px;color:var(--mute)}.field input{width:100%}
 .cost{font-size:12.5px;color:var(--mute)}.cost b{color:var(--ink)}
 .boostbtn{background:linear-gradient(90deg,#ff3c6e,#ff8a3c,#f0b93a);background-size:200% 100%;animation:shine 3s linear infinite;box-shadow:0 3px 0 #9b2440}
 @keyframes shine{to{background-position:200% 0}}
@@ -358,9 +375,15 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
 <div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px">🔥 Podkręć drop</h2><p class="mute">Przez określony czas szanse na lepsze skiny w skrzynkach rosną. Cena zależy od wartości twojego konta.</p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Anuluj</button></div></div>
+<div class="modal" id="m-multi"><div class="box" style="max-width:720px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:20px">Twoje dropy</h2><b class="big" id="mmTot"></b></div><div class="mgrid" id="mmGrid"></div><p class="mute" style="margin:8px 0">Dotknij skina, żeby go sprzedać od razu.</p><div class="acts"><button class="ghost" id="mmKeep">Zachowaj wszystkie</button><button class="ghost" id="mmAgain">Otwórz ponownie ×5</button><button class="btn" id="mmSell">Sprzedaj wszystkie</button></div></div></div>
+<div class="modal" id="m-acct"><div class="box" style="max-width:420px"><h2 style="font-size:22px" id="acT">Konto</h2><p class="mute" id="acD"></p>
+  <label class="field" style="margin-top:8px">Login<input id="acLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="np. kacper_cs"></label>
+  <label class="field" style="margin-top:8px">Hasło (min. 6 znaków)<input id="acPass" type="password" autocomplete="current-password" maxlength="64"></label>
+  <p id="acErr" style="color:#ff6b5c;font-size:13px;min-height:18px;margin:6px 0"></p>
+  <div class="acts"><button class="ghost" id="acCancel">Anuluj</button><button class="btn" id="acGo" style="flex:1"></button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
-<script src="app.js?v=0.3.0"></script>
-<script type="module" src="net.js?v=0.3.0"></script>
+<script src="app.js?v=0.4.0"></script>
+<script type="module" src="net.js?v=0.4.0"></script>
 </body></html>
