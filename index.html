@@ -269,9 +269,9 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div><div class="bets"><button class="r" data-b="r">Czerwone ×2<small id="rbR">$0,00</small></button><button class="g" data-b="g">Zielone ×14<small id="rbG">$0,00</small></button><button class="b" data-b="b">Czarne ×2<small id="rbB">$0,00</small></button></div>
         <div class="hist" id="rHist"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start">
-        <label class="field">Kwota zakładu ($) – dotknij koloru, żeby postawić<input id="rAmt" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <label class="field">Kwota ($) – dotknij koloru, żeby postawić<input id="rAmt" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
         <div class="quick" data-for="rAmt"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">🔥 ALL IN</button></div>
-        <div class="row2"><button class="ghost" id="rClear">Wyczyść</button><button class="btn" id="rGo" style="flex:1">Kręć</button></div>
+        <div class="row2"><button class="ghost" id="rClear">Cofnij zakłady</button><div class="rstat" id="rStat" style="flex:1">…</div></div><p class="mute" style="margin:0;font-size:12px">Ruletka kręci się sama co 22 s – stawiaj, dopóki trwa odliczanie. Wynik jest taki sam dla wszystkich graczy.</p>
       </div>
     </div>
   </div>
@@ -279,8 +279,8 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="roul" style="height:82px"><div class="rstrip" id="jStrip"></div></div>
     <div class="jbar" id="jBar"></div>
     <div class="cgrid">
-      <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny do puli (maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
-      <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"><span class="mute">Wrzuć skiny i dołącz do rundy. Szansa wygranej = twój udział w puli. Kasyno bierze 5%.</span></div><button class="ghost allin" id="jAll">🔥 ALL IN – wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
+      <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny (maks. 10 na wpłatę)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
+      <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b class="big" id="jTimer">⏳</b><span class="mute" id="jCnt"></span></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"></div><button class="ghost allin" id="jAll">🔥 ALL IN – wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
     </div>
   </div>
   <div id="c-bj" hidden>
@@ -358,6 +358,11 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
+.rstat{display:grid;place-items:center;font:700 17px "Chakra Petch";border-radius:10px;background:#0c0e13;border:1px solid var(--line);min-height:42px}
+.rstat.hot,.big.hot{color:#ff5a3c;animation:pulse 1s ease-in-out infinite}
+.bets small{font-size:11px}
+.jrl{display:block;font-size:11px;color:var(--gold,#f0b93a)}
+.jp div.me{outline:1px solid var(--acc);border-radius:8px}
 .sti.wide{grid-column:span 2;border-color:var(--rc)}.sti.wide b{font-size:13px;color:var(--rc)}.sti em{font:700 15px "Chakra Petch";font-style:normal}
 .bptrack{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .bpc{flex:0 0 60px;display:grid;gap:4px;text-align:center}.bpc i{font-style:normal;font:700 12px "Chakra Petch";color:var(--mute)}.bpc.ok i{color:var(--win)}.bpc.next i{color:var(--acc)}
@@ -508,6 +513,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.12.0"></script>
-<script type="module" src="net.js?v=0.12.0"></script>
+<script src="app.js?v=0.13.0"></script>
+<script type="module" src="net.js?v=0.13.0"></script>
 </body></html>

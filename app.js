@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.12.0';
+const VERSION='v0.13.0';
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
 const RESET_ID='r1-2026-12-10';
 const $=id=>document.getElementById(id);
@@ -361,7 +361,7 @@ $('upGo').addEventListener('click',()=>{
 
 /* ===== kasyno ===== */
 let ctab='crash';
-document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{if(cr.state==='run'||rBusy||jBusy||bj.state!=='idle'){toast('Poczekaj na koniec rundy');return}ctab=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));['crash','rou','jack','bj'].forEach(k=>$('c-'+k).hidden=k!==ctab);if(ctab==='jack')renderJack();renderCLock()}));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{if(cr.state==='run'||bj.state!=='idle'){toast('Poczekaj na koniec rundy');return}ctab=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));['crash','rou','jack','bj'].forEach(k=>$('c-'+k).hidden=k!==ctab);if(ctab==='jack')renderJack();renderCLock()}));
 const CUNL={crash:[1000,'📈 Crash'],rou:[2500,'🎡 Ruletka'],bj:[5000,'🃏 Blackjack'],jack:[10000,'💰 Jackpot']};
 function renderCLock(){S.unl=S.unl||{};const lk=!S.unl[ctab],[pr,nm]=CUNL[ctab];$('cLock').hidden=!lk;$('c-'+ctab).hidden=lk;
   if(lk){$('cLockT').textContent=`${nm} jest zablokowany`;$('cLockD').textContent=`Zapłać raz ${fm(pr)}, żeby odblokować tę grę na zawsze.`;$('cLockB').textContent=`🔓 Odblokuj za ${fm(pr)}`;$('cLockB').disabled=S.money<pr}}
@@ -390,63 +390,103 @@ $('crGo').addEventListener('click',()=>{
   requestAnimationFrame(crLoop)});
 crHist();
 
-/* ruletka */
+/* ruletka – kręci się sama co 22,5 s, wynik wspólny dla wszystkich (z numeru rundy) */
 const SEQ=[0,1,8,2,9,3,10,4,11,5,12,6,13,7,14],col=n=>n===0?'g':n<=7?'r':'b';
-let rBets={r:0,g:0,b:0},rBusy=false;const rHist=[];
+const R_CYC=22500,R_BET=15000;
+let rBets={r:0,g:0,b:0},rBusy=false,rOth={r:0,g:0,b:0},rIdx=-1,rDone=-1,rSpinning=false;const rHist=[];
 const rTile=n=>`<div class="rt ${col(n)}">${n}</div>`;
 $('rStrip').innerHTML=Array.from({length:8},()=>SEQ.map(rTile).join('')).join('');
-function rRender(){$('rbR').textContent=fm(rBets.r);$('rbG').textContent=fm(rBets.g);$('rbB').textContent=fm(rBets.b);$('rHist').innerHTML=rHist.map(n=>`<span style="background:${col(n)==='r'?'#c0392b':col(n)==='g'?'#2fbf6c':'#2c3140'}">${n}</span>`).join('')}
-document.querySelector('.bets').addEventListener('click',e=>{if(rBusy)return;const b=e.target.closest('[data-b]');if(!b)return;const a=r2(+$('rAmt').value);if(!(a>=.01))return;if(!pay(a)){toast('Za mało kasy');return}rBets[b.dataset.b]=r2(rBets[b.dataset.b]+a);rRender();renderTop()});
-$('rClear').addEventListener('click',()=>{if(rBusy)return;addMoney(rBets.r+rBets.g+rBets.b);rBets={r:0,g:0,b:0};rRender();renderTop()});
-$('rGo').addEventListener('click',()=>{
-  if(rBusy)return;const tot=rBets.r+rBets.g+rBets.b;if(!tot){toast('Postaw na kolor – dotknij czerwone, zielone lub czarne');return}
-  rBusy=true;$('rGo').disabled=true;S.st.bets++;betXp(tot);mis('rou');save();
-  const n=Math.floor(Math.random()*15),idx=SEQ.length*6+SEQ.indexOf(n);
-  spinStrip($('rStrip'),68,idx,4500,()=>{
-    const c=col(n),w=r2(rBets[c]*(c==='g'?14:2));if(c==='g'&&rBets.g)S.st.rouG++;if(w){addMoney(w);S.st.casOut=r2(S.st.casOut+w);if(w>tot)mis('cwin');toast(`🎉 Wypadło ${n} – wygrywasz ${fm(w)}`,2600);if(c==='g')ach('green');if(w-tot>=20)announce(`🎡 Ruletka: ${c==='g'?'zielone':'trafienie'} (+${fm(w)})`,c==='g'?4:2,w)}else toast(`Wypadło ${n} – tym razem nic`,2200);
-    rHist.unshift(n);rHist.length=Math.min(rHist.length,14);rBets={r:0,g:0,b:0};rBusy=false;$('rGo').disabled=false;rRender();renderTop();save()})});
-rRender();
+const rNum=idx=>{let h=2166136261;const s='rou'+idx;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%15};
+const rTot=()=>r2(rBets.r+rBets.g+rBets.b);
+function rRender(){const k={r:'rbR',g:'rbG',b:'rbB'};for(const c in k)$(k[c]).textContent=`Ty ${fm(rBets[c])} · wszyscy ${fm(rBets[c]+rOth[c])}`;
+  $('rHist').innerHTML=rHist.map(n=>`<span style="background:${col(n)==='r'?'#c0392b':col(n)==='g'?'#2fbf6c':'#2c3140'}">${n}</span>`).join('')}
+function rPay(n,bets,silent){const tot=r2(bets.r+bets.g+bets.b);if(!tot)return;const c=col(n),w=r2(bets[c]*(c==='g'?14:2));if(c==='g'&&bets.g)S.st.rouG++;
+  if(w){addMoney(w);S.st.casOut=r2(S.st.casOut+w);if(w>tot)mis('cwin');if(!silent)toast(`🎉 Wypadło ${n} – wygrywasz ${fm(w)}`,2600);if(c==='g')ach('green');if(w-tot>=20)announce(`🎡 Ruletka: ${c==='g'?'zielone':'trafienie'} (+${fm(w)})`,c==='g'?4:2,w)}
+  else if(!silent)toast(`Wypadło ${n} – tym razem nic`,2200);renderTop()}
+document.querySelector('.bets').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;
+  if(Date.now()%R_CYC>R_BET-400){toast('Zakłady zamknięte – poczekaj na następną rundę');return}
+  const a=r2(+$('rAmt').value);if(!(a>=.01))return;if(!pay(a)){toast('Za mało kasy');return}
+  if(!rTot()){S.st.bets++;mis('rou')}betXp(a);rBets[b.dataset.b]=r2(rBets[b.dataset.b]+a);S.rpend={idx:Math.floor(Date.now()/R_CYC),b:{...rBets}};save();rRender();renderTop()});
+$('rClear').addEventListener('click',()=>{if(Date.now()%R_CYC>R_BET-400||!rTot())return;addMoney(rTot());rBets={r:0,g:0,b:0};S.rpend=null;save();rRender();renderTop()});
+function rTick(){const now=Date.now(),idx=Math.floor(now/R_CYC),t=now%R_CYC;
+  if(idx!==rIdx){rIdx=idx;rOth={r:0,g:0,b:0};if(!rHist.length){for(let k=1;k<=12;k++)rHist.push(rNum(idx-k))}rRender()}
+  if(t<R_BET){if(Math.random()<.18){const c=Math.random()<.07?'g':Math.random()<.5?'r':'b';rOth[c]=r2(rOth[c]+Math.exp(Math.random()*6)/4)}
+    const sec=Math.ceil((R_BET-t)/1000);$('rStat').textContent=`⏱️ Zakłady: ${sec} s`;$('rStat').className='rstat'+(sec<=3?' hot':'');if(pane==='casino'&&ctab==='rou')rRender()}
+  else if(rDone!==idx){rDone=idx;const n=rNum(idx),bets={...rBets};rBets={r:0,g:0,b:0};S.rpend=null;save();
+    $('rStat').textContent='🎡 Losowanie…';$('rStat').className='rstat';rSpinning=true;
+    const fin=()=>{rSpinning=false;rHist.unshift(n);rHist.length=Math.min(rHist.length,14);rPay(n,bets,false);rRender();$('rStat').textContent=`Wypadło ${n}`;save()};
+    if(pane==='casino'&&ctab==='rou'&&!document.hidden)spinStrip($('rStrip'),68,SEQ.length*6+SEQ.indexOf(n),4500,fin);else setTimeout(fin,100)}}
+// zakład z przeładowania strony – rozlicz po fakcie (wynik zależy tylko od numeru rundy)
+if(S.rpend&&S.rpend.idx!=null){const p=S.rpend,now=Date.now(),cur=Math.floor(now/R_CYC);if(cur>p.idx||(now%R_CYC)>=R_BET){setTimeout(()=>{rPay(rNum(p.idx),p.b,false);S.rpend=null;save()},1500)}else{rBets={...p.b}}}
+setInterval(rTick,250);
 
-/* jackpot */
-const BOTS=['xX_Sniper_Xx','maciek_cs','kebabMaster','NoScope420','Zbyszek','AWPerka','ruski_rush','pan_kleks','headshot_hubert','gamba_god','silver_elite','dziadek_rush'];
-const PCOL=['#ff5a3c','#4b9bff','#f0b93a','#b86bff','#3ddc84','#ff6fb1'];
+/* jackpot – rundy w każdym pokoju trwają cały czas; 30 s od drugiego gracza albo start od razu przy 50 skinach */
+const BOTS=['xX_Sniper_Xx','maciek_cs','kebabMaster','NoScope420','Zbyszek','AWPerka','ruski_rush','pan_kleks','headshot_hubert','gamba_god','silver_elite','dziadek_rush','fazi','TaZ_fan','szmaciarz','pasha_biceps'];
+const PCOL=['#ff5a3c','#4b9bff','#f0b93a','#b86bff','#3ddc84','#ff6fb1','#5fe0d6','#c9d1dc'];
+const JMAX=50,JT=30000;
 let jSel=[],jBusy=false;
-const JR=[{n:'Mała pula',min:0,max:10},{n:'Średnia',min:0,max:100},{n:'Duża',min:0,max:1000},{n:'High roller',min:1000,max:1e9}];
+const JR=[{n:'Mała pula',min:0,max:10,lo:.1,hi:10},{n:'Średnia',min:0,max:100,lo:1,hi:100},{n:'Duża',min:0,max:1000,lo:10,hi:1000},{n:'High roller',min:1000,max:1e9,lo:1000,hi:25000}];
 const room=()=>JR[S.jroom||0];
-function renderJack(){if(!D||jBusy)return;$('jRooms').innerHTML=JR.map((r,i)=>`<button class="ghost${(S.jroom||0)===i?' on':''}" data-jr="${i}">${r.n} <span class="mute">${r.min?'od '+fm(r.min):'do '+fm(r.max)}</span></button>`).join('');const ids=new Set(S.inv.map(i=>i.id));jSel=jSel.filter(id=>ids.has(id));
+const JRS=JR.map(()=>({ph:'wait',pl:[],ends:0,nb:Date.now()+1500+Math.random()*4000,res:null}));
+const jItems=r=>r.pl.reduce((a,p)=>a+p.items.length,0),jPot=r=>r.pl.reduce((a,p)=>a+p.v,0);
+function botItem(target){let lo=0,hi=CANDS.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CANDS[m].v<target)lo=m+1;else hi=m}const c=CANDS[Math.max(0,Math.min(CANDS.length-1,lo+Math.floor((Math.random()-.5)*16)))];return mkItem(c.n,floatIn(c.n,c.w),c.st)}
+function jBot(ri){const R=JR[ri],r=JRS[ri],free=JMAX-jItems(r);if(free<=0)return;
+  let p=Math.random()<.3&&r.pl.some(x=>!x.me)?rnd(r.pl.filter(x=>!x.me)):null;
+  if(!p){const used=new Set(r.pl.map(x=>x.name)),nm=rnd(BOTS.filter(b=>!used.has(b)));if(!nm)return;p={name:nm,items:[],v:0,col:PCOL[(r.pl.length+1)%PCOL.length]};r.pl.push(p)}
+  const tv=Math.exp(Math.log(R.lo)+Math.random()*(Math.log(R.hi)-Math.log(R.lo))),cnt=Math.min(free,1+Math.floor(Math.random()*5));
+  for(let k=0;k<cnt;k++){const it=botItem(tv/cnt);p.items.push(it);p.v+=priceOf(it)}}
+function jDraw(ri){const r=JRS[ri],P=jPot(r);r.ph='spin';
+  let x=Math.random()*P,win=r.pl[r.pl.length-1];for(const p of r.pl){x-=p.v;if(x<=0){win=p;break}}
+  const me=r.pl.find(p=>p.me);
+  const fin=()=>{r.ph='done';r.res={win,P};r.done=Date.now();if(ri===(S.jroom||0))jBusy=false;
+    if(me){S.jlive=null;
+      if(win.me){const all=r.pl.flatMap(p=>p.items),others=all.filter(i=>!me.items.includes(i)).sort((a,b)=>priceOf(a)-priceOf(b));let fee=0;const keep=[];
+        for(const i of others){const v=priceOf(i);if(fee+v<=P*.05)fee+=v;else keep.push(i)}
+        me.items.forEach(i=>S.inv.push(i));keep.forEach(addInv);const won=keep.reduce((a,i)=>a+priceOf(i),0)+me.v;S.st.jackW++;S.st.casOut=r2(S.st.casOut+won);
+        ach('jack');mis('cwin');msg('💰','Wygrałeś jackpot!',`${JR[ri].n}: pula ${fm(P)} z ${jItems(r)} skinów – twoja szansa była ${(me.v/P*100).toFixed(1)}%. Dostajesz skiny warte ${fm(won)} (kasyno wzięło ${fm(fee)}).`);if(P>=10)announce(`💰 Jackpot ${fm(P)} (${(me.v/P*100).toFixed(1)}% szans)`,3,P)}
+      else toast(`${JR[ri].n}: pulę ${fm(P)} wygrał ${win.name} 😢`,3200);save();renderTop();if(pane==='casino'&&ctab==='jack')renderJack()}
+    jRender()};
+  if(pane==='casino'&&ctab==='jack'&&ri===(S.jroom||0)&&!document.hidden){jBusy=true;
+    const pick=()=>{let y=Math.random()*P;for(const p of r.pl){y-=p.v;if(y<=0)return p}return r.pl[0]};
+    const tiles=Array.from({length:50},(_,i)=>i===42?win:pick());
+    $('jStrip').innerHTML=tiles.map(p=>`<div class="jtile" style="background:${p.col}">${esc(p.name)}</div>`).join('');
+    spinStrip($('jStrip'),90,42,5000,fin)}else fin()}
+function jTick(){const now=Date.now();
+  JRS.forEach((r,ri)=>{
+    if(r.ph==='done'){if(now-r.done>5000){JRS[ri]={ph:'wait',pl:[],ends:0,nb:now+1000+Math.random()*3000,res:null};}return}
+    if(r.ph==='spin')return;
+    if(now>=r.nb){jBot(ri);const left=r.ph==='count'?r.ends-now:JT;r.nb=now+(left<8000?700+Math.random()*2500:2000+Math.random()*6000)}
+    if(r.ph==='wait'&&r.pl.length>=2){r.ph='count';r.ends=now+JT}
+    if(jItems(r)>=JMAX||(r.ph==='count'&&now>=r.ends))jDraw(ri)});
+  if(pane==='casino'&&ctab==='jack')jRender()}
+function jRender(){const ri=S.jroom||0,r=JRS[ri],R=JR[ri],P=jPot(r),now=Date.now();
+  $('jRooms').innerHTML=JR.map((x,i)=>{const q=JRS[i];return `<button class="ghost${ri===i?' on':''}" data-jr="${i}">${x.n} <span class="mute">${x.min?'od '+fm(x.min):'do '+fm(x.max)}</span><small class="jrl">${fm(jPot(q))}${q.ph==='count'?' · '+Math.max(0,Math.ceil((q.ends-now)/1000))+' s':q.ph==='spin'?' · losuje':''}${q.pl.some(p=>p.me)?' · ⭐ ty':''}</small></button>`}).join('');
+  $('jPot').textContent=fm(P);$('jCnt').textContent=`${jItems(r)}/${JMAX} skinów`;
+  const sec=r.ph==='count'?Math.max(0,Math.ceil((r.ends-now)/1000)):null;
+  $('jTimer').textContent=r.ph==='wait'?'⏳ Czeka na graczy':r.ph==='count'?`⏱️ ${sec} s`:r.ph==='spin'?'🎰 Losowanie…':`🏆 ${r.res?r.res.win.name:''}`;$('jTimer').className='big'+(sec!=null&&sec<=5?' hot':'');
+  $('jBar').innerHTML=P?r.pl.map(p=>`<i style="flex:${p.v};background:${p.col}"></i>`).join(''):'';
+  $('jPlayers').innerHTML=r.pl.length?r.pl.slice().sort((a,b)=>b.v-a.v).map(p=>`<div class="${p.me?'me':''}"><i style="background:${p.col}"></i><span>${esc(p.name)}${p.me?' (ty)':''} · ${p.items.length} skin.</span><b>${fm(p.v)}</b><span class="mute">${(p.v/P*100).toFixed(1)}%</span></div>`).join(''):'<span class="mute">Pusta pula – wrzuć skiny jako pierwszy. Runda startuje 30 s po dołączeniu drugiego gracza albo od razu przy 50 skinach. Kasyno bierze 5%.</span>';
+  const can=r.ph==='wait'||r.ph==='count',me=r.pl.find(p=>p.me);
+  $('jGo').disabled=!can;$('jGo').textContent=!can?'Runda się kończy…':me?(sec!=null&&sec<=5?'🎯 Snajp! Dorzuć skiny':'Dorzuć skiny'):(sec!=null&&sec<=5?'🎯 Snajp! Wejdź w ostatniej chwili':'Dołącz do rundy')}
+function renderJack(){if(!D)return;const ids=new Set(S.inv.map(i=>i.id));jSel=jSel.filter(id=>ids.has(id));
   const s=S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a));
   $('jInv').innerHTML=s.length?s.map(it=>tile(it,`data-jid="${it.id}"`,true,jSel.includes(it.id)?'sel':'')).join(''):'<div class="empty">Brak skinów do wrzucenia.</div>';
-  const V=jSel.reduce((a,id)=>a+priceOf(S.inv.find(i=>i.id===id)),0),R=room();$('jVal').textContent=`${fm(V)} · limit ${R.min?'od '+fm(R.min):'do '+fm(R.max)}`;$('jVal').style.color=V&&(V<R.min||V>R.max)?'#ff6b5c':''}
-$('jAll').addEventListener('click',()=>{if(jBusy)return;const R=room();let tot=0;jSel=[];S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a)).forEach(it=>{const v=priceOf(it);if(jSel.length<10&&tot+v<=R.max){jSel.push(it.id);tot+=v}});if(!jSel.length){toast('Brak skinów mieszczących się w limicie pokoju');return}if(tot<R.min)toast(`Twoje najlepsze skiny są warte ${fm(tot)} – za mało na ten pokój (od ${fm(R.min)})`,3000);else toast(`🔥 ALL IN: ${jSel.length} skinów za ${fm(tot)}`);renderJack()});
-$('jRooms').addEventListener('click',e=>{const b=e.target.closest('[data-jr]');if(!b||jBusy)return;S.jroom=+b.dataset.jr;renderJack()});
-$('jInv').addEventListener('click',e=>{if(jBusy)return;const el=e.target.closest('[data-jid]');if(!el)return;const id=+el.dataset.jid,i=jSel.indexOf(id);if(i>=0)jSel.splice(i,1);else if(jSel.length<10)jSel.push(id);renderJack()});
-function botItem(target){let lo=0,hi=CANDS.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CANDS[m].v<target)lo=m+1;else hi=m}const c=CANDS[Math.max(0,Math.min(CANDS.length-1,lo+Math.floor((Math.random()-.5)*16)))];return mkItem(c.n,floatIn(c.n,c.w),c.st)}
-function jShow(players,pot){$('jPot').textContent=fm(pot);$('jBar').innerHTML=players.map(p=>`<i style="flex:${p.v};background:${p.col}"></i>`).join('');
-  $('jPlayers').innerHTML=players.map(p=>`<div><i style="background:${p.col}"></i><span>${esc(p.name)}${p.me?' (ty)':''} · ${p.items.length} skin.</span><b>${fm(p.v)}</b><span class="mute">${(p.v/pot*100).toFixed(1)}%</span></div>`).join('')}
-$('jGo').addEventListener('click',()=>{
-  if(jBusy)return;const mine=takeInv(jSel);const V=mine.reduce((a,i)=>a+priceOf(i),0);
-  const R=room();if(!mine.length||V<.1||V<R.min||V>R.max){S.inv.push(...mine);toast(!mine.length||V<.1?'Wybierz skiny warte łącznie min. $0,10':`W pokoju „${R.n}” wkład musi być ${R.min?'od '+fm(R.min):'do '+fm(R.max)}`,2800);renderJack();return}
-  jBusy=true;jSel=[];$('jGo').disabled=true;S.st.bets++;betXp(V);mis('jack');save();renderTop();
-  const names=BOTS.slice().sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*3));
-  const players=[{name:S.nick||'Ty',me:true,items:mine,v:V,col:PCOL[0]}];
-  names.forEach((nm,k)=>{const lo=Math.max(R.min||.05,V*.15),hi=Math.max(lo*1.2,Math.min(R.max,R.min?Math.max(V*15,R.min*15):V*12)),tv=Math.exp(Math.log(lo)+Math.random()*(Math.log(hi)-Math.log(lo))),cnt=1+Math.floor(Math.random()*4),items=[];for(let j=0;j<cnt;j++)items.push(botItem(tv/cnt));players.push({name:nm,items,v:items.reduce((a,i)=>a+priceOf(i),0),col:PCOL[(k+1)%PCOL.length]})});
-  $('jInv').innerHTML='<div class="empty">Runda w toku…</div>';
-  let shownP=[];const pot=()=>shownP.reduce((a,p)=>a+p.v,0);
-  players.forEach((p,k)=>setTimeout(()=>{shownP.push(p);jShow(shownP,pot())},k*600));
-  setTimeout(()=>{
-    const P=pot();let x=Math.random()*P,winner=players[players.length-1];for(const p of players){x-=p.v;if(x<=0){winner=p;break}}
-    const pickW=()=>{let y=Math.random()*P;for(const p of players){y-=p.v;if(y<=0)return p}return players[0]};
-    const tiles=Array.from({length:50},(_,i)=>i===42?winner:pickW());
-    $('jStrip').innerHTML=tiles.map(p=>`<div class="jtile" style="background:${p.col}">${esc(p.name)}</div>`).join('');
-    spinStrip($('jStrip'),90,42,5000,()=>{
-      if(winner.me){const all=players.flatMap(p=>p.items);const bots=all.filter(i=>!mine.includes(i)).sort((a,b)=>priceOf(a)-priceOf(b));let fee=0;const keep=[];
-        for(const i of bots){const v=priceOf(i);if(fee+v<=P*.05){fee+=v}else keep.push(i)}
-        mine.forEach(i=>S.inv.push(i));keep.forEach(addInv);const won=keep.reduce((a,i)=>a+priceOf(i),0)+V;S.st.jackW++;S.st.casOut=r2(S.st.casOut+won);
-        ach('jack');mis('cwin');msg('💰','Wygrałeś jackpot!',`Pula ${fm(P)} – dostajesz skiny warte ${fm(won)} (kasyno wzięło ${fm(fee)}).`);if(P>=10)announce(`💰 Jackpot ${fm(P)} (${Math.round(V/P*100)}% szans)`,3,P)}
-      else toast(`Pulę ${fm(P)} wygrał ${winner.name} 😢`,3000);
-      jBusy=false;$('jGo').disabled=false;save();renderTop();renderJack();$('jPot').textContent='$0,00';$('jBar').innerHTML='';$('jPlayers').innerHTML='<span class="mute">Wrzuć skiny i dołącz do kolejnej rundy.</span>'});
-  },players.length*600+900);
-});
+  const V=jSel.reduce((a,id)=>a+priceOf(S.inv.find(i=>i.id===id)),0),R=room();$('jVal').textContent=`${jSel.length} skin. · ${fm(V)} · wpłata ${R.min?'od '+fm(R.min):'do '+fm(R.max)}`;$('jVal').style.color=V&&(V<R.min||V>R.max)?'#ff6b5c':'';jRender()}
+$('jAll').addEventListener('click',()=>{const R=room(),r=JRS[S.jroom||0],cap=Math.min(10,JMAX-jItems(r));let tot=0;jSel=[];S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a)).forEach(it=>{const v=priceOf(it);if(jSel.length<cap&&tot+v<=R.max){jSel.push(it.id);tot+=v}});if(!jSel.length){toast('Brak skinów mieszczących się w limicie pokoju');return}if(tot<R.min)toast(`Twoje najlepsze skiny są warte ${fm(tot)} – za mało na ten pokój (od ${fm(R.min)})`,3000);else toast(`🔥 ALL IN: ${jSel.length} skinów za ${fm(tot)}`);renderJack()});
+$('jRooms').addEventListener('click',e=>{const b=e.target.closest('[data-jr]');if(!b||jBusy)return;S.jroom=+b.dataset.jr;jSel=[];renderJack()});
+$('jInv').addEventListener('click',e=>{const el=e.target.closest('[data-jid]');if(!el)return;const id=+el.dataset.jid,i=jSel.indexOf(id);if(i>=0)jSel.splice(i,1);else if(jSel.length<10)jSel.push(id);renderJack()});
+$('jGo').addEventListener('click',()=>{const ri=S.jroom||0,r=JRS[ri],R=JR[ri];if(r.ph!=='wait'&&r.ph!=='count')return;
+  const free=JMAX-jItems(r);if(jSel.length>free){toast(`W puli zostało miejsca na ${free} skin.`);return}
+  const mine=takeInv(jSel),V=mine.reduce((a,i)=>a+priceOf(i),0);
+  if(!mine.length||V<.1||V<R.min||V>R.max){S.inv.push(...mine);toast(!mine.length||V<.1?'Wybierz skiny warte łącznie min. $0,10':`W pokoju „${R.n}” wpłata musi być ${R.min?'od '+fm(R.min):'do '+fm(R.max)}`,2800);renderJack();return}
+  jSel=[];let me=r.pl.find(p=>p.me);if(!me){me={name:S.nick||'Ty',me:true,items:[],v:0,col:PCOL[0]};r.pl.push(me);S.st.bets++;mis('jack')}
+  me.items.push(...mine);me.v+=V;betXp(V);S.jlive={items:me.items};
+  const sec=r.ph==='count'?(r.ends-Date.now())/1000:99;if(sec<=5)toast(`🎯 Snajp! Wpadłeś z ${fm(V)} na ${sec.toFixed(1)} s przed końcem`,2600);
+  if(r.ph==='wait'&&r.pl.length>=2){r.ph='count';r.ends=Date.now()+JT}
+  save();renderTop();renderJack()});
+// skiny z rundy przerwanej przeładowaniem strony wracają do ekwipunku
+if(S.jlive&&Array.isArray(S.jlive.items)&&S.jlive.items.length){S.inv.push(...S.jlive.items);setTimeout(()=>toast('↩️ Skiny z przerwanej rundy jackpota wróciły do ekwipunku',3500),2500)}S.jlive=null;
+setInterval(()=>{if(D)jTick()},500);
 
 /* ===== warianty i ceny stanów ===== */
 function wearRows(n){const sk=D.skins[n];
