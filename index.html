@@ -153,7 +153,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .empty{text-align:center;padding:30px 10px;color:var(--mute);grid-column:1/-1}
 </style>
 <section class="pane" id="p-cases">
-  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
+  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button><button class="ghost" data-k="collection">🗂️ Kolekcje</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
     <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button></div><button class="btn" id="openBtn"></button></div>
     <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
@@ -331,7 +331,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </style>
 <section class="pane" id="p-rank">
   <div class="rk">
-    <div><h3>Ranking</h3><p class="mute" id="net" style="margin:0 0 8px">Łączenie z rankingiem…</p><div class="rank" id="rank"></div></div>
+    <div><h3>Ranking</h3><p class="mute" id="net" style="margin:0 0 8px">Łączenie z rankingiem…</p><div class="sub" id="rankSort" style="flex-wrap:wrap;margin-bottom:8px"></div><div class="rank" id="rank"></div><p class="mute" style="margin:6px 0 0;font-size:12px">Dotknij gracza, żeby zobaczyć jego statystyki.</p></div>
     <div><h3>Feed dropów</h3><div class="feed" id="feed"></div></div>
   </div>
 </section>
@@ -346,6 +346,13 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .ach{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:#0c0e13;border:1px solid var(--line);opacity:.5}
 .ach.on{opacity:1;border-color:#f0b93a66;background:linear-gradient(90deg,#f0b93a14,transparent)}
 .ach i{font-style:normal;font-size:20px;text-align:center}.ach b{display:block;font-size:12.5px}.ach span{font-size:11px;color:var(--mute)}
+.ach.full{border-color:#f0b93a;box-shadow:0 0 12px #f0b93a33}
+.achp{display:block;height:4px;border-radius:3px;background:#ffffff14;margin-top:4px;overflow:hidden;text-decoration:none}.achp s{display:block;height:100%;background:linear-gradient(90deg,#ff5a3c,#f0b93a);text-decoration:none}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sti{padding:7px 9px;border-radius:10px;background:#0c0e13;border:1px solid var(--line);display:grid;gap:2px}.sti span{font-size:11px;color:var(--mute)}.sti b{font:700 15px "Chakra Petch"}
+.rrow{cursor:pointer}
+.modal.gate{z-index:60;background:#07080bf2}
+#coin.locked{filter:grayscale(1) brightness(.6)}
 </style>
 <section class="pane" id="p-prof">
   <div class="pf">
@@ -359,7 +366,8 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div class="row2"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
       <p class="mute" id="dbg" style="margin:0"></p>
     </div>
-    <div class="card"><div class="row2" style="justify-content:space-between"><b>Osiągnięcia</b><span class="mute" id="achN"></span></div><div class="achs" id="achs" style="margin-top:8px"></div></div>
+    <div style="display:grid;gap:10px;align-content:start"><div class="card"><b>Statystyki</b><div class="stg" id="pfStats" style="margin-top:8px"></div></div>
+    <div class="card"><div class="row2" style="justify-content:space-between"><b>Osiągnięcia</b><span class="mute" id="achN"></span></div><div class="achs" id="achs" style="margin-top:8px"></div></div></div>
   </div>
 </section>
 
@@ -427,7 +435,8 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <label class="field" style="margin-top:8px">Login<input id="acLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="np. kacper_cs"></label>
   <label class="field" style="margin-top:8px">Hasło (min. 6 znaków)<input id="acPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <p id="acErr" style="color:#ff6b5c;font-size:13px;min-height:18px;margin:6px 0"></p>
-  <div class="acts"><button class="ghost" id="acCancel">Anuluj</button><button class="btn" id="acGo" style="flex:1"></button></div></div></div>
+  <div class="acts"><button class="ghost" id="acCancel">Anuluj</button><button class="btn" id="acGo" style="flex:1"></button></div><button class="ghost" id="acSw" style="width:100%;margin-top:8px" hidden></button></div></div>
+<div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div class="stg" id="plStats" style="max-height:60vh;overflow:auto"></div><div class="acts" style="margin-top:10px"><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -457,6 +466,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.7.0"></script>
-<script type="module" src="net.js?v=0.7.0"></script>
+<script src="app.js?v=0.8.0"></script>
+<script type="module" src="net.js?v=0.8.0"></script>
 </body></html>

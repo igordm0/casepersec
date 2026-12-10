@@ -40,13 +40,14 @@ G.acct={
 
 /* ---- ranking i feed ---- */
 let started=false,last='';
-function push(force){const S=G.S();if(!S.nick||!G.uid)return;const w=Math.round(G.worth()*100)/100,k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl;if(k===last&&!force)return;last=k;
-  setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',updated:serverTimestamp()}).catch(G.netErr)}
+function push(force){const S=G.S();if(!S.nick||!G.uid)return;const w=Math.round(G.worth()*100)/100,k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl+'|'+JSON.stringify(G.stats());if(k===last&&!force)return;last=k;
+  setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',st:G.stats(),updated:serverTimestamp()}).catch(G.netErr)}
 onAuthStateChanged(auth,u=>{
   if(!u){signInAnonymously(auth).catch(G.netErr);return}
   user=u;G.uid=u.uid;G.login=u.isAnonymous?null:(u.email||'').split('@')[0];
   if(linked()&&!pendingLogin){baseRev=G.loadRev||0;watchSave()}
   if(G.login)G.syncInfo();
+  G.authReady&&G.authReady();
   if(started)return;started=true;
   onSnapshot(query(collection(db,'players'),orderBy('worth','desc'),limit(30)),s=>G.setRank(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   onSnapshot(query(collection(db,'feed'),orderBy('t','desc'),limit(20)),s=>G.setFeed(s.docs.map(d=>d.data())),G.netErr);
