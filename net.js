@@ -1,7 +1,7 @@
 // Ranking online, feed i wspólne konto – Firebase (Auth + Firestore)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import {getFirestore,doc,setDoc,getDoc,addDoc,updateDoc,deleteDoc,increment,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import {getFirestore,doc,setDoc,getDoc,addDoc,updateDoc,deleteDoc,increment,collection,query,orderBy,limit,onSnapshot,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 const G=window.G;
 const app=initializeApp({apiKey:"AIzaSyAcpEjzgHYEjebDj_KB5O8Pdkry1LFZRsQ",authDomain:"casepersec.firebaseapp.com",projectId:"casepersec",storageBucket:"casepersec.firebasestorage.app",messagingSenderId:"929532223559",appId:"1:929532223559:web:b2510dd91534c40f091162"});
 const auth=getAuth(app),db=getFirestore(app);
@@ -52,7 +52,13 @@ onAuthStateChanged(auth,u=>{
   onSnapshot(query(collection(db,'players'),orderBy('worth','desc'),limit(30)),s=>G.setRank(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   onSnapshot(query(collection(db,'feed'),orderBy('t','desc'),limit(20)),s=>G.setFeed(s.docs.map(d=>d.data())),G.netErr);
   onSnapshot(query(collection(db,'cases'),orderBy('t','desc'),limit(80)),s=>G.setCustom&&G.setCustom(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
+  onSnapshot(collection(db,'jack'),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());G.setJack&&G.setJack(m)},G.netErr);
+  onSnapshot(doc(db,'rou','cur'),s=>G.setRou&&G.setRou(s.exists()?s.data():null),G.netErr);
+  onSnapshot(query(collection(db,'battles'),orderBy('t','desc'),limit(30)),s=>G.setBattles&&G.setBattles(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   G.net={push,
+    // transakcja: fn(obecne dane|null) -> nowe dane | undefined (przerwij)
+    tx:(col,id,fn)=>runTransaction(db,async tr=>{const ref=doc(db,col,id),s=await tr.get(ref),nx=fn(s.exists()?s.data():null);if(nx===undefined)throw new Error('abort');tr.set(ref,nx);return nx}),
+    add:(col,data)=>addDoc(collection(db,col),{...data,t:serverTimestamp()}).then(r=>r.id),
     createCase:(name,items)=>addDoc(collection(db,'cases'),{uid:G.uid,nick:String(G.S().nick||'?').slice(0,16),name:String(name).slice(0,30),items,opens:0,t:serverTimestamp()}),
     openCustom:(id,k)=>updateDoc(doc(db,'cases',id),{opens:increment(Math.max(1,Math.min(5,k|0)))}).catch(()=>{}),
     delCase:id=>deleteDoc(doc(db,'cases',id)),

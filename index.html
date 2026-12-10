@@ -77,7 +77,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
   <button data-p="cases"><i>📦</i>Skrzynki</button>
   <button data-p="inv"><i>🎒</i>Ekwipunek</button>
   <button data-p="work"><i>🛠️</i>Warsztat</button>
-  <button data-p="casino"><i>🎰</i>Kasyno</button>
+  <button data-p="casino"><i>🎰</i>Kasyno<span class="dot" id="casDot"></span></button>
   <button data-p="mis"><i>🎯</i>Misje<span class="dot" id="misDot"></span></button>
   <button data-p="rank"><i>🏆</i>Ranking</button>
   <button data-p="prof"><i>⭐</i>Profil<span class="dot" id="profDot"></span></button>
@@ -251,7 +251,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .jtile{flex:none;width:86px;height:64px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;text-align:center;padding:4px;color:#0b0c10}
 </style>
 <section class="pane" id="p-casino">
-  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button></div>
+  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button><button class="ghost" data-c="bt">⚔️ Battle</button></div>
   <div id="cLock" class="card clock" hidden><div style="font-size:54px">🔒</div><h2 id="cLockT" style="font-size:24px;margin:4px 0"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:48px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $1 000 · Ruletka $2 500 · Blackjack $5 000 · Jackpot $10 000 – płacisz raz.</p></div>
   <div id="c-crash" class="cgrid">
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
@@ -267,7 +267,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="roul" style="height:84px"><div class="rstrip" id="rStrip"></div></div>
     <div class="cgrid">
       <div><div class="bets"><button class="r" data-b="r">Czerwone ×2<small id="rbR">$0,00</small></button><button class="g" data-b="g">Zielone ×14<small id="rbG">$0,00</small></button><button class="b" data-b="b">Czarne ×2<small id="rbB">$0,00</small></button></div>
-        <div class="hist" id="rHist"></div></div>
+        <div class="hist" id="rHist"></div><div class="rpls" id="rPl"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start">
         <label class="field">Kwota ($) – dotknij koloru, żeby postawić<input id="rAmt" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
         <div class="quick" data-for="rAmt"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">🔥 ALL IN</button></div>
@@ -282,6 +282,10 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny (1 wpłata na rundę, maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b class="big" id="jTimer">⏳</b><span class="mute" id="jCnt"></span></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"></div><button class="ghost allin" id="jAll">🔥 ALL IN – wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
     </div>
+  </div>
+  <div id="c-bt" hidden>
+    <div id="btLobby"><div class="row2" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:18px">⚔️ Skin battle</b><p class="mute" style="margin:2px 0 0;font-size:12px">2–4 graczy otwiera te same skrzynki. Kto wylosuje najwięcej (wartość), zabiera wszystkie dropy. Wolne miejsca możesz dopełnić botami albo wyzwać znajomego z rankingu.</p></div><button class="btn" id="btNew">＋ Stwórz battle</button></div><div class="btl" id="btList"></div></div>
+    <div id="btView" hidden></div>
   </div>
   <div id="c-bj" hidden>
     <div class="cgrid">
@@ -358,6 +362,34 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
+.rtag{display:inline-block;font:800 9px system-ui;letter-spacing:.5px;padding:1px 5px;border-radius:5px;background:#f0b93a;color:#1a1306;vertical-align:middle}
+.jp div.real{background:linear-gradient(90deg,#3a2e10,transparent);outline:1px solid #f0b93a88;border-radius:8px}
+.jp div.win{outline:2px solid #3ddc84;border-radius:8px}
+.jtile.real{box-shadow:inset 0 0 0 3px #f0b93a}
+#jRooms button.hasreal{box-shadow:inset 0 0 0 1px #f0b93a}
+.rpls{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.rpl{padding:4px 8px;border-radius:9px;background:#2a2412;border:1px solid #f0b93a88;font-size:12px}.rpl.me{border-color:var(--acc)}
+.rpl i{font-style:normal;font-weight:700;padding:0 5px;border-radius:5px}.rpl .cr{background:#c0392b}.rpl .cg{background:#2fbf6c}.rpl .cb{background:#2c3140}
+.btl{display:grid;gap:8px}
+.btc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--pan);border:1px solid var(--line)}
+.btc.chal{border-color:#f0b93a;box-shadow:0 0 18px #f0b93a44;animation:pulse 1.6s ease-in-out infinite}.btc.mine{border-color:var(--acc)}
+.btcases{display:flex;gap:2px;align-items:center}.btcases img{width:38px;height:30px;object-fit:contain}.btcases span{font-size:12px;color:var(--mute)}
+.btinfo{display:grid;gap:4px;font-size:13px}.bslots{display:flex;flex-wrap:wrap;gap:4px}
+.bslot{padding:3px 8px;border-radius:8px;font-size:12px;background:#0c0e13;border:1px solid var(--line)}.bslot.real{border-color:#f0b93a88;background:#2a2412}.bslot.me{border-color:var(--acc)}.bslot.empty{border-style:dashed;color:var(--mute)}.bslot.win{border-color:#3ddc84;box-shadow:0 0 10px #3ddc8466}
+.btact{display:flex;flex-direction:column;gap:4px}
+.btrounds{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}.btrounds div{position:relative;padding:3px;border-radius:9px;border:1px solid var(--line);opacity:.55}.btrounds div.cur{opacity:1;border-color:var(--acc);box-shadow:0 0 10px #ff5a3c66}.btrounds div.past{opacity:.8}
+.btrounds img{width:46px;height:36px;object-fit:contain;display:block}.btrounds small{position:absolute;top:1px;left:4px;font:700 10px "Chakra Petch"}
+.bcols{display:grid;gap:8px}.bcol{display:grid;gap:6px;align-content:start;padding:8px;border-radius:14px;background:var(--pan);border:1px solid var(--line)}
+.bcol.me{border-color:var(--acc)}.bcol.win{border-color:#3ddc84;box-shadow:0 0 24px #3ddc8455;background:linear-gradient(180deg,#123a22,var(--pan))}
+.btot{font:700 22px "Chakra Petch";text-align:center}
+.btroul{height:76px;margin:0}.btroul .it{width:110px;height:66px}
+.bitems{display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.bitems .it{width:auto;min-width:0;height:auto;min-height:86px}
+.bwin{text-align:center;font:700 22px "Chakra Petch";color:#3ddc84;margin-top:10px}
+.btpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;max-height:48vh;overflow:auto;margin-top:6px}
+.btpick button{display:grid;justify-items:center;gap:2px;padding:6px;border-radius:10px;background:#0c0e13;border:1px solid var(--line);color:inherit;font-size:11px}
+.btpick img{width:64px;height:48px;object-fit:contain}.btpick b{font:700 12px "Chakra Petch"}
+.btsel{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;max-height:30vh;overflow:auto}.btsel button{display:grid;justify-items:center;padding:4px;border-radius:9px;background:#0c0e13;border:1px solid var(--acc);color:inherit;width:84px}
+.btsel img{width:54px;height:40px;object-fit:contain}.btsel small{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:76px}
 #rolls.m10{grid-template-columns:1fr 1fr}
 #cntSel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:250px;flex:none}
 #cntSel button{min-width:0;padding:2px 0;text-align:center}
@@ -509,7 +541,13 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <div class="cbgrid"><div><label class="field">Nazwa skrzynki<input id="cbName" maxlength="30" placeholder="np. Skrzynka Kacpra"></label><label class="field" style="margin-top:6px">Szukaj skina<input id="cbQ" placeholder="np. AWP Asiimov" autocomplete="off"></label><div class="cbres" id="cbRes"></div></div>
   <div><div class="row2" style="justify-content:space-between"><b>Zawartość (<span id="cbN">0</span>/20)</b><button class="ghost" id="cbAuto">⚖️ Auto szanse</button></div><div class="cbsel" id="cbSel"></div><div class="cbsum" id="cbSum"></div></div></div>
   <div class="acts" style="margin-top:10px"><button class="ghost" id="cbX">Anuluj</button><button class="btn" id="cbGo" style="flex:1">Stwórz skrzynkę za $25</button></div></div></div>
-<div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div class="stg" id="plStats" style="max-height:60vh;overflow:auto"></div><div class="acts" style="margin-top:10px"><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
+<div class="modal" id="m-bt"><div class="box" style="max-width:920px;width:100%"><h2 style="font-size:22px">⚔️ Nowy battle</h2>
+  <div class="cbgrid"><div><b>Dotknij skrzynki, żeby dodać rundę (maks. 10)</b><div class="btpick" id="btPick"></div></div>
+  <div><b>Rundy</b><div class="btsel" id="btSelL"></div><div class="row2" style="margin-top:8px;gap:8px"><span>Graczy:</span><div class="cnt" id="btSize"><button data-s="2" class="on">1v1</button><button data-s="3">1v1v1</button><button data-s="4">1v1v1v1</button></div></div>
+  <label class="field" style="margin-top:8px">Wyzwij gracza (opcjonalnie – dostanie powiadomienie)<select id="btInvSel"></select></label><div class="cbsum" id="btSum" style="margin-top:8px"></div></div></div>
+  <div class="acts" style="margin-top:10px"><button class="ghost" id="btX">Anuluj</button><button class="btn" id="btGo" style="flex:1">Stwórz</button></div></div></div>
+<div class="modal" id="m-chal"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">⚔️</div><h2 id="chT" style="font-size:22px"></h2><p class="mute" id="chD"></p><div class="acts"><button class="ghost" id="chNo">Później</button><button class="btn" id="chYes" style="flex:1">Przyjmij i dołącz</button></div></div></div>
+<div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div class="stg" id="plStats" style="max-height:60vh;overflow:auto"></div><div class="acts" style="margin-top:10px"><button class="ghost" id="plBt">⚔️ Wyzwij na battle</button><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -539,6 +577,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.17.2"></script>
-<script type="module" src="net.js?v=0.17.2"></script>
+<script src="app.js?v=0.18.0"></script>
+<script type="module" src="net.js?v=0.18.0"></script>
 </body></html>
