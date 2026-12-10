@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CASEperSEC">
+<meta name="theme-color" content="#121419">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>CASEperSEC</title>
+<meta name="claude:search" content="Mobilna gra typu clicker z otwieraniem skrzynek: klikasz po kasę, kupujesz ulepszenia, otwierasz skrzynki z animacją ruletki i zbierasz przedmioty o różnej rzadkości. Ma ekwipunek ze sprzedażą, ranking znajomych i feed dropów. Ciemny, growy interfejs z dolnym paskiem zakładek, podobny do gier case opening.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE: zadziorna gra mobilna, szybka i nagradzająca
+   IDEA: obudowa automatu do skrzynek – panel, ruletka, wyświetlacz kasy
+   PICTURE: wielki przycisk-moneta i pas ruletki z przedmiotami w kolorach rzadkości
+   COLOUR+TYPE: grafit #121419, koral #ff5a3c jako akcent, kolory rzadkości; Chakra Petch + Inter
+   LAYOUT: jedna kolumna max 520px, nagłówek z kasą, dolny pasek zakładek */
+:root{color-scheme:dark;--bg:#121419;--pan:#1b1f28;--pan2:#232836;--line:#2e3445;--ink:#f1f3f8;--mute:#8d95a8;--acc:#ff5a3c;--acc2:#ff8a3c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1f2433 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 92px)}
+.btn{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a0b06;font-weight:700;padding:10px 16px;box-shadow:0 3px 0 #a8301a}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8301a}
+.btn:disabled{filter:grayscale(1) brightness(.6);transform:none}
+.ghost{background:var(--pan2);border:1px solid var(--line);padding:10px 14px;font-weight:600}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mute{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.logo{font-size:24px;letter-spacing:.5px;color:var(--acc);white-space:nowrap}.logo .lo{font-size:.78em;letter-spacing:0}
+.wallet{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:6px 12px;text-align:right}
+.wallet .disp{font-size:22px;white-space:nowrap}
+.wallet small{display:block;color:var(--mute);font-size:13px;white-space:nowrap}
+.ticker{font-size:13px;color:var(--mute);background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<header class="top">
+  <h1 class="logo">CASE<span class="lo">per</span>SEC</h1>
+  <div class="wallet"><div class="disp" id="money">$0.00</div><small id="rate">+$0/s</small></div>
+</header>
+<div class="ticker" id="ticker">🔔 Witaj w prototypie!</div>
+
+<style>
+.pane{display:none}.pane.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.coinwrap{position:relative;display:grid;place-items:center;height:min(62vw,300px);margin:6px 0 14px}
+.coin{width:min(56vw,250px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd28a,#ff8a3c 45%,#c9381f 100%);box-shadow:0 10px 0 #7d2212,0 18px 40px #ff5a3c55,inset 0 -8px 0 #0002;display:grid;place-items:center;transition:transform .06s}
+.coin:active{transform:scale(.94) translateY(4px);box-shadow:0 5px 0 #7d2212,0 10px 24px #ff5a3c55}
+.coin span{font:700 clamp(40px,14vw,64px) "Chakra Petch";color:#2a0e06;text-shadow:0 2px 0 #ffd9a8}
+.pop{position:absolute;pointer-events:none;font:700 22px "Chakra Petch";color:#ffd28a;animation:pop .8s ease-out forwards}
+@keyframes pop{to{transform:translateY(-70px);opacity:0}}
+.ups{display:grid;gap:10px}
+.up{display:flex;align-items:center;gap:12px}
+.up .ico{width:44px;height:44px;border-radius:12px;background:var(--pan2);display:grid;place-items:center;font:700 18px "Chakra Petch";color:var(--acc2);flex:none}
+.up .txt{flex:1}.up .txt b{display:block}
+.up .btn{white-space:nowrap}
+</style>
+<section class="pane on" id="p-click">
+  <div class="coinwrap" id="coinwrap"><button class="coin" id="coin" aria-label="Klik"><span>$</span></button></div>
+  <div class="ups">
+    <div class="card up"><div class="ico">+1</div><div class="txt"><b>Mocniejszy klik</b><span class="mute" id="u1d"></span></div><button class="btn" id="u1"></button></div>
+    <div class="card up"><div class="ico">⚙</div><div class="txt"><b>Auto-klikacz</b><span class="mute" id="u2d"></span></div><button class="btn" id="u2"></button></div>
+  </div>
+</section>
+
+<style>
+.cases{display:grid;gap:12px}
+.case{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center}
+.crate{width:84px;height:68px}
+.case h3{font-size:20px}
+.roul{position:relative;height:150px;overflow:hidden;border-radius:16px;background:#0c0e12;border:1px solid var(--line);margin-bottom:12px;display:none}
+.roul.on{display:block}
+.strip{display:flex;gap:6px;padding:15px 0;will-change:transform}
+.roul::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.roul::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0c0e12,transparent 18%,transparent 82%,#0c0e12)}
+.it{flex:none;width:104px;height:120px;border-radius:12px;background:linear-gradient(180deg,var(--pan2),#151820);border-bottom:4px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center}
+.it svg{width:76px;height:40px;filter:drop-shadow(0 0 8px var(--rc))}
+.it small{font-size:11px;line-height:1.2;color:#cfd4df}
+</style>
+<section class="pane" id="p-cases">
+  <div class="roul" id="roul"><div class="strip" id="strip"></div></div>
+  <div class="cases" id="cases"></div>
+  <p class="note">Wszystkie nazwy i przedmioty są wymyślone na potrzeby prototypu.</p>
+</section>
+
+<style>
+.invhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.grid .it{width:auto;height:auto;min-height:150px;cursor:pointer}
+.grid .it em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+</style>
+<section class="pane" id="p-inv">
+  <div class="invhead"><div><h2 style="font-size:22px">Ekwipunek</h2><span class="mute" id="invsum"></span></div><button class="ghost" id="sellall">Sprzedaj zwykłe</button></div>
+  <div class="grid" id="inv"></div>
+</section>
+
+<style>
+.rank{display:grid;gap:6px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--pan);border:1px solid var(--line)}
+.row.me{border-color:var(--acc);background:#2a1d1c}
+.row .pos{font:700 18px "Chakra Petch";color:var(--mute);text-align:center}
+.row:nth-child(1) .pos{color:#f0b93a}.row:nth-child(2) .pos{color:#c9d1dc}.row:nth-child(3) .pos{color:#d08a4e}
+.row b{white-space:nowrap}
+.feed{display:grid;gap:6px;font-size:14px}
+.feed div{padding:8px 10px;border-radius:10px;background:var(--pan);border-left:4px solid var(--rc)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats .card{padding:10px;text-align:center}.stats b{display:block;font:700 18px "Chakra Petch";white-space:nowrap}
+</style>
+<section class="pane" id="p-rank">
+  <h2 style="font-size:22px;margin-bottom:4px">Ranking znajomych</h2>
+  <p class="mute" style="margin:0 0 10px">Według wartości konta (kasa + ekwipunek). Pozostali gracze są przykładowi – w wersji online dane przyjdą z bazy.</p>
+  <div class="rank" id="rank"></div>
+  <div class="stats"><div class="card"><b id="s1">0</b><span class="mute">skrzynek</span></div><div class="card"><b id="s2">0</b><span class="mute">kliknięć</span></div><div class="card"><b id="s3">–</b><span class="mute">top drop</span></div></div>
+  <h3 style="font-size:18px;margin-bottom:8px">Feed dropów na żywo</h3>
+  <div class="feed" id="feed"></div>
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
+</section>
+
+</div>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0f1116ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav button{background:none;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+nav button i{font-style:normal;font-size:20px;line-height:1}
+nav button.on{color:var(--acc)}
+.modal{position:fixed;inset:0;z-index:10;background:#000b;display:none;place-items:center;padding:20px}
+.modal.on{display:grid;animation:fade .2s}
+.box{width:min(100%,360px);background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}
+.box .it{width:100%;height:170px;margin:12px 0}.box .it svg{width:150px;height:76px}
+.box input{width:100%;font:16px Inter;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0;-webkit-user-select:text;user-select:text}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;text-align:center}
+.toast.on{display:block;animation:fade .2s}
+</style>
+<nav><div>
+  <button class="on" data-p="click"><i>👆</i>Klikaj</button>
+  <button data-p="cases"><i>📦</i>Skrzynki</button>
+  <button data-p="inv"><i>🎒</i>Ekwipunek</button>
+  <button data-p="rank"><i>🏆</i>Ranking</button>
+</div></nav>
+<div class="modal" id="m-nick"><div class="box"><h2 style="font-size:26px">Jak się nazywasz?</h2><p class="mute">Nick będzie widoczny w rankingu.</p><input id="nick" maxlength="16" placeholder="np. Igor" autocomplete="off"><button class="btn" style="width:100%" id="nickok">Gramy!</button></div></div>
+<div class="modal" id="m-drop"><div class="box"><span class="mute" id="dr-r"></span><h2 id="dr-n" style="font-size:22px;margin-top:4px"></h2><div id="dr-i"></div><div class="acts"><button class="ghost" id="keep">Zachowaj</button><button class="btn" id="sell1"></button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>'$'+n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const R=[{k:'Zwykły',c:'#9aa6b8',p:55,m:.3},{k:'Rzadki',c:'#4b7bff',p:25,m:.8},{k:'Epicki',c:'#8f52ff',p:12.5,m:2},{k:'Mityczny',c:'#d83ae8',p:5.5,m:5},{k:'Legendarny',c:'#ef4b4b',p:1.8,m:15},{k:'Złoty',c:'#f0b93a',p:.2,m:60}];
+const SHAPE={
+ pistol:'M8 9h34l4-3h7v9H42l-3 3h-7l-3 10h-9l3-10H8z',
+ rifle:'M2 11h38l6-4h16v7H50l-5 4H31l-4 9h-8l3-9H12l-5 5H2z',
+ smg:'M6 10h36l4-3h10v8H44v5h-6l-2 9h-8l2-9H20v6h-6v-6H6z',
+ knife:'M2 18C14 8 30 6 42 9v10zM42 10h18v8H42z',
+ gloves:'M18 30V13c0-3 4-3 4 0v6V6c0-3 4-3 4 0v12V5c0-3 4-3 4 0v13V7c0-3 4-3 4 0v14l3-5c2-3 5-1 4 1l-5 10c-2 4-5 6-9 6h-2c-4 0-7-3-7-6z'};
+const TL={pistol:'Pistolet',rifle:'Karabin',smg:'SMG',knife:'Nóż',gloves:'Rękawice'};
+const SKINS=['Popiół','Neonowy Sen','Burza','Kraken','Szron','Lawa','Pustynny Lis','Cyberpunk','Smoczy Ząb','Pixel','Oko Tygrysa','Nocny Marek','Kwas','Galaktyka'];
+const CASES=[
+ {n:'Starter',d:'Na rozgrzewkę',price:50,col:'#4b7bff'},
+ {n:'Neon',d:'Więcej epickich dropów',price:250,col:'#d83ae8'},
+ {n:'Urodzinowa',d:'Specjalna edycja 🎂',price:1000,col:'#f0b93a',bday:1}];
+const BOTS=[{n:'Kuba',w:2400},{n:'Ola',w:1800},{n:'Bartek',w:5200},{n:'Mati',w:900}];
+const KEY='caserush-v1';
+let S={nick:'',money:20,cl:0,al:0,inv:[],opened:0,clicks:0,best:null,uid:1};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const perClick=()=>1+S.cl*1.5, perSec=()=>S.al*2;
+const c1=()=>Math.round(10*1.6**S.cl), c2=()=>Math.round(25*1.7**S.al);
+const worth=()=>S.money+S.inv.reduce((a,i)=>a+i.v,0);
+const svg=(t,c)=>`<svg viewBox="0 0 64 34"><path d="${SHAPE[t]}" fill="${c}"/></svg>`;
+const card=(it,extra='')=>`<div class="it" style="--rc:${R[it.r].c}" ${extra}>${svg(it.t,R[it.r].c)}<small>${esc(it.name)}</small>${it.v!=null&&extra?`<em>${fm(it.v)}</em>`:''}</div>`;
+
+function roll(cs){
+  let x=Math.random()*100,r=0,acc=0;
+  for(;r<R.length;r++){acc+=R[r].p;if(x<acc)break}
+  r=Math.min(r,5);
+  const t=r>=4?(Math.random()<.5?'knife':'gloves'):['pistol','rifle','smg'][Math.floor(Math.random()*3)];
+  let skin=SKINS[Math.floor(Math.random()*SKINS.length)];
+  if(cs.bday&&r>=4&&Math.random()<.5)skin='Sto lat!';
+  return {t,r,name:`${TL[t]} „${skin}”`,v:+(cs.price*R[r].m*(.8+Math.random()*.5)).toFixed(2)};
+}
+
+let tt;function toast(m,ms=2200){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
+const feed=[];
+function pushFeed(who,it){feed.unshift({who,it});feed.length=Math.min(feed.length,12);$('ticker').textContent=`🔔 ${who} wydropił ${it.name} (${R[it.r].k})`;renderFeed()}
+function renderFeed(){$('feed').innerHTML=feed.length?feed.map(f=>`<div style="--rc:${R[f.it.r].c}"><b>${esc(f.who)}</b> · ${esc(f.it.name)} <span class="mute">${R[f.it.r].k}, ${fm(f.it.v)}</span></div>`).join(''):'<div style="--rc:var(--line)" class="mute">Na razie cisza…</div>'}
+
+function renderTop(){$('money').textContent=fm(S.money);$('rate').textContent=`+${fm(perSec())}/s · ${fm(perClick())}/klik`;
+  $('u1').textContent=fm(c1());$('u1').disabled=S.money<c1();$('u1d').textContent=`Poziom ${S.cl} → ${fm(perClick()+1.5)}/klik`;
+  $('u2').textContent=fm(c2());$('u2').disabled=S.money<c2();$('u2d').textContent=`Poziom ${S.al} → ${fm(perSec()+2)}/s`;
+  document.querySelectorAll('[data-case]').forEach(b=>b.disabled=spinning||S.money<CASES[b.dataset.case].price)}
+function renderCases(){$('cases').innerHTML=CASES.map((c,i)=>`<div class="card case"><svg class="crate" viewBox="0 0 84 68"><rect x="4" y="16" width="76" height="48" rx="6" fill="${c.col}" opacity=".9"/><rect x="4" y="16" width="76" height="14" rx="6" fill="#fff" opacity=".18"/><rect x="34" y="8" width="16" height="56" rx="3" fill="#0006"/><rect x="36" y="30" width="12" height="10" rx="2" fill="#ffd28a"/></svg><div><h3>${c.n}</h3><span class="mute">${c.d}</span></div><button class="btn" data-case="${i}">${fm(c.price)}</button></div>`).join('');renderTop()}
+function renderInv(){const s=S.inv.slice().sort((a,b)=>b.v-a.v);
+  $('invsum').textContent=`${S.inv.length} przedm. · ${fm(S.inv.reduce((a,i)=>a+i.v,0))}`;
+  $('inv').innerHTML=s.length?s.map(it=>card(it,`data-id="${it.id}"`)).join(''):'<div class="empty" style="grid-column:1/-1">Pusto. Otwórz pierwszą skrzynkę!</div>'}
+function renderRank(){const all=BOTS.map(b=>({n:b.n,w:b.w})).concat([{n:S.nick||'Ty',w:worth(),me:1}]).sort((a,b)=>b.w-a.w);
+  $('rank').innerHTML=all.map((p,i)=>`<div class="row${p.me?' me':''}"><span class="pos">${i+1}</span><span>${esc(p.n)}${p.me?' <span class="mute">(ty)</span>':''}</span><b>${fm(p.w)}</b></div>`).join('');
+  $('s1').textContent=S.opened;$('s2').textContent=S.clicks;$('s3').textContent=S.best?fm(S.best.v):'–';renderFeed()}
+
+/* zakładki */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
+  if(b.dataset.p==='inv')renderInv();if(b.dataset.p==='rank')renderRank()}));
+
+/* klikanie */
+$('coin').addEventListener('pointerdown',e=>{S.money+=perClick();S.clicks++;renderTop();
+  const p=document.createElement('div');p.className='pop';p.textContent='+'+fm(perClick());
+  const r=$('coinwrap').getBoundingClientRect();p.style.left=(e.clientX-r.left-20)+'px';p.style.top=(e.clientY-r.top-20)+'px';
+  $('coinwrap').appendChild(p);setTimeout(()=>p.remove(),800)});
+$('u1').addEventListener('click',()=>{if(S.money<c1())return;S.money-=c1();S.cl++;renderTop();save()});
+$('u2').addEventListener('click',()=>{if(S.money<c2())return;S.money-=c2();S.al++;renderTop();save()});
+
+/* skrzynki */
+let spinning=false,cur=null;
+$('cases').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(!b||spinning)return;
+  const cs=CASES[b.dataset.case];if(S.money<cs.price){toast('Za mało kasy – poklikaj jeszcze!');return}
+  S.money-=cs.price;S.opened++;spinning=true;renderTop();
+  const win=roll(cs),items=[];for(let i=0;i<48;i++)items.push(i===40?win:roll(cs));
+  const roul=$('roul'),strip=$('strip');roul.classList.add('on');
+  strip.innerHTML=items.map(it=>card(it)).join('');
+  strip.style.transition='none';strip.style.transform='translateX(0)';void strip.offsetWidth;
+  const W=110,target=40*W+52-roul.clientWidth/2+(Math.random()*70-35);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  strip.style.transition=reduce?'none':'transform 5s cubic-bezier(.12,.75,.15,1)';
+  strip.style.transform=`translateX(${-target}px)`;
+  setTimeout(()=>showDrop(win),reduce?300:5300)});
+function showDrop(it){spinning=false;it.id=S.uid++;cur=it;S.inv.push(it);
+  if(!S.best||it.v>S.best.v)S.best={name:it.name,v:it.v};
+  if(it.r>=2)pushFeed(S.nick||'Ty',it);
+  $('dr-r').textContent=R[it.r].k;$('dr-r').style.color=R[it.r].c;$('dr-n').textContent=it.name;
+  $('dr-i').innerHTML=card(it);$('sell1').textContent='Sprzedaj '+fm(it.v);$('m-drop').classList.add('on');renderTop();save()}
+const sellId=id=>{const i=S.inv.findIndex(x=>x.id===id);if(i<0)return 0;const v=S.inv[i].v;S.money+=v;S.inv.splice(i,1);return v};
+$('keep').addEventListener('click',()=>{$('m-drop').classList.remove('on');toast('Dodano do ekwipunku')});
+$('sell1').addEventListener('click',()=>{const v=sellId(cur.id);$('m-drop').classList.remove('on');toast('Sprzedano za '+fm(v));renderTop();save()});
+
+/* ekwipunek */
+let armed=null;
+$('inv').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(!el)return;const id=+el.dataset.id;
+  if(armed!==id){armed=id;toast('Dotknij jeszcze raz, żeby sprzedać');return}
+  armed=null;const v=sellId(id);toast('Sprzedano za '+fm(v));renderInv();renderTop();save()});
+$('sellall').addEventListener('click',()=>{let s=0;S.inv.filter(i=>i.r===0).forEach(i=>s+=sellId(i.id));toast(s?'Sprzedano zwykłe za '+fm(s):'Brak zwykłych przedmiotów');renderInv();renderTop();save()});
+
+/* nick + reset */
+const askNick=()=>{$('nick').value=S.nick;$('m-nick').classList.add('on');setTimeout(()=>$('nick').focus(),50)};
+$('nickok').addEventListener('click',()=>{const v=$('nick').value.trim();if(!v){toast('Wpisz nick');return}S.nick=v.slice(0,16);$('m-nick').classList.remove('on');save();renderRank();toast('Cześć, '+S.nick+'!')});
+$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickok').click()});
+$('rename').addEventListener('click',askNick);
+let rArm=false;$('reset').addEventListener('click',()=>{if(!rArm){rArm=true;$('reset').textContent='Na pewno? Dotknij ponownie';setTimeout(()=>{rArm=false;$('reset').textContent='Resetuj postęp'},3000);return}
+  const n=S.nick;S={nick:n,money:20,cl:0,al:0,inv:[],opened:0,clicks:0,best:null,uid:1};save();rArm=false;$('reset').textContent='Resetuj postęp';renderTop();renderRank();toast('Postęp zresetowany')});
+
+/* pętle: auto-klik, boty, zapis, demo aktualizacji */
+setInterval(()=>{if(perSec()){S.money+=perSec();renderTop()}},1000);
+setInterval(()=>{const b=BOTS[Math.floor(Math.random()*BOTS.length)];const it=roll(CASES[Math.floor(Math.random()*3)]);
+  b.w+=it.v*.6+Math.random()*40;if(it.r>=2)pushFeed(b.n,it);if($('p-rank').classList.contains('on'))renderRank()},6000);
+setInterval(save,5000);
+/* PWA: tryb offline + prawdziwe aktualizacje */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const offer=w=>{const t=$('toast');t.textContent='⬆️ Dostępna aktualizacja – dotknij, aby odświeżyć';t.classList.add('on');clearTimeout(tt);
+      t.onclick=()=>{t.onclick=null;save();w.postMessage('update')}};
+    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+  }).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+
+renderCases();renderTop();renderFeed();
+if(!S.nick)askNick();
+}
+</script>
+</body></html>
