@@ -19,7 +19,7 @@ const getJSON = async (url, opts) => {
 const [crates, skins, stickers] = await Promise.all([getJSON(`${API}/crates.json`), getJSON(`${API}/skins.json`), getJSON(`${API}/stickers.json`)]);
 const stickerById = new Map(stickers.map(s => [s.id, s]));
 const STIER = { 'High Grade': 0, 'Remarkable': 1, 'Exotic': 2, 'Extraordinary': 3 };
-const MAX_CAPSULES = 70, MAX_SOUVENIRS = 36;
+const MAX_CAPSULES = 70, MAX_SOUVENIRS = 200;
 
 let market;
 if (process.env.PRICES_FILE) market = JSON.parse(readFileSync(process.env.PRICES_FILE, 'utf8')); // test lokalny
