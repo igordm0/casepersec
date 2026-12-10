@@ -44,8 +44,8 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 <style>
 .shell{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);padding-right:var(--sr)}
 .rail{padding:6px 6px max(6px,env(safe-area-inset-bottom)) calc(var(--sl) + 6px);background:linear-gradient(180deg,#0d0f14,#0a0c10);border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:2px;width:calc(76px + var(--sl));overflow-y:auto}
-.rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;min-height:42px;color:var(--mute);font-size:10.5px;font-weight:600}
-.rail button i{font-style:normal;font-size:19px;line-height:1.1}
+.rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;min-height:38px;color:var(--mute);font-size:10.5px;font-weight:600}
+.rail button i{font-style:normal;font-size:17px;line-height:1.1}
 .rail button.on{color:var(--ink);background:linear-gradient(90deg,#ff5a3c22,transparent)}
 .rail button.on::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .rail button .dot{position:absolute;top:4px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);display:none}
@@ -78,6 +78,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
   <button data-p="inv"><i>🎒</i>Ekwipunek</button>
   <button data-p="work"><i>🛠️</i>Warsztat</button>
   <button data-p="casino"><i>🎰</i>Kasyno</button>
+  <button data-p="mis"><i>🎯</i>Misje<span class="dot" id="misDot"></span></button>
   <button data-p="rank"><i>🏆</i>Ranking</button>
   <button data-p="prof"><i>⭐</i>Profil<span class="dot" id="profDot"></span></button>
 </nav>
@@ -151,7 +152,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .empty{text-align:center;padding:30px 10px;color:var(--mute);grid-column:1/-1}
 </style>
 <section class="pane" id="p-cases">
-  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
+  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
     <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><div class="cnt" id="cntSel"><button data-n="1" class="on">×1</button><button data-n="5">×5</button></div><button class="btn" id="openBtn"></button></div>
     <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
@@ -205,6 +206,8 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
         <div class="grid" id="upInv" style="max-height:210px;overflow:auto;margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px">
         <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span></div></div></div>
+        <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="80" step="1" value="50" style="flex:1;accent-color:#ff5a3c"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
+        <div class="quick" id="upPre"><button data-p="75">75%</button><button data-p="50">50%</button><button data-p="30">30%</button><button data-p="15">15%</button><button data-p="5">5%</button><button data-p="2">2%</button><button data-p="1">1%</button></div>
         <div class="row2" style="justify-content:space-between"><input id="upSearch" placeholder="Szukaj celu…" style="flex:1"><button class="btn green" id="upGo">Upgrade</button></div>
         <div class="tlist" id="upTargets"></div>
       </div>
@@ -221,7 +224,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .hist span{font:700 12px "Chakra Petch";padding:3px 7px;border-radius:7px;background:var(--pan2)}
 .field{display:grid;gap:3px;font-size:12px;color:var(--mute)}
 .field input{width:100%}
-.quick{display:flex;gap:4px}.quick button{min-height:30px;padding:2px 8px;font-size:12px;border-radius:8px;background:var(--pan2);border:1px solid var(--line)}
+.quick{display:flex;gap:4px;flex-wrap:wrap}.quick button.on{border-color:var(--acc);color:var(--acc)}.quick button{min-height:30px;padding:2px 8px;font-size:12px;border-radius:8px;background:var(--pan2);border:1px solid var(--line)}
 .rt{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:12px;font:700 22px "Chakra Petch";flex:none}
 .rt.r{background:linear-gradient(180deg,#e2463c,#a82a22)}.rt.b{background:linear-gradient(180deg,#2c3140,#191c25)}.rt.g{background:linear-gradient(180deg,#3ddc84,#1f9a55)}
 .rstrip{display:flex;gap:4px;padding:8px 0;will-change:transform}
@@ -266,6 +269,25 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny do puli (maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start"><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"><span class="mute">Wrzuć skiny i dołącz do rundy. Szansa wygranej = twój udział w puli. Kasyno bierze 5%.</span></div><button class="btn" id="jGo">Dołącz do rundy</button></div>
     </div>
+  </div>
+</section>
+
+<style>
+.mis{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.mlist{display:grid;gap:6px}
+.mi{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:linear-gradient(180deg,#1e2330,#171a22);border:1px solid var(--line)}
+.mi.done{border-color:#3ddc8466}.mi.claimed{opacity:.45}
+.mi i{font-style:normal;font-size:22px;text-align:center}.mi b{display:block;font-size:14px}
+.mbar{height:6px;border-radius:6px;background:#ffffff12;overflow:hidden;margin-top:5px}.mbar span{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold))}
+.mi .btn{min-height:34px;padding:4px 12px}
+.case.locked{opacity:.55;filter:grayscale(.7)}.case.locked span{color:var(--mute);font-size:12px}
+.lockb{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute)}
+</style>
+<section class="pane" id="p-mis">
+  <div class="mis">
+    <div><div class="row2" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:18px">Misje dnia</h3><span class="mute" id="misReset"></span></div><div class="mlist" id="misDay"></div>
+      <h3 style="font-size:18px;margin:12px 0 6px">Misja tygodnia</h3><div class="mlist" id="misWeek"></div></div>
+    <div class="card" style="align-content:start;display:grid;gap:8px"><b>Jak to działa?</b><p class="mute" style="margin:0">Codziennie o północy dostajesz 3 nowe misje, a w poniedziałek nową misję tygodnia. Wszyscy gracze mają te same misje – możecie się ścigać, kto pierwszy skończy.</p><p class="mute" style="margin:0">Nagrody to głównie XP do rangi, rosnące razem z twoim poziomem, plus trochę kasy.</p><div id="misRank"></div></div>
   </div>
 </section>
 
@@ -384,6 +406,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
-<script src="app.js?v=0.4.0"></script>
-<script type="module" src="net.js?v=0.4.0"></script>
+<script src="app.js?v=0.5.0"></script>
+<script type="module" src="net.js?v=0.5.0"></script>
 </body></html>
