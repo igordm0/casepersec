@@ -1,10 +1,10 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.21.1';
+const VERSION='v0.22.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
-const RESET_ID='r1-2026-12-10';
+const RESET_ID='r2-2026-12-11';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -29,12 +29,14 @@ const boostKind=()=>{const cs=(typeof cur!=='undefined'&&cur!=null&&D)?D.cases[c
 const boostLvl=()=>{const k=boostKind();return k==='none'?0:k==='c'?(S.bl|0):(S.bl2|0)};
 function odds(){const b=boostLvl();if(!b)return ODDS;const w=ODDS.map((o,t)=>o*(t>=2?BMUL[b]:1)),sum=w.reduce((a,c)=>a+c,0);return w.map(x=>Math.round(x/sum*10000)/100)}
 const KEY='casepersec-v2';let G0reset=false;
+if(G0hardChk()){}
+function G0hardChk(){try{if(localStorage.getItem('casepersec-arid')!==RESET_ID){localStorage.removeItem('casepersec-logged');return true}}catch(e){}return false}
 const BASE={nick:'',money:5,cl:0,al:0,cr:0,inv:[],opened:0,clicks:0,best:null,uid:1,xp:0,lvl:1,ach:{},daily:{last:'',streak:0},last:0,st:{oCus:0,contracts:0,upgrades:0,bets:0,upW:0,upL:0,spent:0,knives:0,cov:0,dry:0,maxDry:0,dryC:0,maxDryC:0,crits:0,clkM:0,play:0,sold:0,casIn:0,casOut:0,crBest:0,bjH:0,bjW:0,bj21:0,jackW:0,rouG:0,oCase:0,oSt:0,oSv:0,oCol:0,stD:0,conK:0,misD:0,maxStreak:0},boost:{until:0,lvl:0},mis:null,got:{},cdone:{},jroom:0,unl:{},tok:0,bp:null,bl:0,mo:1,rid:RESET_ID};
 let D=null,COLL={},CANDS=[];
 let S=JSON.parse(JSON.stringify(BASE));
 const BAK='casepersec-bak';
 const loadRaw=()=>{for(const k of [KEY,BAK]){try{const raw=localStorage.getItem(k);if(raw){const o=JSON.parse(raw);if(o&&typeof o.money==='number')return o}}catch(e){}}return null};
-try{let o=loadRaw();if(o){let mk=null;try{mk=localStorage.getItem('casepersec-sg')}catch(e){}if(o.sig?o.sig!==sigOf(o):(mk&&o.rid===RESET_ID)){loadCheat='ręcznie edytowany zapis gry';let b=null;try{b=JSON.parse(localStorage.getItem(BAK)||'null')}catch(e){}o=(b&&b.sig&&b.sig===sigOf(b)&&b.rid===RESET_ID)?b:{nick:o.nick||'',rid:RESET_ID,money:5,cheat:o.cheat|0,cheatL:o.cheatL||''};o.rev=Date.now()}}if(o&&o.rid!==RESET_ID){o={nick:o.nick||'',rid:RESET_ID,rev:Date.now(),money:5};try{localStorage.removeItem(BAK)}catch(e){}G0reset=true}if(o){S=Object.assign(S,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost)}}catch(e){}
+try{let o=loadRaw();if(o){let mk=null;try{mk=localStorage.getItem('casepersec-sg')}catch(e){}if(o.sig?o.sig!==sigOf(o):(mk&&o.rid===RESET_ID)){loadCheat='ręcznie edytowany zapis gry';let b=null;try{b=JSON.parse(localStorage.getItem(BAK)||'null')}catch(e){}o=(b&&b.sig&&b.sig===sigOf(b)&&b.rid===RESET_ID)?b:{nick:o.nick||'',rid:RESET_ID,money:5,cheat:o.cheat|0,cheatL:o.cheatL||''};o.rev=Date.now()}}if(o&&o.rid!==RESET_ID){o={nick:'',rid:RESET_ID,rev:Date.now(),money:5};try{localStorage.removeItem(BAK)}catch(e){}G0reset=true}if(o){S=Object.assign(S,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost)}}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let lastBak=0,lastSave=0,prevCore='',wiping=false;
 const core=()=>{const o=Object.assign({},S);delete o.last;delete o.rev;delete o.sig;return JSON.stringify(o)};
@@ -565,7 +567,7 @@ $('jGo').addEventListener('click',()=>{const ri=S.jroom||0,R=JR[ri],c=jCur(ri);i
   const rid=c.R.rid,start=c.R.start;S.jlive={ri,rid,start,items:mine,entry};save();renderTop();renderJack();$('jGo').disabled=true;
   G.net.tx('jack',String(ri),cur=>{if(cur&&cur.rid>rid)return undefined;const base=cur&&cur.rid===rid?cur:{rid,start,pl:[],res:null};if((base.pl||[]).some(p=>p.uid===G.uid)||(base.pl||[]).length>=12||base.res)return undefined;return {rid,start,pl:[...(base.pl||[]),entry],res:null}})
     .then(()=>{S.st.bets++;mis('jack');betXp(V);const left=JMAX-jItems(jVis(jCur(ri)));toast(left<=0?`🎯 Snajp! Domknąłeś pulę – losowanie!`:`✅ Wpłacono ${fm(V)} – zostało ${left} miejsc`,2600);save();jRender()})
-    .catch(()=>{S.inv.push(...mine);S.jlive=null;save();toast('Nie udało się dołączyć – runda się zmieniła, spróbuj jeszcze raz',3000);renderJack()})});
+    .catch(e=>{S.inv.push(...mine);S.jlive=null;save();toast(G.txMsg(e,'Nie udało się dołączyć – runda się zmieniła, spróbuj jeszcze raz'),3500);renderJack()})});
 setInterval(()=>{if(D)jTick()},500);
 /* ===== skin battle – 2–4 graczy (lub boty) otwiera te same skrzynki, najwyższa suma zabiera wszystko ===== */
 const BT_RD=5500,BT_TTL=30*60000;let BTL=[],btViewId=null,btSel=[],btSize=2,btInvU=null,btSeen={},btKey='',btSpin={};
@@ -604,9 +606,9 @@ function btJoin(b){if(!G.net||!G.net.tx){toast('Battle wymaga internetu');return
   G.net.tx('battles',b.id,cur=>{if(!cur||cur.status!=='open'||cur.slots.some(s=>s&&s.uid===G.uid))return undefined;const sl=cur.slots.slice(),i=sl.findIndex(s=>!s);if(i<0)return undefined;
       sl[i]={uid:G.uid,nick:String(S.nick||'?').slice(0,16),bot:false};const full=sl.every(Boolean);return {...cur,slots:sl,status:full?'run':'open',started:full?NOW():0}})
     .then(()=>{S.st.bets++;mis('cwin',0);btViewId=b.id;btGoTab();toast('⚔️ Dołączyłeś do battle',2200)})
-    .catch(()=>{addMoney(b.price);delete S.bpaid[b.id];save();renderTop();toast('Nie udało się dołączyć – ktoś był szybszy',3000)})}
+    .catch(e=>{addMoney(b.price);delete S.bpaid[b.id];save();renderTop();toast(G.txMsg(e,'Nie udało się dołączyć – ktoś był szybszy'),3500)})}
 function btBots(b){if(b.host!==G.uid||!btOpen(b))return;G.net.tx('battles',b.id,cur=>{if(!cur||cur.status!=='open')return undefined;const used=new Set(cur.slots.filter(Boolean).map(s=>s.nick)),r=mb32(hs(cur.seed+':bots')),names=BOTS.filter(n=>!used.has(n));
-    const sl=cur.slots.map(s=>s||{uid:'bot',nick:names.splice(Math.floor(r()*names.length),1)[0]||'bot',bot:true});return {...cur,slots:sl,status:'run',started:NOW()}}).catch(()=>toast('Nie udało się wystartować'))}
+    const sl=cur.slots.map(s=>s||{uid:'bot',nick:names.splice(Math.floor(r()*names.length),1)[0]||'bot',bot:true});return {...cur,slots:sl,status:'run',started:NOW()}}).catch(e=>toast(G.txMsg(e,'Nie udało się wystartować'),3500))}
 function btCancel(b){if(b.host!==G.uid||b.status!=='open')return;G.net.tx('battles',b.id,cur=>cur&&cur.status==='open'?{...cur,status:'cancel'}:undefined).then(()=>{btViewId=null;btRender()}).catch(()=>{})}
 function btGoTab(){if(pane!=='casino')document.querySelector('#rail [data-p=casino]').click();const t=document.querySelector('[data-c=bt]');if(t&&ctab!=='bt')t.click();else btRender()}
 const slotH=(s,b,i,R)=>s?`<span class="bslot${s.bot?' bot':' real'}${s.uid===G.uid?' me':''}${R&&R.win===i&&NOW()>=btEnd(b)?' win':''}">${s.bot?'🤖':'<b class="rtag">GRACZ</b>'} ${esc(s.nick)}${s.uid===G.uid?' (ty)':''}</span>`:'<span class="bslot empty">wolne miejsce</span>';
@@ -649,7 +651,7 @@ $('btGo').addEventListener('click',()=>{if(!btSel.length){toast('Dodaj co najmni
   const iv=$('btInvSel').value||null,ivp=(G.rank||[]).find(p=>p.id===iv);$('btGo').disabled=true;
   G.net.add('battles',{host:G.uid,hostNick:String(S.nick||'?').slice(0,16),cases:btSel.slice(),size:btSize,slots:[{uid:G.uid,nick:String(S.nick||'?').slice(0,16),bot:false},...Array(btSize-1).fill(null)],status:'open',seed:Math.floor(Math.random()*2e9),price:pr,inv:iv,invNick:ivp?String(ivp.nick).slice(0,16):null,started:0})
     .then(id=>{S.bpaid=S.bpaid||{};S.bpaid[id]=pr;S.st.bets++;save();$('m-bt').classList.remove('on');btViewId=id;btGoTab();toast(iv?`⚔️ Wyzwanie wysłane do ${ivp?ivp.nick:'gracza'}`:'⚔️ Battle utworzony – czekamy na graczy',3000)})
-    .catch(e=>{addMoney(pr);save();renderTop();toast('Nie udało się utworzyć battle: '+(e&&e.code||e),3500)}).finally(()=>{$('btGo').disabled=false})});
+    .catch(e=>{addMoney(pr);save();renderTop();toast(G.txMsg(e,'Nie udało się utworzyć battle: '+(e&&e.code||e)),3500)}).finally(()=>{$('btGo').disabled=false})});
 
 /* ===== warianty i ceny stanów ===== */
 function wearRows(n){const sk=D.skins[n];
@@ -850,7 +852,7 @@ function flag(r){S.cheat=(S.cheat||0)+1;S.cheatL=String(r).slice(0,40);
 setInterval(chkM,1000);
 
 /* ===== ranking i feed ===== */
-const G=window.G={uid:null,rank:null,feed:null,net:null,S:()=>JSON.parse(JSON.stringify(S)),worth:()=>worth()};
+const G=window.G={RID:RESET_ID,uid:null,rank:null,feed:null,net:null,S:()=>JSON.parse(JSON.stringify(S)),worth:()=>worth()};
 G.loadRev=S.rev||0;
 G.stats=myStats;
 G.setCustom=l=>{CUSTRAW=l||[];applyCustom()};
@@ -858,9 +860,10 @@ G.setBattles=l=>{const old={};BTL.forEach(x=>old[x.id]=x);BTL=(l||[]).map(x=>{co
 G.setRou=d=>{rouDoc=d;if(pane==='casino'&&ctab==='rou')rRender()};
 G.setJack=m=>{for(const k in m)JDOC[k]=m[k];if(pane==='casino'&&ctab==='jack')jRender()};
 const localFeed=[];
-function announce(name,r,v){if(S.tmode)return;const e={at:Date.now(),nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(5,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
+function announce(name,r,v){const e={at:Date.now(),nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(5,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
 G.setRank=l=>{G.rank=l;$('net').textContent='🟢 Online';if(pane==='rank')renderRank()};
 G.setFeed=l=>{G.feed=l;renderFeed()};
+G.txMsg=(e,d)=>e&&(e.code==='resource-exhausted'||/exhaust|quota/i.test(e.message||''))?'⚠️ Serwer gry chwilowo przeciążony – spróbuj za chwilę':(e&&e.code==='unavailable'?'⚠️ Brak połączenia z serwerem':d);
 G.netErr=e=>{console.warn(e);$('net').textContent='⚪ Offline – ranking pokaże się po połączeniu z internetem'};
 let rSort='worth';
 const RSORT={worth:['Wartość konta',p=>p.worth,fm],o:['Skrzynki',p=>p.st?.o??p.opened??0,nf],kn:['★ noże',p=>p.st?.kn||0,nf],md:['Maks bez ★',p=>p.st?.md||0,nf],lvl:['Poziom',p=>+p.lvl||0,v=>'poz. '+v],ac:['Osiągnięcia',p=>p.st?.ac||0,nf],bv:['Najlepszy drop',p=>p.best||0,fm]};
@@ -1072,7 +1075,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   newMis();applyCustom();renderBoostBtn();
   S.tok=0;
   if(loadCheat){const r=loadCheat;loadCheat=null;setTimeout(()=>flag(r),1500)}
-  if(G0reset){save();msg('🔄','Nowy start!','Wszystkie postępy zostały wyzerowane – każdy zaczyna od zera z $5. Twoje konto i nick zostały. Powodzenia!')}
+  if(G0reset){save();msg('🔄','Wielki reset!','Gra wystartowała od nowa – wszystkie konta, postępy, ranking i feed zostały usunięte. Załóż nowe konto i wybierz nick. Każdy zaczyna od zera z $5. Powodzenia!')}
   renderCases();renderTop();({inv:renderInv,work:renderWork,casino:renderJack,rank:renderRank})[pane]?.();
 }).catch(()=>{$('cases').innerHTML='<div class="empty">Nie udało się wczytać skrzynek. Sprawdź internet i uruchom grę ponownie.</div>'});
 
@@ -1095,26 +1098,6 @@ function sides(){
   $('dbg').textContent=`${VERSION} · okno ${innerWidth}×${innerHeight} · boki ${l}/${r}px`;
 }
 sides();addEventListener('resize',sides);addEventListener('orientationchange',()=>setTimeout(sides,300));
-
-/* ===== panel admina (tymczasowo, tylko konto vvv) ===== */
-const ADMINS=['WbEwsWLQz5UN5aAeHVUjqSe7rqA2'];
-const isAdm=()=>!!G.uid&&ADMINS.includes(G.uid);
-G.tmode=()=>!!S.tmode;
-function admRender(){$('admBtn').hidden=!isAdm();if(!isAdm())return;$('admT').textContent=S.tmode?'🧪 Tryb testowy: WŁĄCZONY (ukryty w rankingu i feedzie)':'🧪 Tryb testowy: wyłączony (widoczny w rankingu)';$('admT').classList.toggle('on',!!S.tmode)}
-setInterval(admRender,2000);
-$('admBtn').addEventListener('click',()=>{if(!isAdm())return;if(S.tmode===undefined)S.tmode=true;admRender();$('m-adm').classList.add('on')});
-$('admX').addEventListener('click',()=>$('m-adm').classList.remove('on'));
-$('m-adm').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b||!isAdm())return;const a=b.dataset.ad;
-  if(a.startsWith('$'))addMoney(+a.slice(1));
-  else if(a==='lvl'){const l=Math.max(1,Math.min(200,parseInt($('admLvl').value)||1));S.lvl=l;S.xp=0;renderLvl();if(pane==='cases')renderCases()}
-  else if(a==='all'){S.unl={crash:1,rou:1,bj:1,jack:1};S.mo=10;if(S.lvl<36){S.lvl=36;S.xp=0}bpCheck();S.bp.prem=true;renderLvl();renderCnt&&renderCnt()}
-  else if(a==='bp'){bpCheck();S.bp.xp+=10*BP_XP}
-  else if(a==='kn'||a==='cov'||a==='cls'){const it=giftSkin(a);toast('🎁 '+fullName(it)+' · '+fm(it.v0),2500)}
-  else if(a==='clean'){S.cheat=0;S.cheatL=''}
-  else if(a==='tmode')S.tmode=!S.tmode;
-  else if(a==='reset'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Na pewno? Dotknij jeszcze raz';setTimeout(()=>{b.dataset.arm='';b.textContent='♻️ Reset mojego postępu'},3000);return}
-    const keep={nick:S.nick,tmode:S.tmode};S=Object.assign(JSON.parse(JSON.stringify(BASE)),keep,{rev:Date.now()});syncM();save();location.reload();return}
-  if(a!=='tmode')toast('🛠️ Gotowe',1200);save();renderTop();admRender();if(pane==='prof')renderProf();try{G.net&&G.net.push(true)}catch(x){}});
 
 /* ===== wspólny czas + wymuszanie aktualizacji (wszyscy grają tą samą wersją) ===== */
 let verReload=false;

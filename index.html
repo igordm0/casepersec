@@ -362,8 +362,6 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .rrow{cursor:pointer}
 .modal.gate{z-index:60;background:#07080bf2}
 #coin.locked{filter:grayscale(1) brightness(.6)}
-.admg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.admg b{width:70px}
-.adm-t.on{border-color:#3ddc84;color:#3ddc84}
 .rtag{display:inline-block;font:800 9px system-ui;letter-spacing:.5px;padding:1px 5px;border-radius:5px;background:#f0b93a;color:#1a1306;vertical-align:middle}
 .jp div.real{background:linear-gradient(90deg,#3a2e10,transparent);outline:1px solid #f0b93a88;border-radius:8px}
 .jp div.win{outline:2px solid #3ddc84;border-radius:8px}
@@ -466,7 +464,6 @@ i.st{font-style:normal;color:#cf6a32;font-weight:700}
         <p class="mute" id="bpInfo" style="margin:6px 0 0;font-size:12px"></p></div>
       <div class="card"><div class="row2" style="justify-content:space-between"><b>Konto (telefon + komputer)</b><span class="mute" id="acSt"></span></div><p class="mute" style="margin:4px 0 8px" id="acInfo"></p><div class="row2" id="acBtns"></div></div>
       <div class="card"><b>Zapis postępu</b><p class="mute" style="margin:4px 0 8px" id="saveInfo"></p><div class="row2"><button class="ghost" id="bkCopy">📋 Kopiuj kod zapisu</button><button class="ghost" id="bkLoad">📥 Wczytaj kod</button></div><input id="bkIn" placeholder="Wklej tu kod zapisu i dotknij Wczytaj kod" style="width:100%;margin-top:8px" hidden></div>
-      <button class="btn" id="admBtn" hidden style="width:100%;background:linear-gradient(90deg,#7b2ff7,#f107a3)">🛠️ Panel admina</button>
       <div class="row2"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
       <p class="mute" id="dbg" style="margin:0"></p>
     </div>
@@ -550,15 +547,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <label class="field" style="margin-top:8px">Wyzwij gracza (opcjonalnie – dostanie powiadomienie)<select id="btInvSel"></select></label><div class="cbsum" id="btSum" style="margin-top:8px"></div></div></div>
   <div class="acts" style="margin-top:10px"><button class="ghost" id="btX">Anuluj</button><button class="btn" id="btGo" style="flex:1">Stwórz</button></div></div></div>
 <div class="modal" id="m-chal"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">⚔️</div><h2 id="chT" style="font-size:22px"></h2><p class="mute" id="chD"></p><div class="acts"><button class="ghost" id="chNo">Później</button><button class="btn" id="chYes" style="flex:1">Przyjmij i dołącz</button></div></div></div>
-<div class="modal" id="m-adm"><div class="box" style="max-width:620px"><h2 style="font-size:22px">🛠️ Panel admina (testy)</h2>
-  <button class="ghost adm-t" id="admT" data-ad="tmode" style="width:100%;margin:6px 0"></button>
-  <div class="admg"><b>Kasa</b><button class="ghost" data-ad="$1000">+$1 000</button><button class="ghost" data-ad="$100000">+$100 000</button><button class="ghost" data-ad="$10000000">+$10 000 000</button></div>
-  <div class="admg"><b>Poziom</b><input id="admLvl" type="number" min="1" max="200" value="36" style="width:80px"><button class="ghost" data-ad="lvl">Ustaw poziom</button><button class="ghost" data-ad="all">🔓 Odblokuj wszystko</button></div>
-  <div class="admg"><b>Nagrody</b><button class="ghost" data-ad="bp">Karnet +10 poz.</button></div>
-  <div class="admg"><b>Skiny</b><button class="ghost" data-ad="kn">🔪 Losowy ★</button><button class="ghost" data-ad="cov">🔴 Losowy Covert</button><button class="ghost" data-ad="cls">💗 Losowy Classified+</button></div>
-  <div class="admg"><b>Inne</b><button class="ghost" data-ad="clean">🧹 Wyczyść anty-cheat</button><button class="ghost" data-ad="reset">♻️ Reset mojego postępu</button></div>
-  <p class="mute" style="font-size:12px">W trybie testowym nie pojawiasz się w rankingu ani w feedzie. Panel widzi tylko konto vvv.</p>
-  <div class="acts"><button class="btn" id="admX" style="flex:1">Zamknij</button></div></div></div>
 <div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div class="stg" id="plStats" style="max-height:60vh;overflow:auto"></div><div class="acts" style="margin-top:10px"><button class="ghost" id="plBt">⚔️ Wyzwij na battle</button><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
@@ -589,6 +577,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.21.1"></script>
-<script type="module" src="net.js?v=0.21.1"></script>
+<script src="app.js?v=0.22.0"></script>
+<script type="module" src="net.js?v=0.22.0"></script>
 </body></html>

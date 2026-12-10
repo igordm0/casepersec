@@ -25,7 +25,7 @@ function watchSave(){
     if(d.rev>baseRev){try{G.applyCloud(JSON.parse(d.data));baseRev=d.rev;G.syncInfo('☁️ Wczytano postęp z innego urządzenia')}catch(e){console.warn(e)}}
   },G.netErr);
 }
-setInterval(()=>{if(document.visibilityState==='visible'&&G.active())upload()},15000);
+setInterval(()=>{if(document.visibilityState==='visible'&&G.active())upload()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&G.active())upload()});
 
 G.acct={
@@ -39,22 +39,25 @@ G.acct={
 };
 
 /* ---- ranking i feed ---- */
-let started=false,last='',pushHidden=false;
-function push(force){const S=G.S();if(!S.nick||!G.uid)return;if(G.tmode&&G.tmode()){if(force&&!pushHidden){pushHidden=true;deleteDoc(doc(db,'players',G.uid)).catch(()=>{})}return}pushHidden=false;const w=Math.round(G.worth()*100)/100,k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl+'|'+JSON.stringify(G.stats());if(k===last&&!force)return;last=k;
-  setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',st:G.stats(),updated:serverTimestamp()}).catch(G.netErr)}
+let started=false,last='';
+let lastPush=0;
+function push(force){const S=G.S();if(!S.nick||!G.uid)return;const w=Math.round(G.worth()*100)/100,st=G.stats(),k=G.uid+'|'+S.nick+'|'+w+'|'+S.opened+'|'+S.lvl+'|'+JSON.stringify(Object.assign({},st,{play:0,pt:0}));if(k===last&&!force)return;if(!force&&Date.now()-lastPush<110000)return;last=k;lastPush=Date.now();
+  setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,lvl:S.lvl|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',st,updated:serverTimestamp()}).catch(G.netErr)}
 onAuthStateChanged(auth,u=>{
+  let arid=null;try{arid=localStorage.getItem('casepersec-arid')}catch(e){}
+  if(arid!==G.RID){try{localStorage.setItem('casepersec-arid',G.RID)}catch(e){}if(u&&!u.isAnonymous){signOut(auth).catch(()=>{});return}}
   if(!u){signInAnonymously(auth).catch(G.netErr);return}
   user=u;G.uid=u.uid;G.login=u.isAnonymous?null:(u.email||'').split('@')[0];
   if(linked()&&!pendingLogin){baseRev=G.loadRev||0;watchSave()}
   if(G.login)G.syncInfo();
   G.authReady&&G.authReady();
   if(started)return;started=true;
-  onSnapshot(query(collection(db,'players'),orderBy('worth','desc'),limit(30)),s=>G.setRank(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
-  onSnapshot(query(collection(db,'feed'),orderBy('t','desc'),limit(20)),s=>G.setFeed(s.docs.map(d=>d.data())),G.netErr);
-  onSnapshot(query(collection(db,'cases'),orderBy('t','desc'),limit(80)),s=>G.setCustom&&G.setCustom(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
+  onSnapshot(query(collection(db,'players'),orderBy('worth','desc'),limit(20)),s=>G.setRank(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
+  onSnapshot(query(collection(db,'feed'),orderBy('t','desc'),limit(15)),s=>G.setFeed(s.docs.map(d=>d.data())),G.netErr);
+  onSnapshot(query(collection(db,'cases'),orderBy('t','desc'),limit(40)),s=>G.setCustom&&G.setCustom(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   onSnapshot(collection(db,'jack'),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());G.setJack&&G.setJack(m)},G.netErr);
   onSnapshot(doc(db,'rou','cur'),s=>G.setRou&&G.setRou(s.exists()?s.data():null),G.netErr);
-  onSnapshot(query(collection(db,'battles'),orderBy('t','desc'),limit(30)),s=>G.setBattles&&G.setBattles(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
+  onSnapshot(query(collection(db,'battles'),orderBy('t','desc'),limit(15)),s=>G.setBattles&&G.setBattles(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   G.net={push,
     // transakcja: fn(obecne dane|null) -> nowe dane | undefined (przerwij)
     tx:(col,id,fn)=>runTransaction(db,async tr=>{const ref=doc(db,col,id),s=await tr.get(ref),nx=fn(s.exists()?s.data():null);if(nx===undefined)throw new Error('abort');tr.set(ref,nx);return nx}),
@@ -63,6 +66,6 @@ onAuthStateChanged(auth,u=>{
     openCustom:(id,k)=>updateDoc(doc(db,'cases',id),{opens:increment(Math.max(1,Math.min(5,k|0)))}).catch(()=>{}),
     delCase:id=>deleteDoc(doc(db,'cases',id)),
     drop:e=>addDoc(collection(db,'feed'),{uid:G.uid,nick:String(e.nick).slice(0,16),name:String(e.name).slice(0,60),r:e.r|0,v:Math.round(e.v*100)/100,t:serverTimestamp()}).catch(G.netErr)};
-  push(true);setInterval(()=>push(),15000);
+  push(true);setInterval(()=>push(),30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
 });
