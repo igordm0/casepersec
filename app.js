@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.23.0';
+const VERSION='v0.23.1';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -779,7 +779,7 @@ $('bkCopy').addEventListener('click',()=>{save();const c=exportCode();const done
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(done,()=>{$('bkIn').hidden=false;$('bkIn').value=c;$('bkIn').select();toast('Zaznacz i skopiuj kod z pola')});else{$('bkIn').hidden=false;$('bkIn').value=c;$('bkIn').select()}});
 $('bkLoad').addEventListener('click',()=>{const inp=$('bkIn');if(inp.hidden||!inp.value.trim().startsWith('CPS1:')){inp.hidden=false;inp.value='';inp.focus();toast('Wklej kod i dotknij „Wczytaj kod” jeszcze raz');return}
   try{const o=JSON.parse(decodeURIComponent(escape(atob(inp.value.trim().slice(5)))));if(typeof o.money!=='number'||!Array.isArray(o.inv))throw 0;if(!o.sig||o.sig!==sigOf(o)){flag('zmodyfikowany kod zapisu');toast('🚨 Ten kod został zmieniony ręcznie – odrzucony',3500);return}
-    localStorage.setItem(BAK,JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(o));toast('✅ Wczytano zapis – uruchamiam ponownie');setTimeout(()=>location.reload(),800)}catch(e){toast('Ten kod jest nieprawidłowy')}});
+    o.rev=Date.now();o.rid=RESET_ID;o.sig=sigOf(o);localStorage.setItem(BAK,JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(o));toast('✅ Wczytano zapis – uruchamiam ponownie');setTimeout(()=>location.reload(),800)}catch(e){toast('Ten kod jest nieprawidłowy')}});
 
 /* ===== kolekcje: zbierz wszystkie skiny z pojemnika ===== */
 function collProg(cs){const total=cs.items.length+(cs.rare.length?1:0);const have=cs.items.filter(n=>S.got[n]).length+(cs.rare.length&&cs.rare.some(n=>S.got[n])?1:0);return {have,total,done:have>=total}}
