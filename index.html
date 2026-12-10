@@ -5,46 +5,61 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASEperSEC">
-<meta name="theme-color" content="#121419">
+<meta name="theme-color" content="#101217">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>CASEperSEC</title>
-<meta name="claude:search" content="Gra clicker z otwieraniem prawdziwych skrzynek CS2 w układzie poziomym: klikasz monetę po kasę, kupujesz ulepszenia, otwierasz skrzynki z ruletką i prawdziwymi szansami, zbierasz skiny z floatami i StatTrakiem po aktualnych cenach rynkowych. Ma ekwipunek, ranking online znajomych i feed dropów.">
+<meta name="claude:search" content="Gra clicker z otwieraniem prawdziwych skrzynek CS2 w poziomie: klikasz monetę po kasę, otwierasz skrzynki z prawdziwymi szansami, robisz kontrakty i upgrade skinów, grasz w crash, ruletkę i jackpot na skiny, zdobywasz poziomy i osiągnięcia, rywalizujesz w rankingu online znajomych.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600;700&display=swap">
 <style>
 /* VOICE: zadziorna gra, szybka i nagradzająca
-   IDEA: panel automatu do skrzynek w poziomie – boczne menu, wyświetlacz kasy, ruletka
-   PICTURE: moneta po lewej, prawdziwe skiny w kolorach rzadkości CS2
-   COLOUR+TYPE: grafit, koral #ff5a3c, kolory rzadkości Valve; Chakra Petch + Inter
-   LAYOUT: poziomo – szyna z zakładkami po lewej, nagłówek i przewijany panel po prawej */
-:root{color-scheme:dark;--bg:#121419;--pan:#1b1f28;--pan2:#232836;--line:#2e3445;--ink:#f1f3f8;--mute:#8d95a8;--acc:#ff5a3c;--acc2:#ff8a3c;--sl:0px;--sr:0px}
+   IDEA: panel automatu do skrzynek w poziomie – szyna z zakładkami, wyświetlacz kasy, ruletki
+   PICTURE: wielka moneta po prawej pod kciukiem, prawdziwe skiny w kolorach rzadkości CS2
+   COLOUR+TYPE: grafit z ciepłą poświatą, koral #ff5a3c, kolory rzadkości Valve; Chakra Petch + Inter
+   LAYOUT: poziomo – szyna po lewej, nagłówek z poziomem i kasą, przewijany panel */
+:root{color-scheme:dark;--bg:#101217;--pan:#1a1e27;--pan2:#222735;--line:#2c3243;--ink:#f1f3f8;--mute:#8b93a7;--acc:#ff5a3c;--acc2:#ff8a3c;--gold:#f0b93a;--win:#3ddc84;--sl:0px;--sr:0px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
-body{background:radial-gradient(90% 80% at 30% 0,#1f2433 0,var(--bg) 60%) var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(70% 90% at 85% 10%,#2a1a17 0,transparent 55%),radial-gradient(60% 80% at 10% 100%,#161c2b 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:28px 28px}
 h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:40px;border-radius:12px;background:none}
-button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-.btn{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a0b06;font-weight:700;padding:8px 16px;box-shadow:0 3px 0 #a8301a;white-space:nowrap}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(--line);border-radius:10px;padding:8px 10px;-webkit-user-select:text;user-select:text}
+.btn{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a0b06;font-weight:700;padding:8px 16px;box-shadow:0 3px 0 #a8301a,inset 0 1px 0 #ffffff55;white-space:nowrap}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8301a}
-.btn:disabled{filter:grayscale(1) brightness(.6);transform:none}
+.btn:disabled{filter:grayscale(1) brightness(.55);transform:none}
+.btn.green{background:linear-gradient(180deg,#5cf09d,#2fbf6c);box-shadow:0 3px 0 #1d7a45,inset 0 1px 0 #ffffff66}
 .ghost{background:var(--pan2);border:1px solid var(--line);padding:8px 14px;font-weight:600;white-space:nowrap}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ghost.on{border-color:var(--acc);color:var(--acc)}
+.card{background:linear-gradient(180deg,#1e2330,#191d26);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:inset 0 1px 0 #ffffff0a}
 .mute{color:var(--mute);font-size:13px}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sub{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head><body>
 
 <style>
 .shell{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);padding-right:var(--sr)}
-.rail{padding:10px 6px max(8px,env(safe-area-inset-bottom)) calc(var(--sl) + 6px);background:#0e1015;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:6px;width:calc(78px + var(--sl))}
-.rail button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;color:var(--mute);font-size:11px;font-weight:600}
-.rail button i{font-style:normal;font-size:22px;line-height:1}
-.rail button.on{color:var(--acc);background:#ff5a3c14}
-.main{display:grid;grid-template-rows:auto minmax(0,1fr);padding:max(8px,env(safe-area-inset-top)) 14px 0 14px;min-height:0}
-.top{display:flex;align-items:center;gap:12px;padding-bottom:8px}
-.logo{font-size:22px;color:var(--acc);white-space:nowrap}.logo span{font-size:.78em}
-.ticker{flex:1;font-size:13px;color:var(--mute);background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wallet{text-align:right;white-space:nowrap}.wallet .disp{font-size:22px}.wallet small{display:block;color:var(--mute);font-size:12px}
+.rail{padding:6px 6px max(6px,env(safe-area-inset-bottom)) calc(var(--sl) + 6px);background:linear-gradient(180deg,#0d0f14,#0a0c10);border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:2px;width:calc(76px + var(--sl));overflow-y:auto}
+.rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;min-height:42px;color:var(--mute);font-size:10.5px;font-weight:600}
+.rail button i{font-style:normal;font-size:19px;line-height:1.1}
+.rail button.on{color:var(--ink);background:linear-gradient(90deg,#ff5a3c22,transparent)}
+.rail button.on::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.rail button .dot{position:absolute;top:4px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);display:none}
+.rail button .dot.on{display:block}
+.main{display:grid;grid-template-rows:auto minmax(0,1fr);padding:max(6px,env(safe-area-inset-top)) 14px 0 14px;min-height:0}
+.top{display:flex;align-items:center;gap:12px;padding:2px 0 8px}
+.brand{display:grid;gap:3px}
+.logo{font-size:21px;color:var(--acc);white-space:nowrap;text-shadow:0 0 18px #ff5a3c55}.logo span{font-size:.78em}
+.lvl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);white-space:nowrap}
+.lvl b{color:var(--gold);font-family:"Chakra Petch"}
+.xpbar{width:90px;height:5px;border-radius:5px;background:#ffffff14;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd98a);width:0}
+.ticker{flex:1;font-size:13px;color:var(--mute);background:#0c0e13aa;border:1px solid var(--line);border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet{text-align:right;white-space:nowrap;background:linear-gradient(180deg,#1e2330,#171a22);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.wallet .disp{font-size:21px}.wallet small{display:block;color:var(--mute);font-size:11px}
 .panes{position:relative;min-height:0}
 .pane{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(12px,env(safe-area-inset-bottom));display:none}
 .pane.on{display:block;animation:fade .2s}
@@ -61,61 +76,74 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
   <button class="on" data-p="click"><i>👆</i>Klikaj</button>
   <button data-p="cases"><i>📦</i>Skrzynki</button>
   <button data-p="inv"><i>🎒</i>Ekwipunek</button>
+  <button data-p="work"><i>🛠️</i>Warsztat</button>
+  <button data-p="casino"><i>🎰</i>Kasyno</button>
   <button data-p="rank"><i>🏆</i>Ranking</button>
+  <button data-p="prof"><i>⭐</i>Profil<span class="dot" id="profDot"></span></button>
 </nav>
 <div class="main">
 <header class="top">
-  <h1 class="logo">CASE<span>per</span>SEC</h1>
+  <div class="brand"><h1 class="logo">CASE<span>per</span>SEC</h1><div class="lvl">Poz. <b id="lvlN">1</b><div class="xpbar"><i id="xpBar"></i></div></div></div>
+  <button class="boostchip" id="boostChip" hidden>🔥 <b id="boostT">0:00</b></button>
   <div class="ticker" id="ticker">🔔 Witaj w CASEperSEC!</div>
   <div class="wallet"><div class="disp" id="money">$0.00</div><small id="rate"></small></div>
 </header>
 <div class="panes">
 
 <style>
-.clk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center;min-height:100%}
-.coinwrap{position:relative;display:grid;place-items:center;height:100%;min-height:200px}
-.coin{width:min(56vh,230px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd28a,#ff8a3c 45%,#c9381f 100%);box-shadow:0 8px 0 #7d2212,0 14px 34px #ff5a3c55,inset 0 -8px 0 #0002;display:grid;place-items:center;transition:transform .06s}
-.coin:active{transform:scale(.94) translateY(4px);box-shadow:0 4px 0 #7d2212,0 8px 20px #ff5a3c55}
-.coin span{font:700 clamp(40px,12vh,64px) "Chakra Petch";color:#2a0e06;text-shadow:0 2px 0 #ffd9a8}
-.pop{position:absolute;pointer-events:none;font:700 20px "Chakra Petch";color:#ffd28a;animation:pop .8s ease-out forwards}
-@keyframes pop{to{transform:translateY(-60px);opacity:0}}
-.ups{display:grid;gap:8px}
-.up{display:flex;align-items:center;gap:12px;padding:10px 12px}
-.up .ico{width:40px;height:40px;border-radius:10px;background:var(--pan2);display:grid;place-items:center;font:700 16px "Chakra Petch";color:var(--acc2);flex:none}
-.up .txt{flex:1}.up b{display:block}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mini div{padding:8px;text-align:center}.mini b{display:block;font:700 16px "Chakra Petch";white-space:nowrap}
+.clk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center;min-height:100%}
+.coinwrap{position:relative;display:grid;place-items:center;height:100%;min-height:210px}
+.coinwrap::before{content:"";position:absolute;width:min(70vh,290px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff7a3c40,transparent 65%);animation:halo 3s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.08);opacity:.7}}
+.coin{position:relative;width:min(58vh,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffe0a8,#ff9a46 38%,#e8502a 72%,#a32c14 100%);box-shadow:0 9px 0 #6e1d0f,0 16px 38px #ff5a3c66,inset 0 -10px 0 #0002,inset 0 4px 0 #ffffff55;display:grid;place-items:center;transition:transform .06s}
+.coin::after{content:"";position:absolute;inset:9%;border-radius:50%;border:3px dashed #ffffff40}
+.coin:active{transform:scale(.94) translateY(5px);box-shadow:0 4px 0 #6e1d0f,0 8px 20px #ff5a3c55}
+.coin span{font:700 clamp(44px,13vh,70px) "Chakra Petch";color:#2a0e06;text-shadow:0 2px 0 #ffd9a8}
+.pop{position:absolute;pointer-events:none;font:700 20px "Chakra Petch";color:#ffd28a;text-shadow:0 2px 6px #000;animation:pop .8s ease-out forwards;z-index:2}
+.pop.crit{color:#fff;font-size:28px;text-shadow:0 0 14px var(--acc)}
+@keyframes pop{to{transform:translateY(-70px);opacity:0}}
+.ups{display:grid;gap:7px}
+.up{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.up .ico{width:38px;height:38px;border-radius:10px;background:var(--pan2);display:grid;place-items:center;font:700 16px "Chakra Petch";color:var(--acc2);flex:none}
+.up .txt{flex:1;font-size:14px}.up b{display:block}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mini div{padding:7px;text-align:center}.mini b{display:block;font:700 15px "Chakra Petch";white-space:nowrap}
 </style>
 <section class="pane on" id="p-click">
   <div class="clk">
-    <div class="coinwrap" id="coinwrap"><button class="coin" id="coin" aria-label="Klik"><span>$</span></button></div>
     <div class="ups">
       <div class="card up"><div class="ico">+</div><div class="txt"><b>Mocniejszy klik</b><span class="mute" id="u1d"></span></div><button class="btn" id="u1"></button></div>
       <div class="card up"><div class="ico">⚙</div><div class="txt"><b>Auto-klikacz</b><span class="mute" id="u2d"></span></div><button class="btn" id="u2"></button></div>
+      <div class="card up"><div class="ico">✦</div><div class="txt"><b>Krytyczny klik</b><span class="mute" id="u3d"></span></div><button class="btn" id="u3"></button></div>
       <div class="mini"><div class="card"><b id="m1">0</b><span class="mute">skrzynek</span></div><div class="card"><b id="m2">0</b><span class="mute">kliknięć</span></div><div class="card"><b id="m3">$0</b><span class="mute">ekwipunek</span></div></div>
     </div>
+    <div class="coinwrap" id="coinwrap"><button class="coin" id="coin" aria-label="Klik"><span>$</span></button></div>
   </div>
 </section>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-.case{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:var(--pan);border:1px solid var(--line);border-radius:14px;text-align:center}
-.case img{width:100%;height:70px;object-fit:contain}
-.case b{font-size:12px;line-height:1.2;min-height:2.4em;display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px}
+.case{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;background:linear-gradient(180deg,#1e2330,#171a22);border:1px solid var(--line);border-radius:14px;text-align:center;transition:transform .1s,border-color .1s}
+.case:active{transform:scale(.97);border-color:var(--acc)}
+.case img{width:100%;height:66px;object-fit:contain;filter:drop-shadow(0 6px 10px #0008)}
+.case b{font-size:11.5px;line-height:1.2;min-height:2.4em;display:flex;align-items:center}
 .case span{font:700 14px "Chakra Petch";color:var(--acc2)}
 .cvhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.cvhead img{height:44px;width:60px;object-fit:contain}
-.cvhead h2{font-size:20px;flex:1}
-.roul{position:relative;height:132px;overflow:hidden;border-radius:14px;background:#0c0e12;border:1px solid var(--line);margin-bottom:8px}
+.cvhead img{height:42px;width:58px;object-fit:contain}
+.cvhead h2{font-size:19px;flex:1}
+.roul{position:relative;height:130px;overflow:hidden;border-radius:14px;background:#0a0c10;border:1px solid var(--line);margin-bottom:8px;box-shadow:inset 0 0 30px #000}
 .strip{display:flex;gap:6px;padding:8px 0;will-change:transform}
-.roul::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
-.roul::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0c0e12,transparent 15%,transparent 85%,#0c0e12)}
-.it{flex:none;width:104px;border-radius:12px;background:linear-gradient(180deg,var(--pan2),#151820);border-bottom:4px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center;position:relative}
-.strip .it{height:114px}
-.it img{width:100%;height:50px;object-fit:contain;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 60%,transparent))}
+.roul::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--acc);box-shadow:0 0 14px var(--acc);z-index:2}
+.roul::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0a0c10,transparent 15%,transparent 85%,#0a0c10)}
+.it{flex:none;width:104px;border-radius:12px;background:radial-gradient(120% 70% at 50% 100%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--pan2),#141720);border-bottom:4px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center;position:relative}
+.strip .it{height:112px}
+.it img{width:100%;height:48px;object-fit:contain;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 60%,transparent))}
 .it b{font-size:11px;line-height:1.2;color:#e6e9f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.it small{font-size:11px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.it small{font-size:10.5px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .it em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
+.it.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.it.sel::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#1a0b06;font-weight:700;font-size:13px;line-height:20px}
+.it.dim{opacity:.35}
 .st{color:#cf6a32;font-weight:700}
 .grid .it{width:auto}
 .odds{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
@@ -123,299 +151,216 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .empty{text-align:center;padding:30px 10px;color:var(--mute);grid-column:1/-1}
 </style>
 <section class="pane" id="p-cases">
-  <div id="caseList"><p class="mute" id="pricesInfo" style="margin:0 0 8px"></p><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
+  <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
-    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><h2 id="cvName"></h2><button class="btn" id="openBtn"></button></div>
+    <div class="cvhead"><button class="ghost" id="back">← Wróć</button><img id="cvImg" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><button class="btn" id="openBtn"></button></div>
     <div class="roul"><div class="strip" id="strip"></div></div>
     <div class="odds" id="odds"></div>
-    <div class="grid" id="contents"></div>
+    <p class="mute" style="margin:0 0 6px">Dotknij przedmiotu, żeby zobaczyć ceny wszystkich stanów zużycia i wariantów.</p><div class="grid" id="contents"></div>
+  </div>
+</section>
+
+<section class="pane" id="p-inv">
+  <div class="row2" style="justify-content:space-between;margin-bottom:8px"><div><h2 style="font-size:19px">Ekwipunek</h2><span class="mute" id="invsum"></span></div>
+    <div class="row2"><button class="ghost" id="sortBtn">Sortuj: cena</button><button class="ghost" id="sellBlue">Sprzedaj niebieskie</button></div></div>
+  <div class="grid" id="inv"></div>
+</section>
+
+<style>
+.ctop{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-bottom:10px}
+.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:6px 0}
+.slots div{aspect-ratio:1;border-radius:8px;background:#0c0e13;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden}
+.slots div.f{border:0;border-bottom:3px solid var(--rc);background:var(--pan2)}
+.slots img{width:100%;height:100%;object-fit:contain}
+.outs{display:grid;gap:4px;max-height:170px;overflow:auto;font-size:12.5px}
+.outs div{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:3px 6px;border-radius:8px;background:#0c0e13;border-left:3px solid var(--rc)}
+.outs img{width:34px;height:22px;object-fit:contain}
+.outs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font:700 22px "Chakra Petch"}
+.gauge{position:relative;width:min(42vh,180px);aspect-ratio:1;margin:0 auto}
+.gauge svg{width:100%;height:100%}
+.gauge .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.tlist{display:grid;gap:4px;max-height:210px;overflow:auto}
+.tlist button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:4px 8px;border-radius:10px;background:#0c0e13;border:1px solid transparent;border-left:3px solid var(--rc);min-height:36px;font-size:12.5px}
+.tlist button.on{border-color:var(--acc)}
+.tlist img{width:44px;height:28px;object-fit:contain}
+.tlist span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<section class="pane" id="p-work">
+  <div class="sub"><button class="ghost on" data-w="con">📜 Kontrakty</button><button class="ghost" data-w="upg">⬆️ Upgrader</button></div>
+  <div id="w-con">
+    <div class="sub" id="conTiers"></div>
+    <div class="ctop">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b id="conTitle"></b><span class="mute" id="conVal"></span></div>
+        <div class="slots" id="conSlots"></div>
+        <div class="row2"><button class="ghost" id="conAuto">Dobierz najtańsze</button><button class="ghost" id="conClear">Wyczyść</button><button class="btn" id="conGo">Podpisz kontrakt</button></div>
+        <p class="mute" style="margin:6px 0 0">Jak w CS2: wynik jest z kolekcji (skrzynek) twoich skinów, a stan zużycia zależy od średniego floata wkładu. Wszystkie skiny muszą być StatTrak™ albo wszystkie zwykłe.</p></div>
+      <div class="card"><b>Możliwe wyniki</b><div class="outs" id="conOuts" style="margin-top:6px"><div class="mute" style="border:0;display:block">Dodaj skiny do kontraktu.</div></div></div>
+    </div>
+    <div class="grid" id="conInv"></div>
+  </div>
+  <div id="w-upg" hidden>
+    <div class="ctop">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b>Twój wkład (maks. 6)</b><span class="mute" id="upVal">$0,00</span></div>
+        <div class="grid" id="upInv" style="max-height:210px;overflow:auto;margin-top:6px"></div></div>
+      <div class="card" style="display:grid;gap:8px">
+        <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span></div></div></div>
+        <div class="row2" style="justify-content:space-between"><input id="upSearch" placeholder="Szukaj celu…" style="flex:1"><button class="btn green" id="upGo">Upgrade</button></div>
+        <div class="tlist" id="upTargets"></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-.invhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.invhead h2{font-size:20px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.crash{position:relative;height:200px;border-radius:14px;background:#0a0c10;border:1px solid var(--line);overflow:hidden}
+.crash svg{position:absolute;inset:0;width:100%;height:100%}
+.crash .mult{position:absolute;inset:0;display:grid;place-items:center;font:700 46px "Chakra Petch";text-shadow:0 0 24px #000}
+.hist{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.hist span{font:700 12px "Chakra Petch";padding:3px 7px;border-radius:7px;background:var(--pan2)}
+.field{display:grid;gap:3px;font-size:12px;color:var(--mute)}
+.field input{width:100%}
+.quick{display:flex;gap:4px}.quick button{min-height:30px;padding:2px 8px;font-size:12px;border-radius:8px;background:var(--pan2);border:1px solid var(--line)}
+.rt{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:12px;font:700 22px "Chakra Petch";flex:none}
+.rt.r{background:linear-gradient(180deg,#e2463c,#a82a22)}.rt.b{background:linear-gradient(180deg,#2c3140,#191c25)}.rt.g{background:linear-gradient(180deg,#3ddc84,#1f9a55)}
+.rstrip{display:flex;gap:4px;padding:8px 0;will-change:transform}
+.bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bets button{display:grid;gap:2px;padding:8px;border-radius:12px;min-height:58px;font-weight:700}
+.bets .r{background:#c0392b33;border:1px solid #e2463c}.bets .b{background:#2c314066;border:1px solid #4a5168}.bets .g{background:#3ddc8422;border:1px solid #3ddc84}
+.bets small{font-weight:600;color:var(--ink);opacity:.8}
+.jp{display:grid;gap:4px}
+.jp div{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--pan)}
+.jp i{width:12px;height:12px;border-radius:50%}
+.jbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:6px 0}
+.jtile{flex:none;width:86px;height:64px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;text-align:center;padding:4px;color:#0b0c10}
 </style>
-<section class="pane" id="p-inv">
-  <div class="invhead"><div><h2>Ekwipunek</h2><span class="mute" id="invsum"></span></div><button class="ghost" id="sellBlue">Sprzedaj niebieskie</button></div>
-  <div class="grid" id="inv"></div>
+<section class="pane" id="p-casino">
+  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button></div>
+  <div id="c-crash" class="cgrid">
+    <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
+    <div class="card" style="display:grid;gap:8px;align-content:start">
+      <label class="field">Stawka ($)<input id="crBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+      <div class="quick" data-for="crBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max">MAX</button></div>
+      <label class="field">Auto wypłata przy (×)<input id="crAuto" type="number" inputmode="decimal" min="1.01" step="0.01" value="2"></label>
+      <button class="btn green" id="crGo" style="min-height:48px">Postaw</button>
+      <p class="mute" style="margin:0">Mnożnik rośnie, dopóki się nie rozbije. Wypłać, zanim to nastąpi.</p>
+    </div>
+  </div>
+  <div id="c-rou" hidden>
+    <div class="roul" style="height:84px"><div class="rstrip" id="rStrip"></div></div>
+    <div class="cgrid">
+      <div><div class="bets"><button class="r" data-b="r">Czerwone ×2<small id="rbR">$0,00</small></button><button class="g" data-b="g">Zielone ×14<small id="rbG">$0,00</small></button><button class="b" data-b="b">Czarne ×2<small id="rbB">$0,00</small></button></div>
+        <div class="hist" id="rHist"></div></div>
+      <div class="card" style="display:grid;gap:8px;align-content:start">
+        <label class="field">Kwota zakładu ($) – dotknij koloru, żeby postawić<input id="rAmt" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <div class="quick" data-for="rAmt"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max">MAX</button></div>
+        <div class="row2"><button class="ghost" id="rClear">Wyczyść</button><button class="btn" id="rGo" style="flex:1">Kręć</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="c-jack" hidden>
+    <div class="roul" style="height:82px"><div class="rstrip" id="jStrip"></div></div>
+    <div class="jbar" id="jBar"></div>
+    <div class="cgrid">
+      <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny do puli (maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
+      <div class="card" style="display:grid;gap:8px;align-content:start"><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"><span class="mute">Wrzuć skiny i dołącz do rundy. Szansa wygranej = twój udział w puli. Kasyno bierze 5%.</span></div><button class="btn" id="jGo">Dołącz do rundy</button></div>
+    </div>
+  </div>
 </section>
 
 <style>
 .rk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .rk h3{font-size:18px;margin-bottom:6px}
 .rank{display:grid;gap:5px}
-.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--pan);border:1px solid var(--line)}
-.row.me{border-color:var(--acc);background:#2a1d1c}
-.row .pos{font:700 16px "Chakra Petch";color:var(--mute);text-align:center}
-.row:nth-child(1) .pos{color:#f0b93a}.row:nth-child(2) .pos{color:#c9d1dc}.row:nth-child(3) .pos{color:#d08a4e}
-.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row b{white-space:nowrap}
+.rrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--pan);border:1px solid var(--line)}
+.rrow.me{border-color:var(--acc);background:#2a1d1c}
+.rrow .pos{font:700 16px "Chakra Petch";color:var(--mute);text-align:center}
+.rrow:nth-child(1) .pos{color:#f0b93a}.rrow:nth-child(2) .pos{color:#c9d1dc}.rrow:nth-child(3) .pos{color:#d08a4e}
+.rrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrow b{white-space:nowrap}
+.lv{font:700 11px "Chakra Petch";color:var(--gold);background:#f0b93a1f;border-radius:6px;padding:1px 5px;margin-left:4px}
 .feed{display:grid;gap:5px;font-size:13px}
 .feed div{padding:7px 10px;border-radius:10px;background:var(--pan);border-left:4px solid var(--rc)}
-.status{font-size:13px;margin:0 0 8px}
 </style>
 <section class="pane" id="p-rank">
   <div class="rk">
-    <div><h3>Ranking</h3><p class="status mute" id="net">Łączenie z rankingiem…</p><div class="rank" id="rank"></div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
-      <p class="mute" id="dbg" style="margin-top:10px"></p></div>
+    <div><h3>Ranking</h3><p class="mute" id="net" style="margin:0 0 8px">Łączenie z rankingiem…</p><div class="rank" id="rank"></div></div>
     <div><h3>Feed dropów</h3><div class="feed" id="feed"></div></div>
+  </div>
+</section>
+
+<style>
+.pf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+.days div{border-radius:8px;background:#0c0e13;border:1px solid var(--line);text-align:center;padding:5px 2px;font-size:11px}
+.days div b{display:block;font:700 13px "Chakra Petch"}
+.days div.done{border-color:var(--win);color:var(--win)}.days div.now{border-color:var(--acc);box-shadow:0 0 10px #ff5a3c55}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.ach{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:#0c0e13;border:1px solid var(--line);opacity:.5}
+.ach.on{opacity:1;border-color:#f0b93a66;background:linear-gradient(90deg,#f0b93a14,transparent)}
+.ach i{font-style:normal;font-size:20px;text-align:center}.ach b{display:block;font-size:12.5px}.ach span{font-size:11px;color:var(--mute)}
+</style>
+<section class="pane" id="p-prof">
+  <div class="pf">
+    <div style="display:grid;gap:10px;align-content:start">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b id="pfNick"></b><span class="lv" id="pfLvl"></span></div>
+        <div class="xpbar" style="width:100%;height:8px;margin:8px 0 4px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span>
+        <p class="mute" style="margin:6px 0 0" id="pfBonus"></p></div>
+      <div class="card"><b>Nagroda dnia</b><span class="mute" id="dStreak" style="float:right"></span><div class="days" id="days"></div><button class="btn" id="dGo" style="width:100%"></button></div>
+      <div class="card"><b>Zapis postępu</b><p class="mute" style="margin:4px 0 8px" id="saveInfo"></p><div class="row2"><button class="ghost" id="bkCopy">📋 Kopiuj kod zapisu</button><button class="ghost" id="bkLoad">📥 Wczytaj kod</button></div><input id="bkIn" placeholder="Wklej tu kod zapisu i dotknij Wczytaj kod" style="width:100%;margin-top:8px" hidden></div>
+      <div class="row2"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
+      <p class="mute" id="dbg" style="margin:0"></p>
+    </div>
+    <div class="card"><div class="row2" style="justify-content:space-between"><b>Osiągnięcia</b><span class="mute" id="achN"></span></div><div class="achs" id="achs" style="margin-top:8px"></div></div>
   </div>
 </section>
 
 </div></div></div>
 
 <style>
+.cost{font-size:12.5px;color:var(--mute)}.cost b{color:var(--ink)}
+.boostbtn{background:linear-gradient(90deg,#ff3c6e,#ff8a3c,#f0b93a);background-size:200% 100%;animation:shine 3s linear infinite;box-shadow:0 3px 0 #9b2440}
+@keyframes shine{to{background-position:200% 0}}
+.boostchip{min-height:30px;padding:2px 10px;border-radius:10px;font:700 14px "Chakra Petch";color:#fff;background:linear-gradient(90deg,#ff3c6e,#ff8a3c);box-shadow:0 0 16px #ff5a3caa;animation:pulse 1.2s ease-in-out infinite;white-space:nowrap}
+@keyframes pulse{50%{box-shadow:0 0 26px #ffb03cdd;transform:scale(1.04)}}
+body.boosted .roul{border-color:#ff8a3c;box-shadow:inset 0 0 30px #000,0 0 22px #ff5a3c88;animation:bglow 1.6s ease-in-out infinite}
+@keyframes bglow{50%{box-shadow:inset 0 0 30px #000,0 0 34px #f0b93acc}}
+body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;border:3px solid transparent;border-image:linear-gradient(90deg,#ff3c6e,#ff8a3c,#f0b93a,#ff3c6e) 1;animation:fadeb 2s ease-in-out infinite}
+@keyframes fadeb{50%{opacity:.4}}
+.spark{position:fixed;pointer-events:none;z-index:25;font-size:18px;animation:spark 1.6s ease-out forwards}
+@keyframes spark{to{transform:translateY(-120px) rotate(200deg);opacity:0}}
+.bopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.bopts button{display:grid;gap:4px;padding:12px;border-radius:14px;text-align:left;background:linear-gradient(180deg,#2a1d22,#1c1820);border:1px solid #ff5a3c66}
+.bopts b{font:700 18px "Chakra Petch"}.bopts span{font-size:12.5px;color:var(--mute)}.bopts em{font-style:normal;font:700 16px "Chakra Petch";color:var(--acc2)}
+.vt{width:100%;border-collapse:collapse;font-size:13.5px}.vt th,.vt td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}.vt td.n{text-align:right;font-weight:700;white-space:nowrap}.vt th{color:var(--mute);font-weight:600;font-size:12px}
+.vhead{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px}.vhead img{width:120px;height:80px;object-fit:contain}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:60vh;overflow:auto}
+.vlist button{display:grid;gap:2px;justify-items:center;padding:6px;border-radius:12px;background:var(--pan2);border-bottom:3px solid var(--gold);text-align:center;font-size:12px}
+.vlist img{width:100%;height:52px;object-fit:contain}.vlist b{font-size:12px}
 .modal{position:fixed;inset:0;z-index:30;background:#000c;display:none;place-items:center;padding:12px calc(var(--sr) + 12px) 12px calc(var(--sl) + 12px)}
 .modal.on{display:grid;animation:fade .2s}
-.box{width:min(100%,600px);max-height:100%;overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px}
+.box{width:min(100%,600px);max-height:100%;overflow:auto;background:linear-gradient(180deg,#1f2431,#181b23);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 20px 60px #000a}
 .drop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
-.dimg{border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 35%,transparent),transparent 70%),#0c0e12;border-bottom:5px solid var(--rc);height:min(52vh,200px);display:grid;place-items:center;padding:10px}
-.dimg img{max-width:100%;max-height:100%;object-fit:contain}
+.dimg{border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 40%,transparent),transparent 70%),#0a0c10;border-bottom:5px solid var(--rc);height:min(52vh,200px);display:grid;place-items:center;padding:10px}
+.dimg img{max-width:100%;max-height:100%;object-fit:contain;animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
 .drop h2{font-size:20px;margin:4px 0 6px}
 .drop .price{font:700 26px "Chakra Petch";margin:6px 0 12px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.box input{width:100%;font:16px Inter;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0;-webkit-user-select:text;user-select:text}
-.toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;display:none;max-width:80vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;display:none;max-width:80vw;text-align:center;box-shadow:0 10px 30px #000a}
 .toast.on{display:block;animation:fade .2s}
 </style>
-<div class="modal" id="m-nick"><div class="box" style="max-width:380px;text-align:center"><h2 style="font-size:24px">Jak się nazywasz?</h2><p class="mute">Nick będzie widoczny w rankingu znajomych.</p><input id="nick" maxlength="16" placeholder="np. Kacper" autocomplete="off"><button class="btn" style="width:100%" id="nickok">Gramy!</button></div></div>
+<div class="modal" id="m-nick"><div class="box" style="max-width:380px;text-align:center"><h2 style="font-size:24px">Jak się nazywasz?</h2><p class="mute">Nick będzie widoczny w rankingu znajomych.</p><input id="nick" maxlength="16" placeholder="np. Kacper" autocomplete="off" style="width:100%;margin:10px 0"><button class="btn" style="width:100%" id="nickok">Gramy!</button></div></div>
 <div class="modal" id="m-item"><div class="box"><div class="drop">
   <div class="dimg" id="dImg"></div>
   <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="acts" id="dActs"></div></div>
 </div></div></div>
+<div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
+<div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
+<div class="modal" id="m-boost"><div class="box" style="max-width:560px"><h2 style="font-size:22px">🔥 Podkręć drop</h2><p class="mute">Przez określony czas szanse na lepsze skiny w skrzynkach rosną. Cena zależy od wartości twojego konta.</p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Anuluj</button></div></div>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
-<script>
-{
-const VERSION='v0.2.0';
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
-const RC=['#4b69ff','#8847ff','#d32ce6','#eb4b4b','#e4ae39'];
-const RN=['Mil-Spec','Restricted','Classified','Covert','★ Rzadki specjalny'];
-const ODDS=[79.92,15.98,3.2,0.64,0.26];
-const WORD=['FN','MW','FT','WW','BS'], WCUT=[.07,.15,.38,.45,1.01];
-const WFULL={FN:'Factory New',MW:'Minimal Wear',FT:'Field-Tested',WW:'Well-Worn',BS:'Battle-Scarred',V:'Vanilla'};
-const DEF=[.05,.3,1.5,6,120];
-const KEY='casepersec-v2';
-let D=null;
-let S={nick:'',money:5,cl:0,al:0,inv:[],opened:0,clicks:0,best:null,uid:1};
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const perClick=()=>Math.round((0.05+S.cl*0.05)*100)/100, perSec=()=>Math.round(S.al*8)/100;
-const c1=()=>Math.round(150*1.45**S.cl)/100, c2=()=>Math.round(300*1.5**S.al)/100;
-
-/* ---- ceny i losowanie ---- */
-const vanilla=n=>n.startsWith('★')&&!n.includes(' | ');
-function priceOf(it){
-  const sk=D&&D.skins[it.n]; if(!sk) return it.v0||DEF[it.r]||.05;
-  const i=WORD.indexOf(it.w);
-  const pick=t=>{if(!t)return null;if(t[it.w]!=null)return t[it.w];let b=null,bd=9;for(const k in t){const d=Math.abs((k==='V'?i:WORD.indexOf(k))-i);if(d<bd){bd=d;b=t[k]}}return b};
-  let v=it.st?pick(sk.s):null; if(v==null){v=pick(sk.p);if(v!=null&&it.st)v*=1.6}
-  return v??DEF[sk.r];
-}
-function roll(cs){
-  let x=Math.random()*100,t=0,a=0;for(;t<5;t++){a+=ODDS[t];if(x<a)break}t=Math.min(t,4);
-  let pool=t===4?cs.rare:cs.items.filter(n=>D.skins[n].r===t);
-  while(!pool.length&&t>0){t--;pool=cs.items.filter(n=>D.skins[n].r===t)}
-  if(!pool.length)pool=cs.items;
-  const n=pool[Math.floor(Math.random()*pool.length)],sk=D.skins[n];
-  let w='V',f=null;
-  if(!vanilla(n)){f=sk.min+Math.random()*(sk.max-sk.min);w=WORD[WCUT.findIndex(c=>f<c)]}
-  return {n,w,f,st:!!sk.st&&Math.random()<.1,r:sk.r};
-}
-const fullName=it=>{const n=it.st?(it.n.startsWith('★')?it.n.replace('★ ','★ StatTrak™ '):'StatTrak™ '+it.n):it.n;return n+(it.w==='V'?'':` (${WFULL[it.w]})`)};
-const imgOf=n=>D&&D.skins[n]?D.skins[n].img:'';
-function tile(it,attrs='',price=true){
-  const [wpn,skin]=it.n.split(' | ');
-  return `<div class="it" style="--rc:${RC[it.r]}" ${attrs}><img src="${esc(imgOf(it.n))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${it.st?'<span class="st">ST</span> ':''}${esc(wpn)}</b><small>${esc(skin||'Vanilla')}${it.w&&it.w!=='V'?' · '+it.w:''}</small>${price?`<em>${fm(priceOf(it))}</em>`:''}</div>`;
-}
-const worth=()=>S.money+S.inv.reduce((a,i)=>a+priceOf(i),0);
-
-/* ---- UI ogólne ---- */
-let tt;function toast(m,ms=2200){const t=$('toast');t.onclick=null;t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
-function renderTop(){
-  $('money').textContent=fm(S.money);$('rate').textContent=`+${fm(perSec())}/s · ${fm(perClick())}/klik`;
-  $('u1').textContent=fm(c1());$('u1').disabled=S.money<c1();$('u1d').textContent=`Poziom ${S.cl} → ${fm(perClick()+.05)}/klik`;
-  $('u2').textContent=fm(c2());$('u2').disabled=S.money<c2();$('u2d').textContent=`Poziom ${S.al} → ${fm(perSec()+.08)}/s`;
-  $('m1').textContent=S.opened;$('m2').textContent=S.clicks;$('m3').textContent=fm(worth()-S.money);
-  if(cur!=null&&D){const cost=D.cases[cur].price+D.key;$('openBtn').textContent=spinning?'Losowanie…':'Otwórz za '+fm(cost);$('openBtn').disabled=spinning||S.money<cost}
-}
-document.querySelectorAll('#rail button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#rail button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
-  if(b.dataset.p==='inv')renderInv();if(b.dataset.p==='rank')renderRank();
-}));
-
-/* ---- klikanie ---- */
-$('coin').addEventListener('pointerdown',e=>{
-  S.money=Math.round((S.money+perClick())*100)/100;S.clicks++;renderTop();
-  const p=document.createElement('div');p.className='pop';p.textContent='+'+fm(perClick());
-  const r=$('coinwrap').getBoundingClientRect();p.style.left=(e.clientX-r.left-24)+'px';p.style.top=(e.clientY-r.top-20)+'px';
-  $('coinwrap').appendChild(p);setTimeout(()=>p.remove(),800)});
-$('u1').addEventListener('click',()=>{if(S.money<c1())return;S.money-=c1();S.cl++;renderTop();save()});
-$('u2').addEventListener('click',()=>{if(S.money<c2())return;S.money-=c2();S.al++;renderTop();save()});
-
-/* ---- skrzynki ---- */
-let cur=null,spinning=false;
-function renderCases(){
-  if(!D)return;
-  const d=new Date(D.updated);
-  $('pricesInfo').textContent=`Ceny rynkowe ze Skinporta z ${d.toLocaleDateString('pl-PL')} · otwarcie = skrzynka + klucz (${fm(D.key)})`;
-  $('cases').innerHTML=D.cases.map((c,i)=>`<button class="case" data-ci="${i}"><img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(c.name)}</b><span>${fm(c.price+D.key)}</span></button>`).join('');
-}
-$('cases').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b)openView(+b.dataset.ci)});
-function openView(i){
-  cur=i;const cs=D.cases[i];
-  $('caseList').hidden=true;$('caseView').hidden=false;$('cvImg').src=cs.img;$('cvName').textContent=cs.name;
-  $('odds').innerHTML=ODDS.map((o,t)=>`<span style="--rc:${RC[t]}">${RN[t]} ${o}%</span>`).join('')+'<span style="--rc:#cf6a32">StatTrak™ 10%</span>';
-  const its=cs.items.map(n=>({n,w:'FT',r:D.skins[n].r,st:false})).sort((a,b)=>b.r-a.r);
-  const rare=cs.rare.length?`<div class="it" style="--rc:${RC[4]}"><img src="${esc(imgOf(cs.rare[0]))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>★ Rzadki przedmiot</b><small>${cs.rare.length} wariantów</small><em>${fm(Math.min(...cs.rare.map(n=>priceOf({n,w:'FT',r:4}))))}+</em></div>`:'';
-  $('contents').innerHTML=rare+its.map(it=>tile(it)).join('');
-  $('strip').style.transition='none';$('strip').style.transform='translateX(0)';
-  $('strip').innerHTML=Array.from({length:12},()=>tile(roll(cs),'',false)).join('');
-  renderTop();$('p-cases').scrollTop=0;
-}
-$('back').addEventListener('click',()=>{if(spinning)return;cur=null;$('caseView').hidden=true;$('caseList').hidden=false});
-$('openBtn').addEventListener('click',()=>{
-  if(spinning||cur==null)return;const cs=D.cases[cur],cost=Math.round((cs.price+D.key)*100)/100;
-  if(S.money<cost){toast('Za mało kasy – poklikaj jeszcze!');return}
-  S.money=Math.round((S.money-cost)*100)/100;S.opened++;spinning=true;renderTop();save();
-  const win=roll(cs),items=[];for(let i=0;i<48;i++)items.push(i===40?win:roll(cs));
-  const strip=$('strip'),box=strip.parentElement;
-  strip.innerHTML=items.map(it=>tile(it,'',false)).join('');
-  strip.style.transition='none';strip.style.transform='translateX(0)';void strip.offsetWidth;
-  const W=110,target=40*W+52-box.clientWidth/2+(Math.random()*70-35);
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  strip.style.transition=reduce?'none':'transform 5.5s cubic-bezier(.12,.75,.15,1)';
-  strip.style.transform=`translateX(${-target}px)`;
-  setTimeout(()=>gotDrop(win),reduce?300:5800);
-});
-function gotDrop(it){
-  spinning=false;it.id=S.uid++;it.v0=priceOf(it);S.inv.push(it);
-  const v=it.v0;if(!S.best||v>S.best.v)S.best={name:fullName(it),v};
-  if(it.r>=2)announce(it,v);
-  save();renderTop();showItem(it,'drop');
-}
-
-/* ---- okno przedmiotu ---- */
-let shown=null;
-function showItem(it,mode){
-  shown=it;const v=priceOf(it),box=$('m-item');box.style.setProperty('--rc',RC[it.r]);
-  $('dImg').innerHTML=`<img src="${esc(imgOf(it.n))}" alt="">`;
-  $('dRar').textContent=RN[it.r];$('dRar').style.color=RC[it.r];
-  $('dName').innerHTML=(it.st?'<span class="st">StatTrak™</span> ':'')+esc(it.n);
-  $('dWear').textContent=it.w==='V'?'Vanilla (bez floata)':`${WFULL[it.w]} · float ${it.f.toFixed(6)}`;
-  $('dPrice').textContent=fm(v);
-  $('dActs').innerHTML=(mode==='drop'?'<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną</button>':'<button class="ghost" data-a="keep">Zamknij</button>')+`<button class="btn" data-a="sell">Sprzedaj ${fm(v)}</button>`;
-  box.classList.add('on');
-}
-$('dActs').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  $('m-item').classList.remove('on');
-  if(a==='sell'){const v=sellId(shown.id);toast('Sprzedano za '+fm(v));renderInv();renderTop();save()}
-  if(a==='again')$('openBtn').click();
-});
-const sellId=id=>{const i=S.inv.findIndex(x=>x.id===id);if(i<0)return 0;const v=priceOf(S.inv[i]);S.money=Math.round((S.money+v)*100)/100;S.inv.splice(i,1);return v};
-
-/* ---- ekwipunek ---- */
-function renderInv(){
-  const s=S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a));
-  $('invsum').textContent=`${S.inv.length} przedm. · ${fm(worth()-S.money)}`;
-  $('inv').innerHTML=s.length?s.map(it=>tile(it,`data-id="${it.id}"`)).join(''):'<div class="empty">Pusto. Otwórz pierwszą skrzynkę!</div>';
-}
-$('inv').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(!el)return;const it=S.inv.find(x=>x.id===+el.dataset.id);if(it)showItem(it,'inv')});
-$('sellBlue').addEventListener('click',()=>{let s=0;S.inv.filter(i=>i.r===0).forEach(i=>s+=sellId(i.id));toast(s?'Sprzedano niebieskie za '+fm(s):'Brak niebieskich przedmiotów');renderInv();renderTop();save()});
-
-/* ---- ranking i feed (online przez Firebase, offline lokalnie) ---- */
-const G=window.G={uid:null,rank:null,feed:null,net:null,S:()=>S,worth};
-const localFeed=[];
-function announce(it,v){
-  const e={nick:S.nick||'Ty',name:fullName(it),r:it.r,v};
-  if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}
-}
-G.setRank=l=>{G.rank=l;$('net').textContent='🟢 Online';renderRank()};
-G.setFeed=l=>{G.feed=l;renderFeed()};
-G.netErr=e=>{console.warn(e);$('net').textContent='⚪ Offline – ranking pokaże się po połączeniu z internetem'};
-function renderRank(){
-  const me={id:G.uid,nick:S.nick||'Ty',worth:worth()};
-  let list=(G.rank||[]).filter(p=>p.id!==G.uid);list.push(me);list.sort((a,b)=>b.worth-a.worth);
-  $('rank').innerHTML=list.map((p,i)=>`<div class="row${p.id===G.uid?' me':''}"><span class="pos">${i+1}</span><span>${esc(p.nick)}${p.id===G.uid?' <span class="mute">(ty)</span>':''}</span><b>${fm(p.worth)}</b></div>`).join('');
-}
-function renderFeed(){
-  const l=G.feed||localFeed;
-  $('feed').innerHTML=l.length?l.map(f=>`<div style="--rc:${RC[f.r]||RC[0]}"><b>${esc(f.nick)}</b> · ${esc(f.name)} <span class="mute">${fm(f.v)}</span></div>`).join(''):'<div style="--rc:var(--line)" class="mute">Na razie cisza…</div>';
-  if(l[0])$('ticker').textContent=`🔔 ${l[0].nick} wydropił ${l[0].name} (${fm(l[0].v)})`;
-}
-
-/* ---- nick, reset ---- */
-const askNick=()=>{$('nick').value=S.nick;$('m-nick').classList.add('on');setTimeout(()=>$('nick').focus(),50)};
-$('nickok').addEventListener('click',()=>{const v=$('nick').value.trim();if(!v){toast('Wpisz nick');return}S.nick=v.slice(0,16);$('m-nick').classList.remove('on');save();renderRank();G.net&&G.net.push(true);toast('Cześć, '+S.nick+'!')});
-$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickok').click()});
-$('rename').addEventListener('click',askNick);
-let rArm=false;$('reset').addEventListener('click',()=>{
-  if(!rArm){rArm=true;$('reset').textContent='Na pewno? Dotknij ponownie';setTimeout(()=>{rArm=false;$('reset').textContent='Resetuj postęp'},3000);return}
-  S=Object.assign({},{nick:S.nick,money:5,cl:0,al:0,inv:[],opened:0,clicks:0,best:null,uid:1});save();rArm=false;$('reset').textContent='Resetuj postęp';renderTop();renderRank();renderInv();toast('Postęp zresetowany')});
-
-/* ---- dane skrzynek ---- */
-fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;renderCases();renderTop();renderInv();renderRank()})
-  .catch(()=>{$('cases').innerHTML='<div class="empty">Nie udało się wczytać skrzynek. Sprawdź internet i uruchom grę ponownie.</div>'});
-
-/* ---- pętle ---- */
-setInterval(()=>{if(perSec()){S.money=Math.round((S.money+perSec())*100)/100;renderTop()}},1000);
-setInterval(save,5000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
-
-/* ---- blokada przybliżania ---- */
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('#coin'))e.preventDefault();lastT=n},{passive:false});
-
-/* ---- marginesy na Dynamic Island w poziomie ---- */
-function sides(){
-  const sab=$('sab'),cs=getComputedStyle(sab);let l=parseFloat(cs.paddingLeft)||0,r=parseFloat(cs.paddingRight)||0;
-  const st=navigator.standalone||matchMedia('(display-mode: standalone)').matches,land=innerWidth>innerHeight,notch=Math.max(screen.width,screen.height)>=812;
-  if(st&&land&&notch&&!l&&!r){l=r=44}
-  const s=document.documentElement.style;s.setProperty('--sl',l+'px');s.setProperty('--sr',r+'px');
-  $('dbg').textContent=`${VERSION} · okno ${innerWidth}×${innerHeight} · boki ${l}/${r}px`;
-}
-sides();addEventListener('resize',sides);addEventListener('orientationchange',()=>setTimeout(sides,300));
-
-/* ---- PWA: offline + aktualizacje ---- */
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-    const offer=w=>{const t=$('toast');t.textContent='⬆️ Dostępna aktualizacja – dotknij, aby odświeżyć';t.classList.add('on');clearTimeout(tt);t.onclick=()=>{t.onclick=null;save();w.postMessage('update')}};
-    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
-    reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
-  }).catch(()=>{});
-  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
-}
-
-renderTop();renderFeed();renderRank();
-if(!S.nick)askNick();
-}
-</script>
-<script type="module">
-// Ranking online i feed dropów – Firebase (anonimowe logowanie + Firestore)
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import {getFirestore,doc,setDoc,addDoc,collection,query,orderBy,limit,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-const G=window.G;
-const app=initializeApp({apiKey:"AIzaSyAcpEjzgHYEjebDj_KB5O8Pdkry1LFZRsQ",authDomain:"casepersec.firebaseapp.com",projectId:"casepersec",storageBucket:"casepersec.firebasestorage.app",messagingSenderId:"929532223559",appId:"1:929532223559:web:b2510dd91534c40f091162"});
-const auth=getAuth(app),db=getFirestore(app);
-let started=false;
-onAuthStateChanged(auth,u=>{
-  if(!u){signInAnonymously(auth).catch(G.netErr);return}
-  G.uid=u.uid;if(started)return;started=true;
-  onSnapshot(query(collection(db,'players'),orderBy('worth','desc'),limit(30)),s=>G.setRank(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
-  onSnapshot(query(collection(db,'feed'),orderBy('t','desc'),limit(20)),s=>G.setFeed(s.docs.map(d=>d.data())),G.netErr);
-  let last='';
-  const push=(force)=>{const S=G.S();if(!S.nick)return;const w=Math.round(G.worth()*100)/100,k=S.nick+'|'+w+'|'+S.opened;if(k===last&&!force)return;last=k;
-    setDoc(doc(db,'players',G.uid),{nick:S.nick,worth:w,opened:S.opened|0,best:S.best?S.best.v:0,bestName:S.best?String(S.best.name).slice(0,80):'',updated:serverTimestamp()}).catch(G.netErr)};
-  G.net={push,drop:e=>addDoc(collection(db,'feed'),{uid:G.uid,nick:String(e.nick).slice(0,16),name:String(e.name).slice(0,60),r:e.r|0,v:Math.round(e.v*100)/100,t:serverTimestamp()}).catch(G.netErr)};
-  push(true);setInterval(push,15000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});
-});
-</script>
+<script src="app.js?v=0.3.0"></script>
+<script type="module" src="net.js?v=0.3.0"></script>
 </body></html>
