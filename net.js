@@ -3,7 +3,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-
 import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {getFirestore,doc,setDoc,getDoc,addDoc,updateDoc,deleteDoc,increment,collection,query,orderBy,limit,onSnapshot,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 const G=window.G;
-const app=initializeApp({apiKey:"AIzaSyAcpEjzgHYEjebDj_KB5O8Pdkry1LFZRsQ",authDomain:"casepersec.firebaseapp.com",projectId:"casepersec",storageBucket:"casepersec.firebasestorage.app",messagingSenderId:"929532223559",appId:"1:929532223559:web:b2510dd91534c40f091162"});
+const app=initializeApp({apiKey:"AIzaSyCrezC89iANZtEqAmB7LLGJpEHpl9Y8pwE",authDomain:"casepersec2.firebaseapp.com",projectId:"casepersec2",storageBucket:"casepersec2.firebasestorage.app",messagingSenderId:"557273622962",appId:"1:557273622962:web:d67fc7648bfb95aae85cab"});
 const auth=getAuth(app),db=getFirestore(app);
 const mail=l=>`${l.toLowerCase()}@casepersec.app`;
 let DEV='';try{DEV=localStorage.getItem('casepersec-dev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem('casepersec-dev',DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
