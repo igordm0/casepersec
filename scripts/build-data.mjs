@@ -130,6 +130,26 @@ for (const c of crates.filter(c => c.type === 'Souvenir')) { // kolejność API 
   nSouv++;
 }
 console.log(`Pamiątki: ${nSouv} map`);
+// Kolekcje (np. Assault, Aztec, Militia) – skiny z kolekcji, które nie należą do żadnej skrzynki; cena liczona w grze z zawartości
+const caseColls = new Set();
+for (const c of crates) if (c.type === 'Case') for (const i of c.contains || []) for (const col of skinById.get(i.id)?.collections || []) caseColls.add(col.name);
+const colls = new Map();
+for (const sk of skins) {
+  if (sk.name.startsWith('★')) continue;
+  for (const col of sk.collections || []) {
+    if (caseColls.has(col.name) || !/^The .+ Collection$/.test(col.name)) continue;
+    if (!colls.has(col.name)) colls.set(col.name, { img: col.image, list: [] });
+    colls.get(col.name).list.push(sk);
+  }
+}
+let nColl = 0;
+for (const [cname, c] of colls) {
+  const items = c.list.filter(sk => TIER[sk.rarity?.name] != null).map(sk => addSkin({ id: sk.id, name: sk.name, rarity: sk.rarity, image: sk.image }, false)).filter(n => Object.keys(out.skins[n].p).length);
+  if (items.length < 5) continue;
+  out.cases.push({ name: cname.replace(/^The /, ''), img: shortImg(c.img), price: 0, items: [...new Set(items)], rare: [], kind: 'collection', key: 0 });
+  nColl++;
+}
+console.log(`Kolekcje: ${nColl}`);
 out.cases.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 out.tv = 2;
 
