@@ -607,6 +607,27 @@ body.shake .panes,body.shake header{animation:epShake .5s}
 @keyframes epBurst{0%{transform:rotate(var(--a)) translateX(0) scale(1.4);opacity:1}100%{transform:rotate(var(--a)) translateX(var(--d)) scale(.3);opacity:0}}
 @keyframes epShake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
 </style>
+
+<style>
+@media (max-width:1099px){
+  .cvhead{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:8px;align-items:center;flex-wrap:nowrap}
+  .cvhead>div:not(.cnt):not(#cntSel){min-width:0}
+  .cvhead h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;line-height:1.15}
+  .cvhead .cost{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .cvhead img{height:38px;width:50px}
+  #openBtn{min-width:128px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
+  #cntSel{width:200px}
+  .cvb{white-space:nowrap;padding-left:10px;padding-right:10px}
+  #back{white-space:nowrap;padding-left:10px;padding-right:10px}
+  .cvhead [hidden]{display:none!important}
+  .sub{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sub::-webkit-scrollbar{display:none}
+  .sub>button{white-space:nowrap;flex:none}
+  #rankSort>button{font-size:13px;min-height:32px;padding:4px 11px}
+  .seas{font-size:11.5px;padding:6px 8px}
+}
+.feed>div.mute,.feed>.mute{display:block}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -636,6 +657,6 @@ body.shake .panes,body.shake header{animation:epShake .5s}
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.23.2"></script>
-<script type="module" src="net.js?v=0.23.2"></script>
+<script src="app.js?v=0.23.3"></script>
+<script type="module" src="net.js?v=0.23.3"></script>
 </body></html>
