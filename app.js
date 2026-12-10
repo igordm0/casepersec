@@ -1,6 +1,8 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.11.0';
+const VERSION='v0.12.0';
+// zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
+const RESET_ID='r1-2026-12-10';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -19,13 +21,13 @@ const BMUL=[1,1.25,1.6,2],SUR=[0,.25,.6,1],BMUL2=[1,1.5,2.5,4],TOK_MAX=1000;
 const boostKind=()=>{const cs=(typeof cur!=='undefined'&&cur!=null&&D)?D.cases[cur]:null,k=cs?(cs.kind||'case'):(typeof ckind!=='undefined'?ckind:'case');return k==='custom'?'none':k==='case'?'c':'o'};
 const boostLvl=()=>{const k=boostKind();return k==='none'?0:k==='c'?(S.bl|0):(S.bl2|0)};
 function odds(){const b=boostLvl();if(!b)return ODDS;const w=ODDS.map((o,t)=>o*(t>=2?BMUL[b]:1)),sum=w.reduce((a,c)=>a+c,0);return w.map(x=>Math.round(x/sum*10000)/100)}
-const KEY='casepersec-v2';
-const BASE={nick:'',money:5,cl:0,al:0,cr:0,inv:[],opened:0,clicks:0,best:null,uid:1,xp:0,lvl:1,ach:{},daily:{last:'',streak:0},last:0,st:{oCus:0,contracts:0,upgrades:0,bets:0,upW:0,upL:0,spent:0,knives:0,cov:0,dry:0,maxDry:0,dryC:0,maxDryC:0,crits:0,clkM:0,play:0,sold:0,casIn:0,casOut:0,crBest:0,bjH:0,bjW:0,bj21:0,jackW:0,rouG:0,oCase:0,oSt:0,oSv:0,oCol:0,stD:0,conK:0,misD:0,maxStreak:0},boost:{until:0,lvl:0},mis:null,got:{},cdone:{},jroom:0,unl:{},tok:0,bp:null,bl:0};
+const KEY='casepersec-v2';let G0reset=false;
+const BASE={nick:'',money:5,cl:0,al:0,cr:0,inv:[],opened:0,clicks:0,best:null,uid:1,xp:0,lvl:1,ach:{},daily:{last:'',streak:0},last:0,st:{oCus:0,contracts:0,upgrades:0,bets:0,upW:0,upL:0,spent:0,knives:0,cov:0,dry:0,maxDry:0,dryC:0,maxDryC:0,crits:0,clkM:0,play:0,sold:0,casIn:0,casOut:0,crBest:0,bjH:0,bjW:0,bj21:0,jackW:0,rouG:0,oCase:0,oSt:0,oSv:0,oCol:0,stD:0,conK:0,misD:0,maxStreak:0},boost:{until:0,lvl:0},mis:null,got:{},cdone:{},jroom:0,unl:{},tok:0,bp:null,bl:0,rid:RESET_ID};
 let D=null,COLL={},CANDS=[];
 let S=JSON.parse(JSON.stringify(BASE));
 const BAK='casepersec-bak';
 const loadRaw=()=>{for(const k of [KEY,BAK]){try{const raw=localStorage.getItem(k);if(raw){const o=JSON.parse(raw);if(o&&typeof o.money==='number')return o}}catch(e){}}return null};
-try{const o=loadRaw();if(o){S=Object.assign(S,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost)}}catch(e){}
+try{let o=loadRaw();if(o&&o.rid!==RESET_ID){o={nick:o.nick||'',rid:RESET_ID,rev:Date.now(),money:5};try{localStorage.removeItem(BAK)}catch(e){}G0reset=true}if(o){S=Object.assign(S,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost)}}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let lastBak=0,lastSave=0,prevCore='',wiping=false;
 const core=()=>{const o=Object.assign({},S);delete o.last;delete o.rev;return JSON.stringify(o)};
@@ -667,7 +669,7 @@ function renderFeed(){
 let lastInput=Date.now();document.addEventListener('pointerdown',()=>{lastInput=Date.now()},true);
 G.active=()=>Date.now()-lastInput<120000;
 G.login=null;G.synced=0;
-G.applyCloud=o=>{const n=JSON.parse(JSON.stringify(BASE));S=Object.assign(n,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost);
+G.applyCloud=o=>{if(!o||o.rid!==RESET_ID)o={nick:(o&&o.nick)||S.nick||'',rid:RESET_ID,rev:Date.now(),money:5};const n=JSON.parse(JSON.stringify(BASE));S=Object.assign(n,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost);
   prevCore=core();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   cur=null;conSel=[];upSel=[];jSel=[];$('caseView').hidden=true;$('caseList').hidden=false;
   renderTop();renderLvl();renderProf();renderRank();({inv:renderInv,work:renderWork,casino:renderJack})[pane]?.();$('m-nick').classList.toggle('on',!S.nick)};
@@ -836,6 +838,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),4,2);
   S.inv.forEach(i=>{S.got[i.n]=1});
   newMis();applyCustom();renderBoostBtn();
+  if(G0reset){save();msg('🔄','Nowy start!','Wszystkie postępy zostały wyzerowane – każdy zaczyna od zera z $5. Twoje konto i nick zostały. Powodzenia!')}
   renderCases();renderTop();({inv:renderInv,work:renderWork,casino:renderJack,rank:renderRank})[pane]?.();
 }).catch(()=>{$('cases').innerHTML='<div class="empty">Nie udało się wczytać skrzynek. Sprawdź internet i uruchom grę ponownie.</div>'});
 
