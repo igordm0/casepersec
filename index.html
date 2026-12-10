@@ -272,7 +272,7 @@ setInterval(()=>{const b=BOTS[Math.floor(Math.random()*BOTS.length)];const it=ro
 setInterval(save,5000);
 /* PWA: tryb offline + prawdziwe aktualizacje */
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const offer=w=>{const t=$('toast');t.textContent='⬆️ Dostępna aktualizacja – dotknij, aby odświeżyć';t.classList.add('on');clearTimeout(tt);
       t.onclick=()=>{t.onclick=null;save();w.postMessage('update')}};
     if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
@@ -286,7 +286,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 renderCases();renderTop();renderFeed();
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('#coin'))e.preventDefault();lastT=n},{passive:false});
-const dbg=()=>{$('dbg').textContent=`v0.1.4 · ekran ${screen.width}×${screen.height} · okno ${innerWidth}×${innerHeight} · dół ${$('sab').offsetHeight}px`};dbg();addEventListener('resize',dbg);
+const dbg=()=>{$('dbg').textContent=`v0.1.5 · ekran ${screen.width}×${screen.height} · okno ${innerWidth}×${innerHeight} · dół ${$('sab').offsetHeight}px`};dbg();addEventListener('resize',dbg);
 if(!S.nick)askNick();
 }
 </script>

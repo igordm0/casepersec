@@ -1,5 +1,5 @@
 // Przy każdej aktualizacji gry podbij numer wersji – telefony kumpli wtedy ją pobiorą.
-const VERSION = 'v0.1.4';
+const VERSION = 'v0.1.5';
 const CACHE = 'caserush-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -23,7 +23,7 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) // zawsze pytaj serwer o najnowszą wersję
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
