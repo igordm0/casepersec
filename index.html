@@ -24,7 +24,7 @@ body{background:radial-gradient(120% 60% at 50% 0,#1f2433 0,var(--bg) 60%) var(-
 h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-.scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+.scroller{position:fixed;inset:0 0 calc(-1 * var(--g,0px)) 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 .app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(max(4px,env(safe-area-inset-bottom) - 22px) + 84px)}
 .btn{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a0b06;font-weight:700;padding:10px 16px;box-shadow:0 3px 0 #a8301a}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8301a}
@@ -133,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-o
 </div></div>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0f1116ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 8px max(4px,calc(env(safe-area-inset-bottom) - 22px))}
+nav{position:fixed;left:0;right:0;bottom:calc(-1 * var(--g,0px));z-index:5;background:#0f1116ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:4px 8px var(--nb,max(4px,calc(env(safe-area-inset-bottom) - 22px)))}
 nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 nav button{background:none;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
 nav button i{font-style:normal;font-size:20px;line-height:1}
@@ -286,7 +286,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 renderCases();renderTop();renderFeed();
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('#coin'))e.preventDefault();lastT=n},{passive:false});
-const dbg=()=>{$('dbg').textContent=`v0.1.5 · ekran ${screen.width}×${screen.height} · okno ${innerWidth}×${innerHeight} · dół ${$('sab').offsetHeight}px`};dbg();addEventListener('resize',dbg);
+/* obejście błędu iOS 26: aplikacja z ekranu początkowego dostaje okno niższe niż ekran */
+const fixGap=()=>{const st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;const portrait=innerHeight>innerWidth;
+  const full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);let g=st?full-innerHeight:0;if(g<0||g>140)g=0;
+  const r=document.documentElement.style;r.setProperty('--g',g+'px');if(g>0)r.setProperty('--nb',(portrait?24:10)+'px');else r.removeProperty('--nb');
+  $('dbg').textContent=`v0.1.6 · ekran ${screen.width}×${screen.height} · okno ${innerWidth}×${innerHeight} · dół ${$('sab').offsetHeight}px · korekta ${g}px`};
+fixGap();addEventListener('resize',fixGap);addEventListener('orientationchange',()=>setTimeout(fixGap,300));
 if(!S.nick)askNick();
 }
 </script>
