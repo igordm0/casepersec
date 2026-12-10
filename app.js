@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.23.3';
+const VERSION='v0.24.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -50,7 +50,8 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 
 /* ===== ekonomia ===== */
 const mult=()=>1+0.02*(S.lvl-1);
-const perClick=()=>r2((0.05+S.cl*0.05)*mult());
+const cMult=()=>1+0.06*(S.lvl-1);
+const perClick=()=>r2((0.05+S.cl*0.05)*cMult());
 const perSec=()=>r2(S.al*0.08*mult());
 const critCh=()=>Math.min(.25,S.cr*.025),CRITX=5;
 const c1=()=>r2(2*1.55**S.cl),c2=()=>r2(4*1.6**S.al),c3=()=>S.cr>=10?Infinity:r2(12*2.5**S.cr);
@@ -115,15 +116,20 @@ let tt;function toast(m,ms=2200){const t=$('toast');t.onclick=null;t.textContent
 const mq=[];function msg(ico,t,b){mq.push([ico,t,b]);if(!$('m-msg').classList.contains('on'))nextMsg()}
 function nextMsg(){const m=mq.shift();if(!m){$('m-msg').classList.remove('on');return}$('msgIco').textContent=m[0];$('msgT').textContent=m[1];$('msgB').textContent=m[2];$('m-msg').classList.add('on')}
 $('msgOk').addEventListener('click',nextMsg);
-const need=l=>Math.round(75*l**1.45);
+const need=l=>Math.round(100*l**1.55);
 const RANKS=[['Silver I','S1','#9aa4b5'],['Silver II','S2','#9aa4b5'],['Silver III','S3','#a9b3c3'],['Silver IV','S4','#a9b3c3'],['Silver Elite','SE','#b8c2d2'],['Silver Elite Master','SEM','#c8d2e2'],
  ['Gold Nova I','GN1','#e8c25a'],['Gold Nova II','GN2','#e8c25a'],['Gold Nova III','GN3','#f0c860'],['Gold Nova Master','GNM','#f5d06a'],
  ['Master Guardian I','MG1','#6fb1ff'],['Master Guardian II','MG2','#6fb1ff'],['Master Guardian Elite','MGE','#7cc0ff'],['Distinguished Master Guardian','DMG','#8ecaff'],
  ['Legendary Eagle','LE','#b98cff'],['Legendary Eagle Master','LEM','#c69cff'],['Supreme Master First Class','SMFC','#ff6b6b'],['Global Elite','GE','#f0b93a']];
-const rankI=l=>Math.max(0,Math.min(17,Math.floor(((l|0)-1)/2)));
+const RK_T=[0,1,2,4,6,8,11,14,18,22,27,33,40,48,57,68,82,100];
+const rankI=cd=>{let i=0;for(let k=0;k<RK_T.length;k++)if((cd|0)>=RK_T[k])i=k;return i};
+const cdN=()=>Object.keys(S.cdone||{}).length;
+const myR=()=>rankI(cdN());
+const KN={case:'skrzynek',collection:'kolekcji',sticker:'kapsuł',souvenir:'pakietów pamiątkowych'};
+const cdK=k=>D?D.cases.filter(c=>c.kind!=='custom'&&kindOf(c)===k&&S.cdone[c.name]).length:0;
 const badge=(l,full)=>{const r=RANKS[rankI(l)];return `<span class="rk-b${rankI(l)===17?' ge':''}" style="--rkc:${r[2]}" title="${r[0]}">${full?r[0]:r[1]}</span>`};
-function addXp(n){S.xp+=Math.max(1,Math.round(n));if(D){bpCheck();const L0=bpLvl();S.bp.xp+=Math.max(1,Math.round(n));if(bpLvl()>L0){toast(`🎖️ Poziom karnetu ${bpLvl()}! Odbierz nagrody w Profilu`,2600);$('profDot').classList.add('on')}}while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);const oldR=rankI(S.lvl);S.lvl++;if(rankI(S.lvl)>oldR){const R=RANKS[rankI(S.lvl)];const nu=D?D.cases.filter(c=>c.lv===S.lvl).length:0;msg('🎖️',`Awans: ${R[0]}!`,(nu?`Odblokowano ${nu} nowe skrzynki/kapsuły! `:'')+(rankI(S.lvl)===17?'Global Elite – szczyt drabinki. Szacun!':`Następna ranga na poziomie ${rankI(S.lvl)*2+3}.`));if(pane==='cases')renderCases();if(rankI(S.lvl)>=10)announce(`🎖️ Awans na ${R[0]}`,Math.min(4,Math.floor(rankI(S.lvl)/4)),0)}const rew=r2((1+S.lvl*.8)*(S.lvl%5===0?3:1));addMoney(rew);msg('⭐',`Poziom ${S.lvl}!`,`Nagroda: ${fm(rew)}. Klik i auto-klikacz +2% za każdy poziom.${S.lvl%5===0?' Co 5 poziomów nagroda ×3!':''}`);if(S.lvl>=10)ach('lvl10')}renderLvl()}
-function renderLvl(){$('rankB').innerHTML=badge(S.lvl);$('lvlN').textContent=S.lvl;$('xpBar').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%'}
+function addXp(n){S.xp+=Math.max(1,Math.round(n));if(D){bpCheck();const L0=bpLvl();S.bp.xp+=Math.max(1,Math.round(n));if(bpLvl()>L0){toast(`🎖️ Poziom karnetu ${bpLvl()}! Odbierz nagrody w Profilu`,2600);$('profDot').classList.add('on')}}while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;const rew=r2((1+S.lvl*.8)*(S.lvl%5===0?3:1));addMoney(rew);msg('⭐',`Poziom ${S.lvl}!`,`Nagroda: ${fm(rew)}. Moneta daje teraz +${Math.round((cMult()-1)*100)}% za klik (+6% co poziom), auto-klikacz +${Math.round((mult()-1)*100)}%.${S.lvl%5===0?' Co 5 poziomów nagroda ×3!':''}`);if(S.lvl>=10)ach('lvl10')}renderLvl()}
+function renderLvl(){$('rankB').innerHTML=badge(cdN());$('lvlN').textContent=S.lvl;$('xpBar').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%'}
 function renderTop(){
   $('money').textContent=fm(S.money);$('rate').textContent=`+${fm(perSec())}/s · ${fm(perClick())}/klik`;
   $('u1').textContent=fm(c1());$('u1').disabled=S.money<c1();$('u1d').textContent=`Poz. ${S.cl} → ${fm(r2((0.1+S.cl*0.05)*mult()))}/klik`;
@@ -234,16 +240,16 @@ $('u3').addEventListener('click',()=>{if(c3()!==Infinity&&pay(c3())){S.cr++;rend
 /* ===== skrzynki ===== */
 let cur=null,spinning=false,cnt=1;
 let ckind='case';
-const unlocked=c=>S.lvl>=(c.lv||1);
+const unlocked=c=>!c.cn||cdK(kindOf(c))>=c.cn;
 function renderCases(){
-  $('pricesInfo').textContent=({case:`Ceny rynkowe ze Skinporta z ${new Date(D.updated).toLocaleDateString('pl-PL')}. Do skrzynki potrzebujesz klucza – zawsze ${fm(D.key)}. Nowe skrzynki odblokowujesz wraz z rangą.`,sticker:'Kapsuły z naklejkami otwierasz bez klucza. Naklejki nie mają stanu zużycia. Kolejne kapsuły odblokowujesz wraz z rangą.',souvenir:'Pakiety pamiątkowe z turniejów: bez klucza, każdy skin wypada jako Souvenir. Z każdej mapy jeden pakiet, najstarszy jaki istnieje. Cena liczona z wartości zawartości.',custom:'Skrzynki stworzone przez graczy. Cena liczy się sama: średnia wartość tego, co wypada (szansa × cena każdego skina) + 60%, min. $2. Otwierasz tylko po 1, bez XP, bez misji i bez osiągnięć – to zabawa, nie sposób na zarabianie. Możesz otwierać skrzynki znajomych i stworzyć własne.',collection:'Kolekcje map i operacji (Assault, Aztec, Militia…): skiny, których nie ma w żadnej skrzynce. Bez klucza, bez StatTrak™. Cena liczona z wartości zawartości.'})[ckind];
+  $('pricesInfo').textContent=({case:`Ceny rynkowe ze Skinporta z ${new Date(D.updated).toLocaleDateString('pl-PL')}. Do skrzynki potrzebujesz klucza – zawsze ${fm(D.key)}. Nowe skrzynki odblokowujesz, kompletując inne skrzynki (📚 w Misjach).`,sticker:'Kapsuły z naklejkami otwierasz bez klucza. Naklejki nie mają stanu zużycia. Kolejne kapsuły odblokowujesz, kompletując inne kapsuły.',souvenir:'Pakiety pamiątkowe z turniejów: bez klucza, każdy skin wypada jako Souvenir. Z każdej mapy jeden pakiet, najstarszy jaki istnieje. Cena liczona z wartości zawartości.',custom:'Skrzynki stworzone przez graczy. Cena liczy się sama: średnia wartość tego, co wypada (szansa × cena każdego skina) + 60%, min. $2. Otwierasz tylko po 1, bez XP, bez misji i bez osiągnięć – to zabawa, nie sposób na zarabianie. Możesz otwierać skrzynki znajomych i stworzyć własne.',collection:'Kolekcje map i operacji (Assault, Aztec, Militia…): skiny, których nie ma w żadnej skrzynce. Bez klucza, bez StatTrak™. Cena liczona z wartości zawartości.'})[ckind];
   if(ckind==='custom'){renderCustList();return}
-  const list=D.cases.map((c,i)=>({c,i})).filter(x=>kindOf(x.c)===ckind).sort((a,b)=>(a.c.lv-b.c.lv)||(a.c.price-b.c.price));
+  const list=D.cases.map((c,i)=>({c,i})).filter(x=>kindOf(x.c)===ckind).sort((a,b)=>((a.c.cn||0)-(b.c.cn||0))||(a.c.price-b.c.price));
   $('cases').innerHTML=list.map(({c,i})=>unlocked(c)?`<button class="case" data-ci="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><span>${fm(c.price)}</span><small class="mute" style="font-size:11px">${keyOf(c)?'+ 🔑 klucz '+fm(D.key):'bez klucza'}</small></button>`
-    :`<button class="case locked" data-lk="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><div class="lockb">🔒 ${badge(c.lv)}</div><span>poziom ${c.lv}</span></button>`).join('');
+    :`<button class="case locked" data-lk="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><div class="lockb">🔒 📚 ${cdK(kindOf(c))}/${c.cn}</div><span>skompletuj ${c.cn} ${KN[kindOf(c)]||''}</span></button>`).join('');
 }
 $('caseTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ckind=b.dataset.k;document.querySelectorAll('#caseTabs button').forEach(x=>x.classList.toggle('on',x===b));renderCases();renderBoostBtn()});
-$('cases').addEventListener('click',e=>{const l=e.target.closest('[data-lk]');if(l){const c=D.cases[+l.dataset.lk];toast(`🔒 Odblokujesz na poziomie ${c.lv} (${RANKS[rankI(c.lv)][0]})`,2600);return}const b=e.target.closest('[data-ci]');if(b)openView(+b.dataset.ci)});
+$('cases').addEventListener('click',e=>{const l=e.target.closest('[data-lk]');if(l){const c=D.cases[+l.dataset.lk];toast(`🔒 Skompletuj ${c.cn} ${KN[kindOf(c)]||'pojemników'} tego typu (masz ${cdK(kindOf(c))}) – kolekcje znajdziesz w Misjach`,3500);return}const b=e.target.closest('[data-ci]');if(b)openView(+b.dataset.ci)});
 function renderOdds(){if(cur==null)return;if(D.cases[cur].kind==='custom'){const cs=D.cases[cur];$('odds').innerHTML=`<span style="--rc:#ffd24a">⭐ Skrzynka gracza ${esc(cs.nick)}</span><span style="--rc:#3ddc84">Cena = średnia wartość dropu ${fm(cs.ev)} + 60%</span><span style="--rc:#8a93a6">${nf(cs.opens)} otwarć</span>`;return}const cs=D.cases[cur],od=oddsFor(cs),b=boostLvl(),cp=collProg(cs);$('odds').innerHTML=(b?`<span style="--rc:#ff8a3c">${kindOf(cs)==='case'?'🔥 Podkręcone!':'🍀 Szczęście ×'+String(BMUL2[b]).replace('.',',')}</span>`:'')+od.map(o=>`<span style="--rc:${RC[o.t]}">${RN[o.t]} ${o.p}%${b&&(kindOf(cs)==='case'?RK(o.t)>=4:od.indexOf(o)>=od.length-2)?' ↑':''}</span>`).join('')+(kindOf(cs)==='case'?'<span style="--rc:#cf6a32">StatTrak™ 10%</span>':kindOf(cs)==='souvenir'?'<span style="--rc:#ffd24a">Wszystko jako Souvenir</span>':'')+`<span style="--rc:#3ddc84">📚 Kolekcja ${cp.have}/${cp.total}</span>`}
 function openView(i){
   cur=i;const cs=D.cases[i];
@@ -816,12 +822,12 @@ function mkMis(pool,seed,n,frac,cash){const r=rng(hash(seed)),p=pool.slice(),out
   return out}
 const misSlot=()=>{const n=new Date();return dstr(n)+'-'+Math.floor(n.getHours()/2)};
 const misF=id=>['open','openSt','click','rou','upg','cwin','crash2'].includes(id)?misGM():Math.min(1.5,misGM());
-const misGM=()=>Math.min(2.5,1+(S.lvl-1)*.025+rankI(S.lvl)*.03);
+const misGM=()=>Math.min(2.5,1+(S.lvl-1)*.025+myR()*.03);
 function newMis(){if(!D)return;const t=misSlot(),w=weekId();let ch=false;if(!S.mis)S.mis={};
   if(S.mis.day!==t){S.mis.day=t;S.mis.d=mkMis(MP,'d'+t,3,.3,0);ch=true}
   if(S.mis.week!==w){S.mis.week=w;S.mis.w=mkMis(WP,'w'+w,1,1.5,0);ch=true}
-  (S.mis.d||[]).forEach(m=>{if(m.v!==5){m.v=5;const rb=1+rankI(S.lvl)*.04;m.cash=r2((4+S.lvl*1.1)*rb);m.xp=Math.round(need(S.lvl)*.18*rb);m.tok=0;if(m.id!=='sell'&&!m.gs){m.goal=Math.max(1,Math.round(m.goal*misF(m.id)));m.gs=1;m.prog=Math.min(m.prog,m.goal);m.done=m.done&&m.prog>=m.goal}ch=true}});
-  (S.mis.w||[]).forEach(m=>{if(m.v!==4){m.v=4;const rb=1+rankI(S.lvl)*.04;m.cash=r2((45+S.lvl*14)*rb);m.xp=Math.round(need(S.lvl)*1.8*rb);m.tok=0;if(m.id!=='sell'&&!m.gs){m.goal=Math.max(1,Math.round(m.goal*misF(m.id)));m.gs=1;m.prog=Math.min(m.prog,m.goal)}ch=true}});
+  (S.mis.d||[]).forEach(m=>{if(m.v!==5){m.v=5;const rb=1+myR()*.04;m.cash=r2((4+S.lvl*1.1)*rb);m.xp=Math.round(need(S.lvl)*.18*rb);m.tok=0;if(m.id!=='sell'&&!m.gs){m.goal=Math.max(1,Math.round(m.goal*misF(m.id)));m.gs=1;m.prog=Math.min(m.prog,m.goal);m.done=m.done&&m.prog>=m.goal}ch=true}});
+  (S.mis.w||[]).forEach(m=>{if(m.v!==4){m.v=4;const rb=1+myR()*.04;m.cash=r2((45+S.lvl*14)*rb);m.xp=Math.round(need(S.lvl)*1.8*rb);m.tok=0;if(m.id!=='sell'&&!m.gs){m.goal=Math.max(1,Math.round(m.goal*misF(m.id)));m.gs=1;m.prog=Math.min(m.prog,m.goal)}ch=true}});
   if(ch){save();if(pane==='mis')renderMis()}misDot()}
 function mis(id,amt=1){if(!S.mis||!S.mis.d)return;[...S.mis.d,...(S.mis.w||[])].forEach(m=>{if(m.id!==id||m.done)return;m.prog=Math.min(m.goal,m.prog+amt);
   if(m.prog>=m.goal){m.done=true;toast(`🎯 Misja wykonana: ${MTXT(m,S.mis.w.includes(m))} – odbierz w zakładce Misje`,3200);misDot()}});if(pane==='mis')renderMis()}
@@ -831,9 +837,9 @@ function misRow(m,k,week){const pct=Math.min(100,m.prog/m.goal*100),pg=m.id==='s
 function renderMis(){newMis();if(!S.mis||!S.mis.d){$('misDay').innerHTML='<div class="empty">Ładowanie…</div>';return}
   $('misDay').innerHTML=S.mis.d.map((m,k)=>misRow(m,k,false)).join('');$('misWeek').innerHTML=S.mis.w.map((m,k)=>misRow(m,k,true)).join('');
   const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate(),Math.floor(n.getHours()/2)*2+2),left=mid-n;$('misReset').textContent=`nowe za ${Math.floor(left/36e5)} h ${Math.floor(left%36e5/6e4)} min`;
-  const ri=rankI(S.lvl);$('misRank').innerHTML=`<div class="mute">Twoja ranga</div><div style="margin:4px 0">${badge(S.lvl,true)}</div><div class="xpbar" style="width:100%;height:8px"><i style="width:${Math.min(100,S.xp/need(S.lvl)*100)}%"></i></div><div class="mute" style="margin-top:4px">${ri<17?`${RANKS[ri+1][0]} na poziomie ${ri*2+3}`:'Masz Global Elite!'} · teraz poziom ${S.lvl}</div>`;
+  const ri=myR();$('misRank').innerHTML=`<div class="mute">Twoja ranga</div><div style="margin:4px 0">${badge(cdN(),true)}</div><div class="xpbar" style="width:100%;height:8px"><i style="width:${ri<17?Math.min(100,(cdN()-RK_T[ri])/(RK_T[ri+1]-RK_T[ri])*100):100}%"></i></div><div class="mute" style="margin-top:4px">${ri<17?`${RANKS[ri+1][0]} przy ${RK_T[ri+1]} skompletowanych (masz ${cdN()})`:'Masz Global Elite!'} · ranga rośnie za kompletowanie kolekcji</div>`;
   renderColl();misDot()}
-document.querySelector('#p-mis').addEventListener('click',e=>{const cc=e.target.closest('[data-cc]');if(cc){const cs=D.cases.find(c=>c.name===cc.dataset.cc);if(!cs||S.cdone[cs.name]||!collProg(cs).done)return;const rw=collRew(cs);S.cdone[cs.name]=Date.now();addMoney(rw.cash);addXp(rw.xp);S.tok=(S.tok|0)+rw.tok;
+document.querySelector('#p-mis').addEventListener('click',e=>{const cc=e.target.closest('[data-cc]');if(cc){const cs=D.cases.find(c=>c.name===cc.dataset.cc);if(!cs||S.cdone[cs.name]||!collProg(cs).done)return;const rw=collRew(cs);const r0=myR(),u0=D.cases.filter(unlocked).length;S.cdone[cs.name]=Date.now();setTimeout(()=>{const nu=D.cases.filter(unlocked).length-u0,r1=myR();if(r1>r0){const R=RANKS[r1];msg('🎖️',`Awans: ${R[0]}!`,`Masz ${cdN()} skompletowanych pojemników.`+(nu?` Odblokowano ${nu} nowych do otwierania!`:'')+(r1<17?` Następna ranga przy ${RK_T[r1+1]} skompletowanych.`:' Global Elite – szczyt drabinki!'));if(r1>=8)announce(`🎖️ Awans na ${R[0]}`,Math.min(4,Math.floor(r1/4)),0)}else if(nu)toast(`🔓 Odblokowano ${nu} nowe pojemniki do otwierania!`,3500);renderLvl();renderCases()},400);addMoney(rw.cash);addXp(rw.xp);S.tok=(S.tok|0)+rw.tok;
   let g;if(rw.gift==='kn')g=addInv(mkItem(rnd(cs.rare),null,Math.random()<.25));else{const top=Math.max(...cs.items.map(n=>RK(D.skins[n].r))),pool=cs.items.filter(n=>RK(D.skins[n].r)===top);g=addInv(mkItem(rnd(pool),null,false,kindOf(cs)==='souvenir'))}
   for(let k=0;k<16;k++)setTimeout(spark,k*70);announce(`📚 Skompletował ${cs.name} → ${fullName(g)}`,Math.max(3,g.r===4?4:3),g.v0);
   msg('📚',`Kolekcja ${cs.name} skompletowana!`,`Nagroda: ${fm(rw.cash)} + ${rw.xp} XP + ${fullName(g)} (${fm(g.v0)})!`);save();renderTop();renderMis();return}
@@ -906,14 +912,14 @@ G.setFeed=l=>{G.feed=l;renderFeed()};
 G.txMsg=(e,d)=>e&&(e.code==='resource-exhausted'||/exhaust|quota/i.test(e.message||''))?'⚠️ Serwer gry chwilowo przeciążony – spróbuj za chwilę':(e&&e.code==='unavailable'?'⚠️ Brak połączenia z serwerem':d);
 G.netErr=e=>{console.warn(e);$('net').textContent='⚪ Offline – ranking pokaże się po połączeniu z internetem'};
 let rSort='wk';
-const RSORT={wk:['🏁 Sezon (tydzień)',p=>p.wk===weekId()?(+p.ws||0):0,fm],worth:['Wartość konta',p=>p.worth,fm],o:['Skrzynki',p=>p.st?.o??p.opened??0,nf],kn:['★ noże',p=>p.st?.kn||0,nf],md:['Maks bez ★',p=>p.st?.md||0,nf],lvl:['Poziom',p=>+p.lvl||0,v=>'poz. '+v],ac:['Osiągnięcia',p=>p.st?.ac||0,nf],bv:['Najlepszy drop',p=>p.best||0,fm]};
+const RSORT={wk:['🏁 Sezon (tydzień)',p=>p.wk===weekId()?(+p.ws||0):0,fm],worth:['Wartość konta',p=>p.worth,fm],cd:['📚 Skompletowane',p=>p.st?.cd||0,v=>v+' 📚'],o:['Skrzynki',p=>p.st?.o??p.opened??0,nf],kn:['★ noże',p=>p.st?.kn||0,nf],md:['Maks bez ★',p=>p.st?.md||0,nf],lvl:['Poziom',p=>+p.lvl||0,v=>'poz. '+v],ac:['Osiągnięcia',p=>p.st?.ac||0,nf],bv:['Najlepszy drop',p=>p.best||0,fm]};
 let rankList=[];
 function renderRank(){
   const me=Object.assign({id:G.uid,nick:S.nick||'Ty',worth:worth(),lvl:S.lvl,opened:S.opened,best:S.best?S.best.v:0,bestName:S.best?S.best.name:'',st:myStats()},G.pub());
   $('rankInfo').innerHTML=rSort==='wk'?seasonInfo():'';
   const list=(G.rank||[]).filter(p=>p.id!==G.uid);list.push(me);const [,get,f]=RSORT[rSort];list.sort((a,b)=>get(b)-get(a));rankList=list;
   $('rankSort').innerHTML=Object.entries(RSORT).map(([k,[l]])=>`<button class="ghost${k===rSort?' on':''}" data-rs="${k}">${l}</button>`).join('');
-  $('rank').innerHTML=list.map((p,i)=>`<div class="rrow${p.id===G.uid?' me':''}" data-pi="${i}"><span class="pos">${i+1}</span><span>${medal(p)}${esc(p.nick)}${p.st&&p.st.ch?`<span class="chf" title="Anty-cheat: ${esc(p.st.cl||'')}">🚨${p.st.ch}</span>`:''}${p.lvl?badge(+p.lvl):''}${p.id===G.uid?' <span class="mute">(ty)</span>':''}</span><b>${f(get(p))}${rSort==='bv'&&(p.bestName||p.st?.bn)?`<small class="mute" style="display:block;font:400 11px system-ui;max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(p.st?.bn||p.bestName)}</small>`:''}</b></div>`).join('');
+  $('rank').innerHTML=list.map((p,i)=>`<div class="rrow${p.id===G.uid?' me':''}" data-pi="${i}"><span class="pos">${i+1}</span><span>${medal(p)}${esc(p.nick)}${p.st&&p.st.ch?`<span class="chf" title="Anty-cheat: ${esc(p.st.cl||'')}">🚨${p.st.ch}</span>`:''}${badge(p.st&&p.st.cd||0)}${p.id===G.uid?' <span class="mute">(ty)</span>':''}</span><b>${f(get(p))}${rSort==='bv'&&(p.bestName||p.st?.bn)?`<small class="mute" style="display:block;font:400 11px system-ui;max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(p.st?.bn||p.bestName)}</small>`:''}</b></div>`).join('');
 }
 
 /* ===== sezon tygodniowy ===== */
@@ -967,7 +973,7 @@ function renderHist(){const H=S.hist||[];$('histL').innerHTML=H.length?H.map(h=>
 $('sndBtn').textContent=SND_ON?'🔊':'🔇';$('sndBtn').addEventListener('click',()=>setSnd(!SND_ON));
 $('rankSort').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;rSort=b.dataset.rs;renderRank()});
 $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-pi]');if(!r)return;const p=rankList[+r.dataset.pi];if(!p)return;
-  $('plT').innerHTML=medal(p)+esc(p.nick)+(p.lvl?badge(+p.lvl,true):'');
+  $('plT').innerHTML=medal(p)+esc(p.nick)+badge(p.st&&p.st.cd||0,true)+(p.lvl?` <span class="mute" style="font-size:14px">poz. ${p.lvl}</span>`:'');
   $('plSub').innerHTML=`Wartość konta ${fm(p.worth)}`+(p.st&&p.st.ch?`<br><b style="color:#ff5a3c">🚨 Anty-cheat wykrył nieuczciwą grę ${p.st.ch}× – ostatnio: ${esc(p.st.cl||'?')}</b>`:'');
   $('plTop').innerHTML=plTopHTML(p);$('plAch').innerHTML=plAchHTML(p);
   $('plStats').innerHTML=p.st?statsHTML(p.st):'<p class="mute">Ten gracz nie ma jeszcze statystyk – pojawią się, gdy zagra w nowej wersji.</p>';
@@ -1088,7 +1094,7 @@ const FAM=[
 const ACHT=[];
 ACH.forEach(a=>{a[4]=r2(a[4]*2);a[5]=0});
 FAM.forEach(([k,ico,nm,desc,get,goals,base])=>goals.forEach((g,i)=>{const id=`t_${k}${i}`,rew=r2(base*1.5*Math.pow(2.2,i));ACH.push([id,ico,`${nm} ${ROM[i]}`,desc(g),rew,0]);ACHT.push({id,k,i,get,g})}));
-RANKS.forEach((r,i)=>{if(i){const id='rk'+i;ACH.push([id,'🎖️',r[0],`Zdobądź rangę ${r[0]}`,r2(10*Math.pow(1.5,i)),0]);ACHT.push({id,k:'rk',i,get:()=>rankI(S.lvl),g:i})}});
+RANKS.forEach((r,i)=>{if(i){const id='rk'+i;ACH.push([id,'🎖️',r[0],`Zdobądź rangę ${r[0]}`,r2(10*Math.pow(1.5,i)),0]);ACHT.push({id,k:'rk',i,get:()=>myR(),g:i})}});
 function ach(id,quiet){if(S.ach[id])return 0;const a=ACH.find(x=>x[0]===id);if(!a)return 0;S.ach[id]=Date.now();addMoney(a[4]);if(!quiet){toast(`🏆 ${a[2]} · +${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}`,3000);if(pane==='prof')renderProf()}return a[4]}
 function checkAch(){let n=0,sum=0,last=null;for(let pass=0;pass<2;pass++)for(const t of ACHT){if(S.ach[t.id])continue;let v=0;try{v=t.get()}catch(e){}if(v>=t.g){sum+=ach(t.id,true);n++;last=t.id}}
   if(!n)return;const a=ACH.find(x=>x[0]===last);toast(n===1?`🏆 ${a[2]} · +${fm(sum)}`:`🏆 ${n} nowych osiągnięć · +${fm(sum)}`,3200);renderTop();if(pane==='prof')renderProf();save()}
@@ -1129,9 +1135,9 @@ $('bpPrem').addEventListener('click',()=>{if(S.bp.prem)return;if(!pay(BP_PREM)){
 
 function daily(){const t=dstr(new Date()),y=dstr(new Date(Date.now()-864e5));return {avail:S.daily.last!==t,next:S.daily.last===y||S.daily.last===t?S.daily.streak+(S.daily.last===t?0:1):1}}
 function renderProf(){
-  $('pfNick').innerHTML=badge(S.lvl,true)+esc(S.nick||'Ty');$('pfLvl').textContent='Poziom '+S.lvl;$('pfXp').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%';
+  $('pfNick').innerHTML=badge(cdN(),true)+esc(S.nick||'Ty');$('pfLvl').textContent='Poziom '+S.lvl;$('pfXp').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%';
   $('pfXpT').textContent=`${S.xp} / ${need(S.lvl)} XP do poziomu ${S.lvl+1} · nagroda ${fm(r2((1+(S.lvl+1)*.8)*((S.lvl+1)%5===0?3:1)))}`;
-  $('pfBonus').textContent=(rankI(S.lvl)<17?`Następna ranga (${RANKS[rankI(S.lvl)+1][0]}) na poziomie ${rankI(S.lvl)*2+3}. `:'Masz Global Elite! ')+`Bonus poziomu: +${Math.round((mult()-1)*100)}% do kliku i auto-klikacza. XP zdobywasz za skrzynki, kontrakty, upgrade'y i kasyno.`;
+  $('pfBonus').textContent=(myR()<17?`Ranga = etap gry: następna (${RANKS[myR()+1][0]}) przy ${RK_T[myR()+1]} skompletowanych pojemnikach (masz ${cdN()}). `:'Masz Global Elite! ')+`Poziom wzmacnia monetę: +${Math.round((cMult()-1)*100)}% za klik, auto-klikacz +${Math.round((mult()-1)*100)}%. Nowe skrzynki odblokowujesz, kompletując inne tego samego typu.`;
   const d=daily();renderPass();
   $('achN').textContent=`${Object.keys(S.ach).filter(k=>ACH.some(a=>a[0]===k)).length}/${ACH.length}`;
   $('pfStats').innerHTML=statsHTML(myStats());
@@ -1162,7 +1168,7 @@ function offline(){if(!S.last)return;const dt=Math.min((Date.now()-S.last)/1000,
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;COLL={};D.cases.forEach((c,i)=>c.items.forEach(n=>(COLL[n]=COLL[n]||[]).push(i)));
   CANDS=[];for(const n in D.skins){const sk=D.skins[n];for(const w in sk.p)CANDS.push({n,w,v:sk.p[w],r:sk.r,st:false});if(sk.s)for(const w in sk.s)CANDS.push({n,w,v:sk.s[w],r:sk.r,st:true})}CANDS.sort((a,b)=>a.v-b.v);
-  const gate=(list,free,per)=>list.sort((a,b)=>a.price-b.price).forEach((c,i)=>{c.lv=i<free?1:Math.min(35,(Math.floor((i-free)/per)+1)*2+1)});
+  const gate=(list,free,per)=>list.sort((a,b)=>a.price-b.price).forEach((c,i)=>{c.cn=i<free?0:Math.floor((i-free)/per)+1;c.lv=1});
   D.cases.forEach(c=>{const k=kindOf(c);if(k==='souvenir'||k==='collection'){c.mk=c.price||0;c.ev=evOf(c);c.price=r2(Math.max(.25,c.ev*1.15))}});
   gate(D.cases.filter(c=>kindOf(c)==='collection'),4,3);
   gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),4,2);
