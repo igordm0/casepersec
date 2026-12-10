@@ -19,12 +19,13 @@
    LAYOUT: jedna kolumna max 520px, nagłówek z kasą, dolny pasek zakładek */
 :root{color-scheme:dark;--bg:#121419;--pan:#1b1f28;--pan2:#232836;--line:#2e3445;--ink:#f1f3f8;--mute:#8d95a8;--acc:#ff5a3c;--acc2:#ff8a3c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1f2433 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+body{background:radial-gradient(120% 60% at 50% 0,#1f2433 0,var(--bg) 60%) var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-.app{max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 92px)}
+.scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 92px)}
 .btn{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#1a0b06;font-weight:700;padding:10px 16px;box-shadow:0 3px 0 #a8301a}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8301a}
 .btn:disabled{filter:grayscale(1) brightness(.6);transform:none}
@@ -35,7 +36,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-o
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head><body>
-<div class="app">
+<div class="scroller"><div class="app">
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -128,7 +129,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-o
   <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
 </section>
 
-</div>
+</div></div>
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0f1116ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
