@@ -1,12 +1,17 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.13.0';
+const VERSION='v0.14.0';
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
 const RESET_ID='r1-2026-12-10';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
 const r2=x=>Math.round(x*100)/100;
+/* podpis zapisu – wykrywa ręczną edycję zapisu, kodu i danych z chmury */
+const _K=[99,112,115,45,52,55,120,113,33,107].map(c=>String.fromCharCode(c)).join('')+'|v1';
+const fnv=t=>{let a=2166136261,b=0x9747b28c;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a^=c;a=Math.imul(a,16777619);b^=c+i;b=Math.imul(b,0x5bd1e995);b^=b>>>13}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+const sigOf=o=>{const c=Object.assign({},o);delete c.last;delete c.rev;delete c.sig;return fnv(_K+JSON.stringify(c))};
+const SIG_REQ=Date.parse('2026-12-11T12:00:00+01:00');let loadCheat=null;
 const nf=n=>(+n||0).toLocaleString('pl-PL',{maximumFractionDigits:0});
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const RC=['#4b69ff','#8847ff','#d32ce6','#eb4b4b','#e4ae39','#b0c3d9','#5e98d9'];
@@ -27,14 +32,16 @@ let D=null,COLL={},CANDS=[];
 let S=JSON.parse(JSON.stringify(BASE));
 const BAK='casepersec-bak';
 const loadRaw=()=>{for(const k of [KEY,BAK]){try{const raw=localStorage.getItem(k);if(raw){const o=JSON.parse(raw);if(o&&typeof o.money==='number')return o}}catch(e){}}return null};
-try{let o=loadRaw();if(o&&o.rid!==RESET_ID){o={nick:o.nick||'',rid:RESET_ID,rev:Date.now(),money:5};try{localStorage.removeItem(BAK)}catch(e){}G0reset=true}if(o){S=Object.assign(S,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost)}}catch(e){}
+try{let o=loadRaw();if(o){let mk=null;try{mk=localStorage.getItem('casepersec-sg')}catch(e){}if(o.sig?o.sig!==sigOf(o):(mk&&o.rid===RESET_ID)){loadCheat='ręcznie edytowany zapis gry';let b=null;try{b=JSON.parse(localStorage.getItem(BAK)||'null')}catch(e){}o=(b&&b.sig&&b.sig===sigOf(b)&&b.rid===RESET_ID)?b:{nick:o.nick||'',rid:RESET_ID,money:5,cheat:o.cheat|0,cheatL:o.cheatL||''};o.rev=Date.now()}}if(o&&o.rid!==RESET_ID){o={nick:o.nick||'',rid:RESET_ID,rev:Date.now(),money:5};try{localStorage.removeItem(BAK)}catch(e){}G0reset=true}if(o){S=Object.assign(S,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost)}}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let lastBak=0,lastSave=0,prevCore='',wiping=false;
-const core=()=>{const o=Object.assign({},S);delete o.last;delete o.rev;return JSON.stringify(o)};
-prevCore=core();
-const save=()=>{if(wiping)return;S.last=Date.now();const c=core();if(c!==prevCore){S.rev=Date.now();prevCore=c}try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);lastSave=Date.now();if(Date.now()-lastBak>60000){localStorage.setItem(BAK,j);lastBak=Date.now()}}catch(e){}};
-const addMoney=v=>{S.money=r2(S.money+v)};
-const pay=v=>{v=r2(v);if(v<=0||S.money<v)return false;S.money=r2(S.money-v);return true};
+const core=()=>{const o=Object.assign({},S);delete o.last;delete o.rev;delete o.sig;return JSON.stringify(o)};
+prevCore=core();setTimeout(()=>{_M=S.money},0);
+const save=()=>{if(wiping)return;S.last=Date.now();const c=core();if(c!==prevCore){S.rev=Date.now();prevCore=c}chkM();S.sig=sigOf(S);try{const j=JSON.stringify(S);localStorage.setItem('casepersec-sg','1');localStorage.setItem(KEY,j);lastSave=Date.now();if(Date.now()-lastBak>60000){localStorage.setItem(BAK,j);lastBak=Date.now()}}catch(e){}};
+let _M=null;const syncM=()=>{_M=S.money};
+function chkM(){if(_M!=null&&Math.abs(S.money-_M)>.005){const d=S.money;S.money=_M;flag(`ręczna zmiana kasy (${fm(d)})`)}}
+const addMoney=v=>{chkM();S.money=r2(S.money+v);_M=S.money};
+const pay=v=>{chkM();v=r2(v);if(v<=0||S.money<v)return false;S.money=r2(S.money-v);_M=S.money;return true};
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 /* ===== ekonomia ===== */
@@ -141,15 +148,21 @@ document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{co
 
 /* ===== klikanie ===== */
 /* anty auto-clicker: limit 20 klików/s, wykrywanie zbyt równych odstępów i nieludzko długiego szybkiego klikania */
-const AC={t:[],until:0,strikes:0,fastSec:0,secStart:0,secN:0};
-function acBlock(why){AC.strikes++;const sec=Math.min(600,30*2**(AC.strikes-1));AC.until=Date.now()+sec*1000;AC.t=[];AC.fastSec=0;
+const AC={t:[],until:0,strikes:0,fastSec:0,secStart:0,secN:0,dn:0,dur:[],pos:null,same:0,moves:0,hid:0};
+document.addEventListener('pointermove',()=>{AC.moves++},{passive:true});
+$('coin').addEventListener('pointerup',e=>{if(!AC.dn)return;const d=performance.now()-AC.dn;AC.dn=0;AC.dur.push(d);if(AC.dur.length>30)AC.dur.shift();
+  if(AC.dur.length>=25){const m=AC.dur.reduce((a,c)=>a+c,0)/AC.dur.length,sd=Math.sqrt(AC.dur.reduce((a,c)=>a+(c-m)**2,0)/AC.dur.length);if(sd<1.2||m<4){AC.dur=[];acBlock('identyczne wciśnięcia – makro')}}});
+function acBlock(why){AC.strikes++;flag('auto-clicker: '+why);const sec=Math.min(600,30*2**(AC.strikes-1));AC.until=Date.now()+sec*1000;AC.t=[];AC.fastSec=0;
   toast(`🤖 Wykryto auto-clicker (${why}). Klikanie zablokowane na ${sec>=60?Math.round(sec/60)+' min':sec+' s'}.`,5000);$('coin').classList.add('locked');setTimeout(()=>$('coin').classList.remove('locked'),sec*1000)}
 function acOk(e){
-  if(!e.isTrusted)return false;const now=performance.now();if(Date.now()<AC.until){toast('🤖 Klikanie zablokowane – wyłącz auto-clicker',1500);return false}
+  if(!e.isTrusted){AC.fake=(AC.fake||0)+1;if(AC.fake===5)flag('sztuczne kliknięcia ze skryptu');return false}if(document.hidden){if(++AC.hid===10)acBlock('klikanie w ukrytej karcie');return false}const now=performance.now();AC.dn=now;
+  if(e.pointerType==='mouse'){const p=Math.round(e.clientX)+','+Math.round(e.clientY);if(p===AC.pos&&AC.moves===0)AC.same++;else AC.same=0;AC.pos=p;AC.moves=0}if(Date.now()<AC.until){toast('🤖 Klikanie zablokowane – wyłącz auto-clicker',1500);return false}
   const t=AC.t;t.push(now);if(t.length>40)t.shift();
   let inSec=0;for(let i=t.length-1;i>=0&&now-t[i]<1000;i--)inSec++;if(inSec>20)return false;
   if(t.length>=30){const iv=[];for(let i=1;i<t.length;i++)iv.push(t[i]-t[i-1]);const m=iv.reduce((a,c)=>a+c,0)/iv.length,sd=Math.sqrt(iv.reduce((a,c)=>a+(c-m)**2,0)/iv.length);
-    if(m<250&&sd<Math.max(3,m*.035)){acBlock('zbyt równe kliknięcia');return false}}
+    if(m<250&&sd<Math.max(3,m*.035)){acBlock('zbyt równe kliknięcia');return false}
+    const q=new Set(iv.map(x=>Math.round(x/2)));if(m<200&&q.size<=4){acBlock('powtarzalny rytm klikania');return false}}
+  if(AC.same>=120&&t.length>=30&&(now-t[t.length-30])<3000){AC.same=0;acBlock('ten sam piksel bez ruchu myszy');return false}
   if(now-AC.secStart>=1000){AC.fastSec=AC.secN>=12&&now-AC.secStart<2000?AC.fastSec+1:0;AC.secStart=now;AC.secN=0}AC.secN++;
   if(AC.fastSec>=60){acBlock('minuta klikania ponad 12/s');return false}
   return true}
@@ -586,7 +599,7 @@ function saveInfo(){$('saveInfo').textContent=`Gra zapisuje się sama co kilka s
 $('bkCopy').addEventListener('click',()=>{save();const c=exportCode();const done=()=>toast('📋 Kod zapisu skopiowany');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(done,()=>{$('bkIn').hidden=false;$('bkIn').value=c;$('bkIn').select();toast('Zaznacz i skopiuj kod z pola')});else{$('bkIn').hidden=false;$('bkIn').value=c;$('bkIn').select()}});
 $('bkLoad').addEventListener('click',()=>{const inp=$('bkIn');if(inp.hidden||!inp.value.trim().startsWith('CPS1:')){inp.hidden=false;inp.value='';inp.focus();toast('Wklej kod i dotknij „Wczytaj kod” jeszcze raz');return}
-  try{const o=JSON.parse(decodeURIComponent(escape(atob(inp.value.trim().slice(5)))));if(typeof o.money!=='number'||!Array.isArray(o.inv))throw 0;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(inp.value.trim().slice(5)))));if(typeof o.money!=='number'||!Array.isArray(o.inv))throw 0;if(!o.sig||o.sig!==sigOf(o)){flag('zmodyfikowany kod zapisu');toast('🚨 Ten kod został zmieniony ręcznie – odrzucony',3500);return}
     localStorage.setItem(BAK,JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(o));toast('✅ Wczytano zapis – uruchamiam ponownie');setTimeout(()=>location.reload(),800)}catch(e){toast('Ten kod jest nieprawidłowy')}});
 
 /* ===== kolekcje: zbierz wszystkie skiny z pojemnika ===== */
@@ -668,15 +681,23 @@ const STATDEF=[
  ['ct','Kontrakty',nf],['ck2','★ z kontraktów',nf],['uw','Upgrade udane',nf],['ua','Upgrade próby',nf],
  ['bt','Zakłady w kasynie',nf],['ci','Postawione w kasynie',fm],['co','Wygrane w kasynie',fm],['cb','Bilans kasyna',v=>(v>=0?'+':'')+fm(v)],['xb','Najwyższy crash',v=>'×'+(+v).toFixed(2)],
  ['oc','Otwarte skrzynki graczy',nf],['bh','Rozdania blackjacka',nf],['bb','Trafione blackjacki',nf],['jw','Wygrane jackpoty',nf],['rg','Zielone w ruletce',nf],
- ['uq','Różne skiny',nf],['cd','Ukończone kolekcje',nf],['mi','Wykonane misje',nf],['ms','Najdłuższa seria dni',nf],['ac','Osiągnięcia',nf],['pt','Czas gry',hm]];
+ ['uq','Różne skiny',nf],['cd','Ukończone kolekcje',nf],['mi','Wykonane misje',nf],['ms','Najdłuższa seria dni',nf],['ac','Osiągnięcia',nf],['pt','Czas gry',hm],['ch','🚨 Wykrycia anty-cheatu',nf]];
 function myStats(){const t=S.st;return {bn:S.best?String(S.best.name).slice(0,60):'',br:S.best&&S.best.r!=null?S.best.r:3,oc:t.oCus,o:S.opened,kn:t.knives,md:t.maxDry,dr:t.dry,cv:t.cov,mc:t.maxDryC,sd:t.stD,bv:S.best?S.best.v:0,sp:t.spent,so:t.sold,ck:S.clicks,cr:t.crits,cm:t.clkM,ct:t.contracts,ck2:t.conK,uw:t.upW,ua:t.upgrades,
-  bt:t.bets,ci:t.casIn,co:t.casOut,cb:r2(t.casOut-t.casIn),xb:t.crBest,bh:t.bjH,bb:t.bj21,jw:t.jackW,rg:t.rouG,uq:Object.keys(S.got).length,cd:Object.keys(S.cdone).length,mi:t.misD,ms:t.maxStreak,ac:Object.keys(S.ach).length,pt:Math.floor(t.play)}}
+  bt:t.bets,ci:t.casIn,co:t.casOut,cb:r2(t.casOut-t.casIn),xb:t.crBest,bh:t.bjH,bb:t.bj21,jw:t.jackW,rg:t.rouG,uq:Object.keys(S.got).length,cd:Object.keys(S.cdone).length,mi:t.misD,ms:t.maxStreak,ac:Object.keys(S.ach).length,pt:Math.floor(t.play),ch:S.cheat|0,cl:S.cheatL||''}}
 const statsHTML=st=>STATDEF.map(([k,l,f])=>k==='bv'?`<div class="sti wide" style="--rc:${RC[st&&st.br!=null?st.br:3]}"><span>${l}</span><b>${st&&st.bn?esc(st.bn):'—'}</b><em>${st&&st.bv?fm(st.bv):''}</em></div>`:`<div class="sti"><span>${l}</span><b>${st&&st[k]!=null?f(st[k]):'—'}</b></div>`).join('');
 
+/* ===== anty-cheat ===== */
+const CHEAT_SEEN={};
+function flag(r){S.cheat=(S.cheat||0)+1;S.cheatL=String(r).slice(0,40);
+  if(!CHEAT_SEEN[r]){CHEAT_SEEN[r]=1;try{announce(`🚨 Anty-cheat: ${r}`,0,0)}catch(e){}}
+  msg('🚨','Wykryto nieuczciwą grę',`Powód: ${r}. Każde wykrycie jest widoczne w rankingu dla wszystkich graczy (licznik: ${S.cheat}).`);
+  try{S.sig=sigOf(S);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(()=>{try{G.net&&G.net.push(true)}catch(e){}},500)}
+setInterval(chkM,1000);
+
 /* ===== ranking i feed ===== */
-const G=window.G={uid:null,rank:null,feed:null,net:null,S:()=>S,worth};
+const G=window.G={uid:null,rank:null,feed:null,net:null,S:()=>JSON.parse(JSON.stringify(S)),worth:()=>worth()};
 G.loadRev=S.rev||0;
-G.stats=myStats;G.D=()=>D;
+G.stats=myStats;
 G.setCustom=l=>{CUSTRAW=l||[];applyCustom()};
 const localFeed=[];
 function announce(name,r,v){const e={nick:S.nick||'Ty',name:String(name).slice(0,60),r:Math.max(0,Math.min(4,r|0)),v:r2(v)};if(G.net)G.net.drop(e);else{localFeed.unshift(e);localFeed.length=Math.min(localFeed.length,20);renderFeed()}}
@@ -690,12 +711,12 @@ function renderRank(){
   const me={id:G.uid,nick:S.nick||'Ty',worth:worth(),lvl:S.lvl,opened:S.opened,best:S.best?S.best.v:0,bestName:S.best?S.best.name:'',st:myStats()};
   const list=(G.rank||[]).filter(p=>p.id!==G.uid);list.push(me);const [,get,f]=RSORT[rSort];list.sort((a,b)=>get(b)-get(a));rankList=list;
   $('rankSort').innerHTML=Object.entries(RSORT).map(([k,[l]])=>`<button class="ghost${k===rSort?' on':''}" data-rs="${k}">${l}</button>`).join('');
-  $('rank').innerHTML=list.map((p,i)=>`<div class="rrow${p.id===G.uid?' me':''}" data-pi="${i}"><span class="pos">${i+1}</span><span>${esc(p.nick)}${p.lvl?badge(+p.lvl):''}${p.id===G.uid?' <span class="mute">(ty)</span>':''}</span><b>${f(get(p))}${rSort==='bv'&&(p.bestName||p.st?.bn)?`<small class="mute" style="display:block;font:400 11px system-ui;max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(p.st?.bn||p.bestName)}</small>`:''}</b></div>`).join('');
+  $('rank').innerHTML=list.map((p,i)=>`<div class="rrow${p.id===G.uid?' me':''}" data-pi="${i}"><span class="pos">${i+1}</span><span>${esc(p.nick)}${p.st&&p.st.ch?`<span class="chf" title="Anty-cheat: ${esc(p.st.cl||'')}">🚨${p.st.ch}</span>`:''}${p.lvl?badge(+p.lvl):''}${p.id===G.uid?' <span class="mute">(ty)</span>':''}</span><b>${f(get(p))}${rSort==='bv'&&(p.bestName||p.st?.bn)?`<small class="mute" style="display:block;font:400 11px system-ui;max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(p.st?.bn||p.bestName)}</small>`:''}</b></div>`).join('');
 }
 $('rankSort').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;rSort=b.dataset.rs;renderRank()});
 $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-pi]');if(!r)return;const p=rankList[+r.dataset.pi];if(!p)return;
   $('plT').innerHTML=esc(p.nick)+(p.lvl?badge(+p.lvl,true):'');
-  $('plSub').textContent=`Wartość konta ${fm(p.worth)}`;
+  $('plSub').innerHTML=`Wartość konta ${fm(p.worth)}`+(p.st&&p.st.ch?`<br><b style="color:#ff5a3c">🚨 Anty-cheat wykrył nieuczciwą grę ${p.st.ch}× – ostatnio: ${esc(p.st.cl||'?')}</b>`:'');
   $('plStats').innerHTML=p.st?statsHTML(p.st):'<p class="mute">Ten gracz nie ma jeszcze statystyk – pojawią się, gdy zagra w nowej wersji.</p>';
   $('m-player').classList.add('on')});
 $('plOk').addEventListener('click',()=>$('m-player').classList.remove('on'));
@@ -709,8 +730,8 @@ function renderFeed(){
 let lastInput=Date.now();document.addEventListener('pointerdown',()=>{lastInput=Date.now()},true);
 G.active=()=>Date.now()-lastInput<120000;
 G.login=null;G.synced=0;
-G.applyCloud=o=>{if(!o||o.rid!==RESET_ID)o={nick:(o&&o.nick)||S.nick||'',rid:RESET_ID,rev:Date.now(),money:5};const n=JSON.parse(JSON.stringify(BASE));S=Object.assign(n,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost);
-  prevCore=core();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+G.applyCloud=o=>{if(o&&o.rid===RESET_ID&&(o.sig?o.sig!==sigOf(o):Date.now()>SIG_REQ)){flag('podrobiony zapis w chmurze');return}if(!o||o.rid!==RESET_ID)o={nick:(o&&o.nick)||S.nick||'',rid:RESET_ID,rev:Date.now(),money:5};const n=JSON.parse(JSON.stringify(BASE));S=Object.assign(n,o);S.st=Object.assign({},BASE.st,o.st);S.daily=Object.assign({},BASE.daily,o.daily);S.ach=o.ach||{};S.boost=Object.assign({until:0,lvl:0},o.boost);
+  prevCore=core();syncM();S.sig=sigOf(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   cur=null;conSel=[];upSel=[];jSel=[];$('caseView').hidden=true;$('caseList').hidden=false;
   renderTop();renderLvl();renderProf();renderRank();({inv:renderInv,work:renderWork,casino:renderJack})[pane]?.();$('m-nick').classList.toggle('on',!S.nick)};
 G.syncInfo=m=>{G.synced=Date.now();if(m)toast(m,2600);if(pane==='prof')renderAcct()};
@@ -878,6 +899,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),4,2);
   S.inv.forEach(i=>{S.got[i.n]=1});
   newMis();applyCustom();renderBoostBtn();
+  if(loadCheat){const r=loadCheat;loadCheat=null;setTimeout(()=>flag(r),1500)}
   if(G0reset){save();msg('🔄','Nowy start!','Wszystkie postępy zostały wyzerowane – każdy zaczyna od zera z $5. Twoje konto i nick zostały. Powodzenia!')}
   renderCases();renderTop();({inv:renderInv,work:renderWork,casino:renderJack,rank:renderRank})[pane]?.();
 }).catch(()=>{$('cases').innerHTML='<div class="empty">Nie udało się wczytać skrzynek. Sprawdź internet i uruchom grę ponownie.</div>'});
