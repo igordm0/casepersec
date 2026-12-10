@@ -14,7 +14,10 @@ const getJSON = async (url, opts) => {
   return r.json();
 };
 
-const [crates, skins] = await Promise.all([getJSON(`${API}/crates.json`), getJSON(`${API}/skins.json`)]);
+const [crates, skins, stickers] = await Promise.all([getJSON(`${API}/crates.json`), getJSON(`${API}/skins.json`), getJSON(`${API}/stickers.json`)]);
+const stickerById = new Map(stickers.map(s => [s.id, s]));
+const STIER = { 'High Grade': 0, 'Remarkable': 1, 'Exotic': 2, 'Extraordinary': 3 };
+const MAX_CAPSULES = 24;
 
 let market;
 if (process.env.PRICES_FILE) market = JSON.parse(readFileSync(process.env.PRICES_FILE, 'utf8')); // test lokalny
@@ -68,6 +71,26 @@ for (const c of crates) {
   const items = c.contains.map(i => addSkin(i, false));
   const rare = (c.contains_rare || []).map(i => addSkin(i, true));
   out.cases.push({ name: c.name, img: c.image, price: cp, date: c.first_sale_date, items, rare: [...new Set(rare)] });
+}
+// Kapsuły z naklejkami – bez klucza, naklejki bez stanu zużycia
+const caps = crates.filter(c => c.type === 'Sticker Capsule' && c.contains?.length && price.get(c.market_hash_name || c.name))
+  .sort((a, b) => (b.first_sale_date || '').localeCompare(a.first_sale_date || ''));
+let nCaps = 0;
+for (const c of caps) {
+  if (nCaps >= MAX_CAPSULES) break;
+  const items = [];
+  for (const i of c.contains) {
+    const st = stickerById.get(i.id);
+    const name = st?.market_hash_name || st?.name || (i.name.startsWith('Sticker | ') ? i.name : 'Sticker | ' + i.name);
+    const v = price.get(name);
+    const tier = STIER[i.rarity?.name];
+    if (!v || tier == null) continue;
+    if (!out.skins[name]) out.skins[name] = { r: tier, img: i.image || st?.image || '', min: 0, max: 0, st: 0, nw: 1, k: 'st', p: { V: v } };
+    items.push(name);
+  }
+  if (items.length < 4) continue;
+  out.cases.push({ name: c.name, img: c.image, price: price.get(c.market_hash_name || c.name), date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'sticker', key: 0 });
+  nCaps++;
 }
 out.cases.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
