@@ -6,7 +6,9 @@ import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 const API = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en';
 const KEY_PRICE = 2.49; // cena klucza w sklepie Steam (USD)
 const WEARS = [['FN', 'Factory New'], ['MW', 'Minimal Wear'], ['FT', 'Field-Tested'], ['WW', 'Well-Worn'], ['BS', 'Battle-Scarred']];
-const TIER = { 'Mil-Spec Grade': 0, 'Restricted': 1, 'Classified': 2, 'Covert': 3 };
+const TIER = { 'Mil-Spec Grade': 0, 'Restricted': 1, 'Classified': 2, 'Covert': 3, 'Consumer Grade': 5, 'Industrial Grade': 6 };
+const CDN = 'https://community.akamai.steamstatic.com/economy/image/';
+const shortImg = u => (u || '').startsWith(CDN) ? u.slice(CDN.length) : (u || '');
 
 const getJSON = async (url, opts) => {
   const r = await fetch(url, opts);
@@ -17,7 +19,7 @@ const getJSON = async (url, opts) => {
 const [crates, skins, stickers] = await Promise.all([getJSON(`${API}/crates.json`), getJSON(`${API}/skins.json`), getJSON(`${API}/stickers.json`)]);
 const stickerById = new Map(stickers.map(s => [s.id, s]));
 const STIER = { 'High Grade': 0, 'Remarkable': 1, 'Exotic': 2, 'Extraordinary': 3 };
-const MAX_CAPSULES = 24;
+const MAX_CAPSULES = 70, MAX_SOUVENIRS = 36;
 
 let market;
 if (process.env.PRICES_FILE) market = JSON.parse(readFileSync(process.env.PRICES_FILE, 'utf8')); // test lokalny
@@ -30,12 +32,12 @@ for (const m of market) {
 }
 const skinById = new Map(skins.map(s => [s.id, s]));
 
-const out = { updated: new Date().toISOString(), currency: 'USD', key: KEY_PRICE, cases: [], skins: {} };
+const out = { updated: new Date().toISOString(), currency: 'USD', key: KEY_PRICE, cdn: CDN, cases: [], skins: {} };
 
-function addSkin(ref, rare) {
+function addSkin(ref, rare, souv) {
   const s = skinById.get(ref.id);
   const name = ref.name;
-  if (out.skins[name]) return name;
+  if (out.skins[name]) { if (souv && !out.skins[name].v) addSouv(name, s); return name; }
   const tier = rare ? 4 : TIER[ref.rarity?.name] ?? 0;
   const wears = s?.wears?.length ? s.wears.map(w => WEARS.find(x => x[1] === w.name)?.[0]).filter(Boolean) : [];
   const st = !!s?.stattrak;
@@ -56,12 +58,18 @@ function addSkin(ref, rare) {
   }
   out.skins[name] = {
     r: tier,
-    img: ref.image || s?.image || '',
+    img: shortImg(ref.image || s?.image),
     min: s?.min_float ?? 0, max: s?.max_float ?? 1,
     st: st ? 1 : 0,
     p, ...(Object.keys(ps).length ? { s: ps } : {})
   };
+  if (souv) addSouv(name, s);
   return name;
+}
+function addSouv(name, s) {
+  const pv = {};
+  for (const [k, full] of WEARS) { const v = price.get(`Souvenir ${name} (${full})`); if (v) pv[k] = v; }
+  if (Object.keys(pv).length) out.skins[name].v = pv;
 }
 
 for (const c of crates) {
@@ -70,7 +78,7 @@ for (const c of crates) {
   if (!cp) continue; // bez ceny skrzynki nie da się jej sensownie wycenić
   const items = c.contains.map(i => addSkin(i, false));
   const rare = (c.contains_rare || []).map(i => addSkin(i, true));
-  out.cases.push({ name: c.name, img: c.image, price: cp, date: c.first_sale_date, items, rare: [...new Set(rare)] });
+  out.cases.push({ name: c.name, img: shortImg(c.image), price: cp, date: c.first_sale_date, items, rare: [...new Set(rare)] });
 }
 // Kapsuły z naklejkami – bez klucza, naklejki bez stanu zużycia
 const caps = crates.filter(c => c.type === 'Sticker Capsule' && c.contains?.length && price.get(c.market_hash_name || c.name))
@@ -85,14 +93,26 @@ for (const c of caps) {
     const v = price.get(name);
     const tier = STIER[i.rarity?.name];
     if (!v || tier == null) continue;
-    if (!out.skins[name]) out.skins[name] = { r: tier, img: i.image || st?.image || '', min: 0, max: 0, st: 0, nw: 1, k: 'st', p: { V: v } };
+    if (!out.skins[name]) out.skins[name] = { r: tier, img: shortImg(i.image || st?.image), min: 0, max: 0, st: 0, nw: 1, k: 'st', p: { V: v } };
     items.push(name);
   }
   if (items.length < 4) continue;
-  out.cases.push({ name: c.name, img: c.image, price: price.get(c.market_hash_name || c.name), date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'sticker', key: 0 });
+  out.cases.push({ name: c.name, img: shortImg(c.image), price: price.get(c.market_hash_name || c.name), date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'sticker', key: 0 });
   nCaps++;
 }
+// Pakiety pamiątkowe (Souvenir) – kolekcje map, bez klucza, skiny z dopiskiem Souvenir
+let nSouv = 0;
+for (const c of crates.filter(c => c.type === 'Souvenir').reverse()) {
+  if (nSouv >= MAX_SOUVENIRS) break;
+  const cp = price.get(c.market_hash_name || c.name);
+  if (!cp || !c.contains?.length) continue;
+  const items = c.contains.filter(i => TIER[i.rarity?.name] != null).map(i => addSkin(i, false, true)).filter(n => out.skins[n].v);
+  if (items.length < 5) continue;
+  out.cases.push({ name: c.name, img: shortImg(c.image), price: cp, date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'souvenir', key: 0 });
+  nSouv++;
+}
 out.cases.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+out.tv = 2;
 
 const json = JSON.stringify(out);
 if (out.cases.length < 10) throw new Error(`Za mało skrzynek z cenami (${out.cases.length}) – nie nadpisuję danych`);
