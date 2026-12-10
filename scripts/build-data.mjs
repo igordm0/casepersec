@@ -113,17 +113,23 @@ for (const c of caps) {
   out.cases.push({ name: c.name, img: shortImg(c.image), price: price.get(c.market_hash_name || c.name), date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'sticker', key: 0 });
   nCaps++;
 }
-// Pakiety pamiątkowe (Souvenir) – kolekcje map, bez klucza, skiny z dopiskiem Souvenir
+// Pakiety pamiątkowe (Souvenir) – po jednym na mapę (kolekcję), zawsze najstarszy dostępny z ceną
+const souvColl = c => { const cnt = {}; for (const i of c.contains || []) for (const col of skinById.get(i.id)?.collections || []) cnt[col.name] = (cnt[col.name] || 0) + 1;
+  return Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0]; };
+const souvMaps = new Set();
 let nSouv = 0;
-for (const c of crates.filter(c => c.type === 'Souvenir').reverse()) {
-  if (nSouv >= MAX_SOUVENIRS) break;
+for (const c of crates.filter(c => c.type === 'Souvenir')) { // kolejność API = chronologiczna (od najstarszych)
+  const map = souvColl(c);
+  if (!map || souvMaps.has(map)) continue;
   const cp = price.get(c.market_hash_name || c.name);
   if (!cp || !c.contains?.length) continue;
   const items = c.contains.filter(i => TIER[i.rarity?.name] != null).map(i => addSkin(i, false, true)).filter(n => out.skins[n].v);
   if (items.length < 5) continue;
-  out.cases.push({ name: c.name, img: shortImg(c.image), price: cp, date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'souvenir', key: 0 });
+  souvMaps.add(map);
+  out.cases.push({ name: c.name, img: shortImg(c.image), price: cp, date: c.first_sale_date, items: [...new Set(items)], rare: [], kind: 'souvenir', key: 0, map: map.replace(/^The | Collection$/g, '') });
   nSouv++;
 }
+console.log(`Pamiątki: ${nSouv} map`);
 out.cases.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 out.tv = 2;
 
