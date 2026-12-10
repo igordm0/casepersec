@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.6.0';
+const VERSION='v0.6.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+(+n||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -563,7 +563,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   D=d;COLL={};D.cases.forEach((c,i)=>c.items.forEach(n=>(COLL[n]=COLL[n]||[]).push(i)));
   CANDS=[];for(const n in D.skins){const sk=D.skins[n];for(const w in sk.p)CANDS.push({n,w,v:sk.p[w],r:sk.r,st:false});if(sk.s)for(const w in sk.s)CANDS.push({n,w,v:sk.s[w],r:sk.r,st:true})}CANDS.sort((a,b)=>a.v-b.v);
   const gate=(list,free,per)=>list.sort((a,b)=>a.price-b.price).forEach((c,i)=>{c.lv=i<free?1:Math.min(35,(Math.floor((i-free)/per)+1)*2+1)});
-  gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),3,2);
+  gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),4,8);
   S.inv.forEach(i=>{S.got[i.n]=1});
   newMis();
   renderCases();renderTop();({inv:renderInv,work:renderWork,casino:renderJack,rank:renderRank})[pane]?.();
