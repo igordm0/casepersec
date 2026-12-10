@@ -25,11 +25,24 @@ let market;
 if (process.env.PRICES_FILE) market = JSON.parse(readFileSync(process.env.PRICES_FILE, 'utf8')); // test lokalny
 else market = await getJSON('https://api.skinport.com/v1/items?app_id=730&currency=USD&tradable=0', { headers: { 'Accept-Encoding': 'br' } });
 
+// Ceny: najpierw prawdziwe transakcje (mediana sprzedaży 30 → 90 → 7 dni),
+// potem najtańsza oferta, a dopiero na końcu „sugerowana” cena Skinporta (bywa zawyżona przy rzadkich przedmiotach).
+let sales = [];
+if (!process.env.PRICES_FILE) {
+  try { sales = await getJSON('https://api.skinport.com/v1/sales/history?app_id=730&currency=USD', { headers: { 'Accept-Encoding': 'br' } }); }
+  catch (e) { console.warn('Historia sprzedaży niedostępna:', e.message); }
+}
+const sold = new Map();
+for (const h of sales) for (const q of [h.last_30_days, h.last_90_days, h.last_7_days]) if (q && q.volume > 0 && q.median) { sold.set(h.market_hash_name, q.median); break; }
 const price = new Map();
+let fromSales = 0;
 for (const m of market) {
-  const p = m.suggested_price ?? m.median_price ?? m.min_price;
+  let p = sold.get(m.market_hash_name);
+  if (p) fromSales++;
+  else p = (m.min_price && m.suggested_price) ? Math.min(m.min_price, m.suggested_price) : (m.min_price ?? m.suggested_price ?? m.median_price);
   if (p) price.set(m.market_hash_name, Math.round(p * 100) / 100);
 }
+console.log(`Ceny z transakcji: ${fromSales}, z ofert: ${price.size - fromSales}`);
 const skinById = new Map(skins.map(s => [s.id, s]));
 
 const out = { updated: new Date().toISOString(), currency: 'USD', key: KEY_PRICE, cdn: CDN, cases: [], skins: {} };
@@ -114,6 +127,19 @@ for (const c of crates.filter(c => c.type === 'Souvenir').reverse()) {
 out.cases.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 out.tv = 2;
 
+// Zabezpieczenia przed absurdalnymi cenami:
+// gorszy stan zużycia nie może być wart >30% więcej niż najbliższy lepszy, a StatTrak™ max 3× zwykła wersja.
+const WK = WEARS.map(w => w[0]);
+let fixed = 0;
+for (const sk of Object.values(out.skins)) {
+  for (const t of [sk.p, sk.s, sk.v]) {
+    if (!t) continue;
+    let best = null;
+    for (const k of WK) { if (t[k] == null) continue; if (best != null && t[k] > best * 1.3) { t[k] = Math.round(best * 1.3 * 100) / 100; fixed++; } best = t[k]; }
+  }
+  if (sk.s) for (const k in sk.s) if (sk.p[k] && sk.s[k] > sk.p[k] * 3) { sk.s[k] = Math.round(sk.p[k] * 3 * 100) / 100; fixed++; }
+}
+console.log(`Poprawione podejrzane ceny: ${fixed}`);
 const json = JSON.stringify(out);
 if (out.cases.length < 10) throw new Error(`Za mało skrzynek z cenami (${out.cases.length}) – nie nadpisuję danych`);
 writeFileSync('data.json', json);
