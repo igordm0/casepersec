@@ -211,7 +211,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
         <div class="grid" id="upInv" style="max-height:210px;overflow:auto;margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px">
         <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span></div></div></div>
-        <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="80" step="1" value="50" style="flex:1;accent-color:#ff5a3c"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
+        <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="75" step="1" value="50" style="flex:1;accent-color:#ff5a3c"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
         <div class="quick" id="upPre"><button data-p="75">75%</button><button data-p="50">50%</button><button data-p="30">30%</button><button data-p="15">15%</button><button data-p="5">5%</button><button data-p="2">2%</button><button data-p="1">1%</button></div>
         <div class="row2" style="justify-content:space-between"><input id="upSearch" placeholder="Szukaj celu…" style="flex:1"><button class="btn green" id="upGo">Upgrade</button></div>
         <div class="tlist" id="upTargets"></div>
@@ -589,6 +589,6 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.20.1"></script>
-<script type="module" src="net.js?v=0.20.1"></script>
+<script src="app.js?v=0.21.0"></script>
+<script type="module" src="net.js?v=0.21.0"></script>
 </body></html>

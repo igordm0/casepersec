@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.20.1';
+const VERSION='v0.21.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -47,11 +47,11 @@ const pay=v=>{chkM();v=r2(v);if(v<=0||S.money<v)return false;S.money=r2(S.money-
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 /* ===== ekonomia ===== */
-const mult=()=>1+0.03*(S.lvl-1);
+const mult=()=>1+0.02*(S.lvl-1);
 const perClick=()=>r2((0.05+S.cl*0.05)*mult());
 const perSec=()=>r2(S.al*0.08*mult());
 const critCh=()=>Math.min(.25,S.cr*.025),CRITX=5;
-const c1=()=>r2(1.5*1.45**S.cl),c2=()=>r2(3*1.5**S.al),c3=()=>S.cr>=10?Infinity:r2(8*2.3**S.cr);
+const c1=()=>r2(2*1.55**S.cl),c2=()=>r2(4*1.6**S.al),c3=()=>S.cr>=10?Infinity:r2(12*2.5**S.cr);
 
 /* ===== skiny ===== */
 const vanilla=n=>n.startsWith('★')&&!n.includes(' | ');
@@ -120,7 +120,7 @@ const RANKS=[['Silver I','S1','#9aa4b5'],['Silver II','S2','#9aa4b5'],['Silver I
  ['Legendary Eagle','LE','#b98cff'],['Legendary Eagle Master','LEM','#c69cff'],['Supreme Master First Class','SMFC','#ff6b6b'],['Global Elite','GE','#f0b93a']];
 const rankI=l=>Math.max(0,Math.min(17,Math.floor(((l|0)-1)/2)));
 const badge=(l,full)=>{const r=RANKS[rankI(l)];return `<span class="rk-b${rankI(l)===17?' ge':''}" style="--rkc:${r[2]}" title="${r[0]}">${full?r[0]:r[1]}</span>`};
-function addXp(n){S.xp+=Math.max(1,Math.round(n));if(D){bpCheck();const L0=bpLvl();S.bp.xp+=Math.max(1,Math.round(n));if(bpLvl()>L0){toast(`🎖️ Poziom karnetu ${bpLvl()}! Odbierz nagrody w Profilu`,2600);$('profDot').classList.add('on')}}while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);const oldR=rankI(S.lvl);S.lvl++;if(rankI(S.lvl)>oldR){const R=RANKS[rankI(S.lvl)];const nu=D?D.cases.filter(c=>c.lv===S.lvl).length:0;msg('🎖️',`Awans: ${R[0]}!`,(nu?`Odblokowano ${nu} nowe skrzynki/kapsuły! `:'')+(rankI(S.lvl)===17?'Global Elite – szczyt drabinki. Szacun!':`Następna ranga na poziomie ${rankI(S.lvl)*2+3}.`));if(pane==='cases')renderCases();if(rankI(S.lvl)>=10)announce(`🎖️ Awans na ${R[0]}`,Math.min(4,Math.floor(rankI(S.lvl)/4)),0)}const rew=r2((1+S.lvl*.8)*(S.lvl%5===0?3:1));addMoney(rew);msg('⭐',`Poziom ${S.lvl}!`,`Nagroda: ${fm(rew)}. Klik i auto-klikacz +3% za każdy poziom.${S.lvl%5===0?' Co 5 poziomów nagroda ×3!':''}`);if(S.lvl>=10)ach('lvl10')}renderLvl()}
+function addXp(n){S.xp+=Math.max(1,Math.round(n));if(D){bpCheck();const L0=bpLvl();S.bp.xp+=Math.max(1,Math.round(n));if(bpLvl()>L0){toast(`🎖️ Poziom karnetu ${bpLvl()}! Odbierz nagrody w Profilu`,2600);$('profDot').classList.add('on')}}while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);const oldR=rankI(S.lvl);S.lvl++;if(rankI(S.lvl)>oldR){const R=RANKS[rankI(S.lvl)];const nu=D?D.cases.filter(c=>c.lv===S.lvl).length:0;msg('🎖️',`Awans: ${R[0]}!`,(nu?`Odblokowano ${nu} nowe skrzynki/kapsuły! `:'')+(rankI(S.lvl)===17?'Global Elite – szczyt drabinki. Szacun!':`Następna ranga na poziomie ${rankI(S.lvl)*2+3}.`));if(pane==='cases')renderCases();if(rankI(S.lvl)>=10)announce(`🎖️ Awans na ${R[0]}`,Math.min(4,Math.floor(rankI(S.lvl)/4)),0)}const rew=r2((1+S.lvl*.8)*(S.lvl%5===0?3:1));addMoney(rew);msg('⭐',`Poziom ${S.lvl}!`,`Nagroda: ${fm(rew)}. Klik i auto-klikacz +2% za każdy poziom.${S.lvl%5===0?' Co 5 poziomów nagroda ×3!':''}`);if(S.lvl>=10)ach('lvl10')}renderLvl()}
 function renderLvl(){$('rankB').innerHTML=badge(S.lvl);$('lvlN').textContent=S.lvl;$('xpBar').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%'}
 function renderTop(){
   $('money').textContent=fm(S.money);$('rate').textContent=`+${fm(perSec())}/s · ${fm(perClick())}/klik`;
@@ -376,7 +376,7 @@ $('conGo').addEventListener('click',()=>{
 /* ===== warsztat: upgrader ===== */
 let upSel=[],upTarget=null,upBusy=false,needleDeg=0;
 const upV=()=>upSel.reduce((a,id)=>{const i=S.inv.find(x=>x.id===id);return a+(i?priceOf(i):0)},0);
-const upChance=()=>upTarget&&upV()>0?Math.min(.8,upV()/upTarget.v*.92):0;
+const upChance=()=>upTarget&&upV()>0?Math.min(.75,upV()/upTarget.v*.88):0;
 function renderUpg(){
   const ids=new Set(S.inv.map(i=>i.id));upSel=upSel.filter(id=>ids.has(id));
   const V=upV();$('upVal').textContent=fm(V);
@@ -386,14 +386,14 @@ function renderUpg(){
 }
 let upWant=50,upAuto=true;
 function renderTargets(){
-  const V=upV(),q=$('upSearch').value.trim().toLowerCase(),T=V*.92/(upWant/100);
-  $('upRange').value=upWant;$('upMul').textContent=V>0?'×'+(T/V).toFixed(2).replace('.',','):'×'+(0.92/(upWant/100)).toFixed(2).replace('.',',');
+  const V=upV(),q=$('upSearch').value.trim().toLowerCase(),T=V*.88/(upWant/100);
+  $('upRange').value=upWant;$('upMul').textContent=V>0?'×'+(T/V).toFixed(2).replace('.',','):'×'+(0.88/(upWant/100)).toFixed(2).replace('.',',');
   document.querySelectorAll('#upPre [data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p===upWant));
   let list=[];
   if(V>0){list=CANDS.filter(c=>c.v>V*1.02&&(!q||c.n.toLowerCase().includes(q))).map(c=>({c,d:Math.abs(Math.log(c.v/T))})).sort((a,b)=>a.d-b.d).slice(0,60);
     if(upAuto||!upTarget||upTarget.v<=V*1.02)upTarget=list[0]?list[0].c:null;list=list.map(x=>x.c).sort((a,b)=>a.v-b.v)}
   else upTarget=null;
-  $('upTargets').innerHTML=V>0?(list.length?list.map(c=>`<button data-k="${CANDS.indexOf(c)}" class="${upTarget===c?'on':''}" style="--rc:${RC[c.r]}"><img src="${esc(imgOf(c.n))}" alt="" loading="lazy" ${IMGERR}><span>${c.st?'<span class="st">ST</span> ':''}${esc(c.n)}${c.w!=='V'?' ('+c.w+')':''}</span><b>${fm(c.v)} · ${(Math.min(.8,V/c.v*.92)*100).toFixed(c.v>V*9?1:0)}%</b></button>`).join(''):'<span class="mute">Brak pasujących celów.</span>'):'<span class="mute">Najpierw wybierz skiny po lewej, potem ustaw szansę suwakiem.</span>';
+  $('upTargets').innerHTML=V>0?(list.length?list.map(c=>`<button data-k="${CANDS.indexOf(c)}" class="${upTarget===c?'on':''}" style="--rc:${RC[c.r]}"><img src="${esc(imgOf(c.n))}" alt="" loading="lazy" ${IMGERR}><span>${c.st?'<span class="st">ST</span> ':''}${esc(c.n)}${c.w!=='V'?' ('+c.w+')':''}</span><b>${fm(c.v)} · ${(Math.min(.75,V/c.v*.88)*100).toFixed(c.v>V*9?1:0)}%</b></button>`).join(''):'<span class="mute">Brak pasujących celów.</span>'):'<span class="mute">Najpierw wybierz skiny po lewej, potem ustaw szansę suwakiem.</span>';
   const ch=upChance();$('upChance').textContent=(Math.round(ch*1000)/10).toString().replace('.',',')+'%';$('gArc').setAttribute('stroke-dasharray',`${ch*264} 264`);
   $('upGo').disabled=!upTarget||upBusy;
   const sel=$('upTargets').querySelector('.on');if(sel&&upAuto)sel.scrollIntoView({block:'nearest'});
@@ -440,7 +440,7 @@ function crLoop(){if(cr.state!=='run')return;const el=performance.now()-cr.t0,m=
 $('crGo').addEventListener('click',()=>{
   if(cr.state==='run'){if(!cr.cashed)crCash(crM(performance.now()-cr.t0));return}
   const bet=r2(+$('crBet').value);if(!(bet>=.01)){toast('Podaj stawkę');return}if(!pay(bet)){toast('Za mało kasy');return}
-  cr.bet=bet;cr.cashed=false;cr.cp=Math.max(1,Math.floor(97/(1-Math.random()))/100);cr.t0=performance.now();cr.state='run';
+  cr.bet=bet;cr.cashed=false;cr.cp=Math.max(1,Math.floor(95/(1-Math.random()))/100);cr.t0=performance.now();cr.state='run';
   S.st.bets++;betXp(bet);renderTop();save();
   $('crMult').style.color='';$('crLine').setAttribute('stroke','#3ddc84');$('crGo').textContent='Wypłać';$('crGo').classList.remove('green');
   requestAnimationFrame(crLoop)});
@@ -754,11 +754,12 @@ $('bkLoad').addEventListener('click',()=>{const inp=$('bkIn');if(inp.hidden||!in
 
 /* ===== kolekcje: zbierz wszystkie skiny z pojemnika ===== */
 function collProg(cs){const total=cs.items.length+(cs.rare.length?1:0);const have=cs.items.filter(n=>S.got[n]).length+(cs.rare.length&&cs.rare.some(n=>S.got[n])?1:0);return {have,total,done:have>=total}}
-const collRew=cs=>{const t=cs.items.length+(cs.rare.length?1:0);return {cash:r2(Math.max(15,(cs.price+keyOf(cs))*t*2.2)),xp:Math.round(need(S.lvl)*(kindOf(cs)==='sticker'?3:2.5)),tok:3+Math.floor(t/5),gift:cs.rare.length?'kn':'top'}};
+// nagroda rośnie stopniowo z każdą skompletowaną kolekcją (k = ile już masz)
+const collRew=cs=>{const t=cs.items.length+(cs.rare.length?1:0),k=Object.keys(S.cdone||{}).length;return {cash:r2(Math.max(5,(cs.price+keyOf(cs))*t*Math.min(2,.5+.08*k))),xp:Math.round(need(S.lvl)*Math.min(.6,.08+.03*k)),tok:Math.min(4,1+Math.floor(k/4)),gift:cs.rare.length?'kn':'top',k}};
 const giftTxt=rw=>rw.gift==='kn'?'★ nóż/rękawice z tej skrzynki':'🎁 gwarantowany skin najwyższej rzadkości';
 function checkColl(n){D.cases.forEach(cs=>{if(cs.kind==='custom'||S.cdone[cs.name]||!(cs.items.includes(n)||cs.rare.includes(n)))return;if(collProg(cs).done)toast(`📚 Kolekcja ${cs.name} skompletowana! Odbierz nagrodę w Misjach`,3500)});misDot()}
 function renderColl(){if(!D)return;const list=D.cases.filter(c=>unlocked(c)&&c.kind!=='custom').map(c=>({c,p:collProg(c)})).sort((a,b)=>(S.cdone[a.c.name]?1:0)-(S.cdone[b.c.name]?1:0)||b.p.have/b.p.total-a.p.have/a.p.total);
-  $('misColl').innerHTML=list.map(({c,p})=>{const rw=collRew(c),cl=S.cdone[c.name];return `<div class="mi${p.done?' done':''}${cl?' claimed':''}"><i><img src="${esc(IMG(c.img))}" alt="" style="width:34px;height:26px;object-fit:contain" ${IMGERR}></i><div><b>${esc(c.name)}</b><span class="mute">${p.have} / ${p.total} skinów · nagroda: ${fm(rw.cash)} + ${rw.xp} XP + 🎟️×${rw.tok} + ${giftTxt(rw)}</span><div class="mbar"><span style="width:${p.have/p.total*100}%"></span></div></div>${cl?'<span class="mute">✓ odebrane</span>':p.done?`<button class="btn green" data-cc="${esc(c.name)}">Odbierz</button>`:''}</div>`}).join('')}
+  $('misColl').innerHTML=list.map(({c,p})=>{const rw=collRew(c),cl=S.cdone[c.name];return `<div class="mi${p.done?' done':''}${cl?' claimed':''}"><i><img src="${esc(IMG(c.img))}" alt="" style="width:34px;height:26px;object-fit:contain" ${IMGERR}></i><div><b>${esc(c.name)}</b><span class="mute">${p.have} / ${p.total} skinów · nagroda (${rw.k+1}. kolekcja): ${fm(rw.cash)} + ${rw.xp} XP + 🎟️×${rw.tok} + ${giftTxt(rw)}</span><div class="mbar"><span style="width:${p.have/p.total*100}%"></span></div></div>${cl?'<span class="mute">✓ odebrane</span>':p.done?`<button class="btn green" data-cc="${esc(c.name)}">Odbierz</button>`:''}</div>`}).join('')}
 
 /* ===== misje ===== */
 const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
