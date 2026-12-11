@@ -206,11 +206,12 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="grid" id="conInv"></div>
   </div>
   <div id="w-upg" hidden>
-    <div class="ctop">
+    <div class="card lockc" id="upLock" hidden><div style="font-size:42px">🔒</div><b style="font-size:18px">Upgrader zablokowany</b><p class="mute" id="upLockD"></p></div>
+    <div class="ctop" id="upMain">
       <div class="card"><div class="row2" style="justify-content:space-between"><b>Twój wkład (maks. 6)</b><span class="mute" id="upVal">$0,00</span></div>
-        <div class="grid" id="upInv" style="max-height:210px;overflow:auto;margin-top:6px"></div></div>
+        <div class="grid" id="upInv" style="max-height:min(60vh,560px);overflow:auto;margin-top:6px;align-content:start"></div></div>
       <div class="card" style="display:grid;gap:8px">
-        <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span></div></div></div>
+        <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span><div class="upres" id="upRes"></div></div></div></div>
         <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="75" step="1" value="50" style="flex:1;accent-color:#ff5a3c"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
         <div class="quick" id="upPre"><button data-p="75">75%</button><button data-p="50">50%</button><button data-p="30">30%</button><button data-p="15">15%</button><button data-p="5">5%</button><button data-p="2">2%</button><button data-p="1">1%</button></div>
         <div class="row2" style="justify-content:space-between"><input id="upSearch" placeholder="Szukaj celu…" style="flex:1"><button class="btn green" id="upGo">Upgrade</button></div>
@@ -468,6 +469,7 @@ i.st{font-style:normal;color:#cf6a32;font-weight:700}
       <p class="mute" id="dbg" style="margin:0"></p>
     </div>
     <div style="display:grid;gap:10px;align-content:start"><div class="card"><b>Statystyki</b><div class="stg" id="pfStats" style="margin-top:8px"></div></div>
+    <button class="btn" id="skBtn" style="width:100%;position:relative">🌳 Drzewko umiejętności</button>
     <div class="card"><div class="row2" style="justify-content:space-between"><b>🕘 Historia (ostatnie 50)</b><span class="mute" id="histSum"></span></div><div class="histl" id="histL"></div></div>
     <div class="card"><div class="row2" style="justify-content:space-between"><b>Osiągnięcia</b><span class="mute" id="achN"></span></div><div class="achs" id="achs" style="margin-top:8px"></div></div></div>
   </div>
@@ -529,6 +531,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <div class="dimg" id="dImg"></div>
   <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="acts" id="dActs"></div></div>
 </div></div></div>
+<div class="modal" id="m-sk"><div class="box" style="max-width:860px;width:96vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 3 poziomy. W gałęzi kolejne odblokowujesz od góry. Punktów jest mniej niż umiejętności – wybieraj mądrze.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
 <div class="modal gate" id="m-away"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">📱💻</div><h2 style="font-size:22px;margin:6px 0">Grasz na innym urządzeniu</h2><p class="mute" style="font-size:15px">Twoje konto jest teraz aktywne na innym urządzeniu. Tutaj gra jest wstrzymana, żeby postęp się nie nadpisywał.</p><button class="btn" id="awayGo" style="width:100%">Graj tutaj</button></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
@@ -635,6 +638,44 @@ body.shake .panes,body.shake header{animation:epShake .5s}
 .cdb.rdy{background:#f0b93a;color:#111;animation:epPulse 1s ease-in-out infinite alternate}
 .case.cdn{box-shadow:inset 0 0 0 2px #3ddc8466}
 </style>
+<style>
+.lockc{display:grid;justify-items:center;text-align:center;gap:6px;padding:40px 20px}
+.skt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:64vh;overflow:auto}
+.skb{background:#11141b;border-radius:12px;padding:10px;border-top:3px solid var(--sc);display:grid;gap:0;align-content:start;justify-items:stretch}
+.skb h4{margin:0 0 8px;font-size:15px;color:var(--sc)}
+.skn{all:unset;box-sizing:border-box;cursor:pointer;background:#1a1f2b;border:1px solid #ffffff14;border-radius:10px;padding:8px 10px;display:grid;gap:3px;transition:transform .15s,box-shadow .2s,border-color .2s}
+.skn:hover{transform:translateY(-2px);border-color:var(--sc)}
+.skn b{font-size:14px}.skn small{font-size:12px;color:#aab;line-height:1.3}.skn em{font-style:normal;font-size:11px;color:#889}
+.skn.has{border-color:var(--sc);box-shadow:0 0 14px color-mix(in srgb,var(--sc) 30%,transparent)}
+.skn.max{background:color-mix(in srgb,var(--sc) 16%,#1a1f2b)}
+.skn.lk{opacity:.5}.skn[aria-disabled=true]:not(.has){opacity:.7}
+.pips{display:flex;gap:4px;margin-top:2px}.pips i{width:22px;height:6px;border-radius:3px;background:#ffffff1a}.pips i.on{background:var(--sc);box-shadow:0 0 6px var(--sc)}
+.skl{width:3px;height:12px;margin:0 auto;background:#ffffff1a;border-radius:2px}.skl.on{background:var(--sc)}
+@media (max-width:760px){.skt{grid-template-columns:1fr}}
+.upres{font:800 15px 'Chakra Petch';margin-top:2px;min-height:18px;letter-spacing:1px}
+.gauge{transition:filter .3s}
+.gauge.spin{filter:drop-shadow(0 0 14px #ff5a3c88)}
+.gauge.spin #gArc{animation:arcP .5s ease-in-out infinite alternate}
+.gauge.uw{filter:drop-shadow(0 0 26px #3ddc84)}.gauge.uw .upres{color:#3ddc84}.gauge.uw #gArc{stroke-width:12}
+.gauge.ul{filter:drop-shadow(0 0 22px #ff3b3b)}.gauge.ul .upres{color:#ff5a5a}.gauge.ul #gArc{stroke:#ff3b3b55}
+.gauge.shk{animation:epShake .45s}
+@keyframes arcP{from{opacity:.65}to{opacity:1}}
+#gArc{transition:stroke-dasharray .35s ease,stroke-width .3s}
+.bfx{position:fixed;z-index:90;pointer-events:none;width:0;height:0}
+.bfx i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--bc);box-shadow:0 0 8px var(--bc);animation:bfxA 1s ease-out forwards}
+@keyframes bfxA{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) scale(.3);opacity:0}}
+.fxw{animation:fxW 1s ease}.fxl{animation:fxL 1s ease}
+@keyframes fxW{0%{box-shadow:0 0 0 0 #3ddc8400}25%{box-shadow:0 0 0 3px #3ddc84,0 0 40px #3ddc8488}100%{box-shadow:0 0 0 0 #3ddc8400}}
+@keyframes fxL{0%,100%{transform:none;box-shadow:0 0 0 0 #ff3b3b00}20%{transform:translateX(-6px);box-shadow:0 0 0 3px #ff3b3b,0 0 30px #ff3b3b66}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}}
+#money{transition:color .25s,text-shadow .25s}#money.mup{color:#5dffa2;text-shadow:0 0 14px #3ddc8466}#money.mdn{color:#ff8a8a}
+.toast.on{animation:tPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tPop{from{transform:translateX(-50%) translateY(20px) scale(.85);opacity:0}}
+.slots.signing>*{animation:sgn 1.05s cubic-bezier(.5,0,.8,.4) forwards}
+.slots.signing>*:nth-child(odd){animation-delay:.04s}
+@keyframes sgn{0%{transform:none}35%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.4)}100%{transform:scale(.15) rotate(25deg) translateY(40px);opacity:0;filter:brightness(3)}}
+.slots{position:relative}.slots.signing::after{content:'📜';position:absolute;left:50%;top:50%;font-size:60px;transform:translate(-50%,-50%);animation:sgnS 1.05s ease forwards}
+@keyframes sgnS{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(10deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.6);filter:drop-shadow(0 0 30px #f0b93a)}}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -664,6 +705,6 @@ body.shake .panes,body.shake header{animation:epShake .5s}
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.24.1"></script>
-<script type="module" src="net.js?v=0.24.1"></script>
+<script src="app.js?v=0.25.0"></script>
+<script type="module" src="net.js?v=0.25.0"></script>
 </body></html>

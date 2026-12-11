@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.24.1';
+const VERSION='v0.25.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -51,9 +51,10 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 /* ===== ekonomia ===== */
 const mult=()=>1+0.02*(S.lvl-1);
 const cMult=()=>1+0.06*(S.lvl-1);
-const perClick=()=>r2((0.05+S.cl*0.05)*cMult());
-const perSec=()=>r2(S.al*0.08*mult());
-const critCh=()=>Math.min(.25,S.cr*.025),CRITX=5;
+const perClick=()=>r2((0.05+S.cl*0.05)*cMult()*(1+.1*sk('k1')));
+const sk=id=>(S&&S.sk&&S.sk[id])|0;
+const perSec=()=>r2(S.al*0.08*mult()*(1+.1*sk('k3')));
+const critCh=()=>Math.min(.3,S.cr*.025+.01*sk('k2')),CRITX=5;
 const c1=()=>r2(2*1.55**S.cl),c2=()=>r2(4*1.6**S.al),c3=()=>S.cr>=10?Infinity:r2(12*2.5**S.cr);
 
 /* ===== skiny ===== */
@@ -62,7 +63,7 @@ const isNW=n=>vanilla(n)||!!(D&&D.skins[n]&&D.skins[n].nw);
 const isSt=n=>!!(D&&D.skins[n]&&D.skins[n].k==='st');
 const keyOf=cs=>cs.key??D.key;
 // skrzynki: stała dopłata; pamiątki/kolekcje/kapsuły: dopłata = wzrost średniej wartości dropu ×1,1 (zawsze trochę na minus)
-const oneCost=cs=>{const b=boostLvl(),base=cs.price+keyOf(cs);if(!b)return r2(base);if(kindOf(cs)==='case')return r2(base*(1+SUR[b]));const e0=evOf(cs,0),e1=evOf(cs,b);return r2(base*(1+(e0>0?(e1/e0-1)*1.1:0)))};
+const oneCost=cs=>{const b=boostLvl(),base=cs.price+keyOf(cs);if(!b)return r2(base);const dsc=1-.1*sk('h2');if(kindOf(cs)==='case')return r2(base*(1+SUR[b]*dsc));const e0=evOf(cs,0),e1=evOf(cs,b);return r2(base*(1+(e0>0?(e1/e0-1)*1.1*dsc:0)))};
 const wearOf=f=>WORD[Math.min(4,WHI.findIndex(h=>f<h)<0?4:WHI.findIndex(h=>f<h))];
 function floatIn(n,w){const sk=D.skins[n];if(w==='V')return null;const i=WORD.indexOf(w);let lo=Math.max(WLO[i],sk.min),hi=Math.min(WHI[i],sk.max);if(lo>=hi){lo=sk.min;hi=sk.max}return lo+Math.random()*(hi-lo)}
 function priceOf(it){
@@ -105,7 +106,7 @@ const invVal=()=>S.inv.reduce((a,i)=>a+priceOf(i),0);
 const worth=()=>S.money+invVal();
 const addInv=it=>{const isNew=!S.got[it.n];S.got[it.n]=1;if(D&&isNew)checkColl(it.n);it.id=S.uid++;it.v0=priceOf(it);S.inv.push(it);if(!S.best||it.v0>S.best.v)S.best={name:fullName(it),v:it.v0,r:it.r};return it};
 const takeInv=ids=>{const set=new Set(ids),out=S.inv.filter(i=>set.has(i.id));S.inv=S.inv.filter(i=>!set.has(i.id));return out};
-const SELLK=.9,sellVal=it=>r2(priceOf(it)*SELLK);
+let SELLK=.9;const sellK=()=>.9+.02*sk('i2'),sellVal=it=>r2(priceOf(it)*sellK());
 const sellId=id=>{const i=S.inv.findIndex(x=>x.id===id);if(i<0)return 0;const v=sellVal(S.inv[i]);addMoney(v);S.st.sold=r2(S.st.sold+v);S.inv.splice(i,1);mis('sell',v);return v};
 function trackDrop(w,cs){const t=S.st;if(kindOf(cs)==='case'){if(w.r===4){t.knives++;t.dry=0}else{t.dry++;t.maxDry=Math.max(t.maxDry,t.dry)}}
   if(w.r===3||w.r===4){t.cov+=w.r===3?1:0;t.dryC=0}else{t.dryC++;t.maxDryC=Math.max(t.maxDryC,t.dryC)}if(w.st)t.stD++}
@@ -130,9 +131,9 @@ const cdK=k=>D?D.cases.filter(c=>c.kind!=='custom'&&kindOf(c)===k&&S.cdone[c.nam
 const badge=(l,full)=>{const r=RANKS[rankI(l)];return `<span class="rk-b${rankI(l)===17?' ge':''}" style="--rkc:${r[2]}" title="${r[0]}">${full?r[0]:r[1]}</span>`};
 function addXp(n){S.xp+=Math.max(1,Math.round(n));if(D){bpCheck();const L0=bpLvl();S.bp.xp+=Math.max(1,Math.round(n));if(bpLvl()>L0){toast(`🎖️ Poziom karnetu ${bpLvl()}! Odbierz nagrody w Profilu`,2600);$('profDot').classList.add('on')}}while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;const rew=r2((1+S.lvl*.8)*(S.lvl%5===0?3:1));addMoney(rew);msg('⭐',`Poziom ${S.lvl}!`,`Nagroda: ${fm(rew)}. Moneta daje teraz +${Math.round((cMult()-1)*100)}% za klik (+6% co poziom), auto-klikacz +${Math.round((mult()-1)*100)}%.${S.lvl%5===0?' Co 5 poziomów nagroda ×3!':''}`);if(S.lvl>=10)ach('lvl10')}renderLvl()}
 function renderLvl(){$('rankB').innerHTML=badge(cdN());$('lvlN').textContent=S.lvl;$('xpBar').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%'}
-function renderTop(){
-  $('money').textContent=fm(S.money);$('rate').textContent=`+${fm(perSec())}/s · ${fm(perClick())}/klik`;
-  $('u1').textContent=fm(c1());$('u1').disabled=S.money<c1();$('u1d').textContent=`Poz. ${S.cl} → ${fm(r2((0.1+S.cl*0.05)*mult()))}/klik`;
+function renderTop(){requestAnimationFrame(tweenMoney);
+  if(shownM==null)$('money').textContent=fm(S.money);$('rate').textContent=`+${fm(perSec())}/s · ${fm(perClick())}/klik`;
+  $('u1').textContent=fm(c1());$('u1').disabled=S.money<c1();$('u1d').textContent=`Poz. ${S.cl} → ${fm(r2((0.1+S.cl*0.05)*cMult()*(1+.1*sk('k1'))))}/klik`;
   $('u2').textContent=fm(c2());$('u2').disabled=S.money<c2();$('u2d').textContent=`Poz. ${S.al} → ${fm(r2((S.al+1)*0.08*mult()))}/s`;
   const m3=c3();$('u3').textContent=m3===Infinity?'MAX':fm(m3);$('u3').disabled=S.money<m3;$('u3d').textContent=`${(critCh()*100).toFixed(1).replace('.0','')}% szans na ×${CRITX}${S.cr<10?` → ${(Math.min(.25,(S.cr+1)*.025)*100).toFixed(1).replace('.0','')}%`:''}`;
   $('m1').textContent=S.opened;$('m2').textContent=S.clicks;$('m3').textContent=fm(invVal());
@@ -340,9 +341,9 @@ function renderInv(){
   const lv=l.reduce((a,i)=>a+priceOf(i),0),sv=[...INV.sel].reduce((a,id)=>{const i=S.inv.find(x=>x.id===id);return a+(i?priceOf(i):0)},0);
   $('invFsum').textContent=l.length===S.inv.length?'':`Pokazano ${l.length} · ${fm(lv)}`;
   $('selMode').classList.toggle('on',INV.mode);$('selMode').textContent=INV.mode?'✓ Zaznaczanie':'☑️ Zaznaczanie';
-  $('sellSel').hidden=!INV.mode;$('sellSel').textContent=`Sprzedaj zaznaczone (${INV.sel.size}) ${fm(sv*SELLK)}`;$('sellSel').disabled=!INV.sel.size;
+  $('sellSel').hidden=!INV.mode;$('sellSel').textContent=`Sprzedaj zaznaczone (${INV.sel.size}) ${fm(sv*sellK())}`;$('sellSel').disabled=!INV.sel.size;
   $('selAll').hidden=!INV.mode;
-  $('sellVis').textContent=`Sprzedaj widoczne (${l.length}) ${fm(lv*SELLK)}`;$('sellVis').disabled=!l.length;$('sellVis').dataset.arm='';
+  $('sellVis').textContent=`Sprzedaj widoczne (${l.length}) ${fm(lv*sellK())}`;$('sellVis').disabled=!l.length;$('sellVis').dataset.arm='';
   $('inv').innerHTML=l.length?l.map(it=>tile(it,`data-id="${it.id}"`,true,INV.sel.has(it.id)?'sel':'')).join(''):`<div class="empty">${S.inv.length?'Nic nie pasuje do filtrów.':'Pusto. Otwórz pierwszą skrzynkę!'}</div>`;
 }
 $('sortBtn').addEventListener('click',()=>{sortI=(sortI+1)%SORTS2.length;renderInv()});
@@ -409,21 +410,27 @@ $('conMax').addEventListener('click',()=>{const n=conNeed(),k=conMaxN();if(!k){t
     while(pool.length>=n){const sel=pool.splice(0,n);inV+=sel.reduce((a,i)=>a+priceOf(i),0);res.push(conRun(sel))}}
   save();renderTop();renderCon();const outV=res.reduce((a,i)=>a+priceOf(i),0);
   toast(`📜 ${res.length} kontraktów: wkład ${fm(inV)} → ${fm(outV)}`,3500);showMulti(res);{const top=res.reduce((a,i)=>i.v0>a.v0?i:a,res[0]),tx=top.v0/Math.max(.01,inV/res.length);if(isEpic(top,tx))showcase(top,tx)}});
+let conBusy=false;
 $('conGo').addEventListener('click',()=>{
-  const sel=conSel.map(id=>S.inv.find(i=>i.id===id));if(sel.length!==conNeed()||sel.some(x=>!x))return;
+  if(conBusy)return;const sel=conSel.map(id=>S.inv.find(i=>i.id===id));if(sel.length!==conNeed()||sel.some(x=>!x))return;
+  conBusy=true;$('conGo').disabled=true;const sl=$('conSlots');sl.classList.add('signing');sfx('open');
+  setTimeout(()=>{sl.classList.remove('signing');conBusy=false;$('conGo').disabled=false;
   const outs=conOutcomes(sel);let x=Math.random(),pick=outs[outs.length-1];for(const o of outs){x-=o.p;if(x<=0){pick=o;break}}
   takeInv(conSel);conSel=[];
   const it=addInv({n:pick.n,w:pick.w,f:pick.f,st:pick.st,r:pick.r});hist('📜','Kontrakt → '+fullName(it),it.v0-sel.reduce((a,i)=>a+priceOf(i),0));{const tx=it.v0/Math.max(.01,sel.reduce((a,i)=>a+priceOf(i),0));if(isEpic(it,tx))showcase(it,tx);else dropSfx(it.r)}
   S.st.contracts++;addXp(30);mis('con');ach('con');if(it.r===4){ach('conK');S.st.conK++}dropAch(it);
   {const x=it.v0/Math.max(.01,sel.reduce((a,i)=>a+priceOf(i),0));if(x>=5&&it.v0>=10)announce(`📜 Kontrakt ×${Math.round(x)} → `+fullName(it),it.r,it.v0)}
   save();renderTop();renderCon();showItem(it,'win');
+  },1100);
 });
 
 /* ===== warsztat: upgrader ===== */
 let upSel=[],upTarget=null,upBusy=false,needleDeg=0;
 const upV=()=>upSel.reduce((a,id)=>{const i=S.inv.find(x=>x.id===id);return a+(i?priceOf(i):0)},0);
-const upChance=()=>upTarget&&upV()>0?Math.min(.75,upV()/upTarget.v*.88):0;
+const UPF=()=>.85+.01*sk('h1'),UPMAX=.65;
+const upChance=()=>upTarget&&upV()>0?Math.min(UPMAX,upV()/upTarget.v*UPF()):0;
 function renderUpg(){
+  const lk=myR()<2;$('upLock').hidden=!lk;$('upMain').hidden=lk;if(lk){$('upLockD').textContent=`Upgrader odblokujesz przy randze ${RANKS[2][0]} – skompletuj 2 pojemniki (masz ${cdN()}).`;return}
   const ids=new Set(S.inv.map(i=>i.id));upSel=upSel.filter(id=>ids.has(id));
   const V=upV();$('upVal').textContent=fm(V);
   const s=S.inv.slice().sort((a,b)=>priceOf(b)-priceOf(a));
@@ -432,14 +439,14 @@ function renderUpg(){
 }
 let upWant=50,upAuto=true;
 function renderTargets(){
-  const V=upV(),q=$('upSearch').value.trim().toLowerCase(),T=V*.88/(upWant/100);
-  $('upRange').value=upWant;$('upMul').textContent=V>0?'×'+(T/V).toFixed(2).replace('.',','):'×'+(0.88/(upWant/100)).toFixed(2).replace('.',',');
+  const V=upV(),q=$('upSearch').value.trim().toLowerCase(),T=V*UPF()/(upWant/100);
+  $('upRange').value=upWant;$('upMul').textContent=V>0?'×'+(T/V).toFixed(2).replace('.',','):'×'+(UPF()/(upWant/100)).toFixed(2).replace('.',',');
   document.querySelectorAll('#upPre [data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p===upWant));
   let list=[];
   if(V>0){list=CANDS.filter(c=>c.v>V*1.02&&(!q||c.n.toLowerCase().includes(q))).map(c=>({c,d:Math.abs(Math.log(c.v/T))})).sort((a,b)=>a.d-b.d).slice(0,60);
     if(upAuto||!upTarget||upTarget.v<=V*1.02)upTarget=list[0]?list[0].c:null;list=list.map(x=>x.c).sort((a,b)=>a.v-b.v)}
   else upTarget=null;
-  $('upTargets').innerHTML=V>0?(list.length?list.map(c=>`<button data-k="${CANDS.indexOf(c)}" class="${upTarget===c?'on':''}" style="--rc:${RC[c.r]}"><img src="${esc(imgOf(c.n))}" alt="" loading="lazy" ${IMGERR}><span>${c.st?'<span class="st">ST</span> ':''}${esc(c.n)}${c.w!=='V'?' ('+c.w+')':''}</span><b>${fm(c.v)} · ${(Math.min(.75,V/c.v*.88)*100).toFixed(c.v>V*9?1:0)}%</b></button>`).join(''):'<span class="mute">Brak pasujących celów.</span>'):'<span class="mute">Najpierw wybierz skiny po lewej, potem ustaw szansę suwakiem.</span>';
+  $('upTargets').innerHTML=V>0?(list.length?list.map(c=>`<button data-k="${CANDS.indexOf(c)}" class="${upTarget===c?'on':''}" style="--rc:${RC[c.r]}"><img src="${esc(imgOf(c.n))}" alt="" loading="lazy" ${IMGERR}><span>${c.st?'<span class="st">ST</span> ':''}${esc(c.n)}${c.w!=='V'?' ('+c.w+')':''}</span><b>${fm(c.v)} · ${(Math.min(UPMAX,V/c.v*UPF())*100).toFixed(c.v>V*9?1:0)}%</b></button>`).join(''):'<span class="mute">Brak pasujących celów.</span>'):'<span class="mute">Najpierw wybierz skiny po lewej, potem ustaw szansę suwakiem.</span>';
   const ch=upChance();$('upChance').textContent=(Math.round(ch*1000)/10).toString().replace('.',',')+'%';$('gArc').setAttribute('stroke-dasharray',`${ch*264} 264`);
   $('upGo').disabled=!upTarget||upBusy;
   const sel=$('upTargets').querySelector('.on');if(sel&&upAuto)sel.scrollIntoView({block:'nearest'});
@@ -452,14 +459,19 @@ $('upSearch').addEventListener('input',()=>{upAuto=true;renderTargets()});
 $('upGo').addEventListener('click',()=>{
   if(upBusy||!upTarget)return;const ch=upChance(),tg=upTarget;if(!ch)return;
   upBusy=true;$('upGo').disabled=true;const lost=takeInv(upSel);upSel=[];save();renderTop();
-  const roll=Math.random(),win=roll<ch;needleDeg+=1440+((roll*360)-(needleDeg%360)+360)%360;
-  const nd=$('gNeedle');nd.style.transformBox='view-box';nd.style.transformOrigin='50px 50px';nd.style.transition='transform 3.2s cubic-bezier(.15,.8,.2,1)';nd.style.transform=`rotate(${needleDeg}deg)`;
+  const roll=Math.random(),win=roll<ch;
+  // pozycja zatrzymania: wygrana = wewnątrz zielonego łuku (0..ch), przegrana = poza nim
+  const stop=win?roll:(ch+(1-ch)*((roll-ch)/(1-ch)));needleDeg+=1800+((stop*360)-(needleDeg%360)+360)%360;
+  const nd=$('gNeedle'),gg=document.querySelector('#w-upg .gauge');gg.classList.remove('uw','ul');gg.classList.add('spin');$('upRes').textContent='';
+  nd.style.transformBox='view-box';nd.style.transformOrigin='50px 50px';nd.style.transition='transform 3.6s cubic-bezier(.12,.82,.16,1)';nd.style.transform=`rotate(${needleDeg}deg)`;
+  {let last=-1;const t0=performance.now();const tk=()=>{const el=performance.now()-t0;if(el>3600)return;const m=new DOMMatrixReadOnly(getComputedStyle(nd).transform),a=(Math.atan2(m.b,m.a)*180/Math.PI+360)%360,seg=Math.floor(a/15);if(seg!==last){if(last>=0)sfx('tick');last=seg}requestAnimationFrame(tk)};requestAnimationFrame(tk)}
+  setTimeout(()=>{gg.classList.remove('spin');gg.classList.add(win?'uw':'ul');$('upRes').textContent=win?'WYGRANA!':'PUDŁO';if(!win){gg.classList.add('shk');setTimeout(()=>gg.classList.remove('shk'),500)}else burst(gg,'#3ddc84');setTimeout(()=>{gg.classList.remove('uw','ul');$('upRes').textContent=''},2600)},3650);
   S.st.upgrades++;S.st[win?'upW':'upL']++;addXp(15);mis('upg');
   setTimeout(()=>{upBusy=false;
     {const lv0=lost.reduce((a,i)=>a+priceOf(i),0);if(win)hist('⬆️',`Upgrade ${Math.round(ch*100)}% → ${tg.n}`,(tg.v||0)-lv0);else hist('⬆️',`Upgrade ${Math.round(ch*100)}% nie wszedł`,-lv0);if(!win)sfx('lose')}
     if(win){const it=addInv(mkItem(tg.n,floatIn(tg.n,tg.w),tg.st));{const lv1=lost.reduce((a,i)=>a+priceOf(i),0),tx=it.v0/Math.max(.01,lv1);if(isEpic(it,tx))showcase(it,tx);else sfx('win')}ach('upg');if(ch<.1)ach('upgL');if(ch<=.2&&it.v0>=5)announce(`⬆️ Upgrade ${Math.round(ch*100)}% → ${fullName(it)}`,it.r,it.v0);showItem(it,'win')}
     else{const lv=lost.reduce((a,i)=>a+priceOf(i),0);toast(`Nie udało się 😢 Straciłeś ${fm(lv)}`,3000);if(lv>=250)announce(`💀 Upgrade ${Math.round(ch*100)}% nie wszedł: −${fm(lv)}`,5,lv)}
-    upTarget=null;upAuto=true;save();renderTop();renderUpg()},3400);
+    upTarget=null;upAuto=true;save();renderTop();renderUpg()},3900);
 });
 
 /* ===== kasyno ===== */
@@ -476,10 +488,10 @@ const cr={state:'idle',bet:0,cp:1,t0:0,cashed:false,hist:[]};
 const crM=t=>Math.exp(0.0001*t);
 function crDraw(m,el){const mm=Math.max(2,m),pts=[];for(let k=0;k<=40;k++){const t=el*k/40,v=crM(t);pts.push(`${(k/40*100).toFixed(1)},${(100-(v-1)/(mm-1)*85).toFixed(1)}`)}$('crLine').setAttribute('points',pts.join(' '))}
 function crHist(){$('crHist').innerHTML=cr.hist.map(v=>`<span style="color:${v>=2?'#3ddc84':v>=1.5?'#f0b93a':'#e2463c'}">${v.toFixed(2)}×</span>`).join('')}
-function crCash(at){if(cr.cashed)return;cr.cashed=true;const w=r2(cr.bet*at);hist('🚀',`Crash: wypłata ${at.toFixed(2)}×`,w-cr.bet);sfx('win');addMoney(w);S.st.casOut=r2(S.st.casOut+w);S.st.crBest=Math.max(S.st.crBest,at);if(at>=2)mis('crash2');if(w>cr.bet)mis('cwin');$('crGo').textContent=`Wypłacono ${at.toFixed(2)}× (+${fm(w)})`;$('crGo').disabled=true;toast(`💸 +${fm(w)}`);if(at>=10)ach('cr10');if(at>=10&&w>=5)announce(`🚀 Crash ${at.toFixed(2)}× (+${fm(w)})`,3,w);renderTop();save()}
+function crCash(at){if(cr.cashed)return;cr.cashed=true;const w=r2(cr.bet*at*(1+.01*sk('h3')));hist('🚀',`Crash: wypłata ${at.toFixed(2)}×`,w-cr.bet);sfx('win');flashEl(document.querySelector('#c-crash .crash'),true);burst(document.querySelector('#c-crash .crash'),'#3ddc84');addMoney(w);S.st.casOut=r2(S.st.casOut+w);S.st.crBest=Math.max(S.st.crBest,at);if(at>=2)mis('crash2');if(w>cr.bet)mis('cwin');$('crGo').textContent=`Wypłacono ${at.toFixed(2)}× (+${fm(w)})`;$('crGo').disabled=true;toast(`💸 +${fm(w)}`);if(at>=10)ach('cr10');if(at>=10&&w>=5)announce(`🚀 Crash ${at.toFixed(2)}× (+${fm(w)})`,3,w);renderTop();save()}
 function crLoop(){if(cr.state!=='run')return;const el=performance.now()-cr.t0,m=crM(el);
   if(m>=cr.cp){cr.state='idle';$('crMult').textContent=cr.cp.toFixed(2)+'×';$('crMult').style.color='#e2463c';$('crLine').setAttribute('stroke','#e2463c');cr.hist.unshift(cr.cp);cr.hist.length=Math.min(cr.hist.length,12);crHist();
-    if(!cr.cashed){hist('🚀',`Crash wybuchł na ${cr.cp.toFixed(2)}×`,-cr.bet);sfx('lose');toast(`💥 Rozbił się na ${cr.cp.toFixed(2)}× – stracone ${fm(cr.bet)}`,2500);if(cr.bet>=250)announce(`💀 Crash wybuchł na ${cr.cp.toFixed(2)}×: −${fm(cr.bet)}`,5,cr.bet)}
+    if(!cr.cashed){hist('🚀',`Crash wybuchł na ${cr.cp.toFixed(2)}×`,-cr.bet);sfx('lose');flashEl(document.querySelector('#c-crash .crash'),false);toast(`💥 Rozbił się na ${cr.cp.toFixed(2)}× – stracone ${fm(cr.bet)}`,2500);if(cr.bet>=250)announce(`💀 Crash wybuchł na ${cr.cp.toFixed(2)}×: −${fm(cr.bet)}`,5,cr.bet)}
     setTimeout(()=>{if(cr.state==='idle'){$('crGo').textContent='Postaw';$('crGo').disabled=false;$('crGo').classList.add('green')}},1200);save();return}
   $('crMult').textContent=m.toFixed(2)+'×';crDraw(m,el);
   const auto=+$('crAuto').value;if(!cr.cashed&&auto>=1.01&&m>=auto)crCash(auto);
@@ -509,7 +521,7 @@ function rRender(){const k={r:'rbR',g:'rbG',b:'rbB'},rp=rReal();for(const c in k
   const me=rTot()?[{n:(S.nick||'Ty')+' (ty)',r:rBets.r,g:rBets.g,b:rBets.b,me:1}]:[],all=[...me,...rp];
   $('rPl').innerHTML=all.length?'<b class="mute" style="font-size:12px">👥 Gracze w tej rundzie</b>'+all.map(p=>`<span class="rpl${p.me?' me':''}"><b class="rtag">GRACZ</b> ${esc(p.n)}${p.r?` <i class="cr">${fm(p.r)}</i>`:''}${p.g?` <i class="cg">${fm(p.g)}</i>`:''}${p.b?` <i class="cb">${fm(p.b)}</i>`:''}</span>`).join(''):'<span class="mute" style="font-size:12px">👥 Nikt z graczy nie obstawił jeszcze tej rundy</span>';
   $('rHist').innerHTML=rHist.map(n=>`<span style="background:${col(n)==='r'?'#c0392b':col(n)==='g'?'#2fbf6c':'#2c3140'}">${n}</span>`).join('')}
-function rPay(n,bets,silent){const tot=r2(bets.r+bets.g+bets.b);if(!tot)return;const c=col(n),w=r2(bets[c]*(c==='g'?14:2));hist('🎡',`Ruletka: wypadło ${n}`,w-tot);if(!silent)sfx(w>tot?'win':'lose');if(c==='g'&&bets.g)S.st.rouG++;
+function rPay(n,bets,silent){const tot=r2(bets.r+bets.g+bets.b);if(!tot)return;const c=col(n),w=r2(bets[c]*(c==='g'?14:2)*(1+.01*sk('h3')));hist('🎡',`Ruletka: wypadło ${n}`,w-tot);if(!silent){sfx(w>tot?'win':'lose');flashEl($('c-rou'),w>tot);if(w>tot)burst($('c-rou'),c==='g'?'#3ddc84':'#f0b93a')}if(c==='g'&&bets.g)S.st.rouG++;
   if(w){addMoney(w);S.st.casOut=r2(S.st.casOut+w);if(w>tot)mis('cwin');if(!silent)toast(`🎉 Wypadło ${n} – wygrywasz ${fm(w)}`,2600);if(c==='g')ach('green');if(c==='g'&&w>=5)announce(`🎡 Ruletka: ${c==='g'?'zielone':'trafienie'} (+${fm(w)})`,c==='g'?4:2,w)}
   else{if(!silent)toast(`Wypadło ${n} – tym razem nic`,2200);if(tot>=250)announce(`💀 Ruletka: wypadło ${n}, −${fm(tot)}`,5,tot)}renderTop()}
 document.querySelector('.bets').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;
@@ -580,9 +592,9 @@ function jResolve(){const jl=S.jlive;if(!jl)return;if(jl.rid==null){if(Array.isA
   const win=jWin(jl.ri,c),P=jPot(c.st.parts);
   if(win.uid===G.uid){const others=c.st.parts.filter(p=>p!==me).flatMap(p=>p.items.map(i=>mkItem(i.n,i.f,i.st))).sort((a,b)=>priceOf(a)-priceOf(b));let fee=0;const keep=[];
     for(const i of others){const v=priceOf(i);if(fee+v<=P*.05)fee+=v;else keep.push(i)}
-    S.inv.push(...jl.items);keep.forEach(addInv);const won=keep.reduce((a,i)=>a+priceOf(i),0)+me.v;S.st.jackW++;hist('💰',`Jackpot ${R.n}: wygrana`,won-me.v);sfx('win');S.st.casOut=r2(S.st.casOut+won);ach('jack');mis('cwin');
+    S.inv.push(...jl.items);keep.forEach(addInv);const won=keep.reduce((a,i)=>a+priceOf(i),0)+me.v;S.st.jackW++;hist('💰',`Jackpot ${R.n}: wygrana`,won-me.v);sfx('win');flashEl($('c-jack'),true);burst($('c-jack'),'#f0b93a',40);S.st.casOut=r2(S.st.casOut+won);ach('jack');mis('cwin');
     msg('💰','Wygrałeś jackpot!',`${R.n}: pula ${fm(P)} – twoja szansa była ${(me.v/P*100).toFixed(1)}%. Dostajesz skiny warte ${fm(won)} (kasyno wzięło ${fm(fee)}).`);if(P/me.v>=5&&P>=10)announce(`💰 Jackpot ×${Math.round(P/me.v)}: ${fm(P)} (${(me.v/P*100).toFixed(1)}% szans)`,3,P)}
-  else{hist('💰',`Jackpot ${R.n}: przegrana`,-me.v);sfx('lose');toast(`${R.n}: pulę ${fm(P)} wygrał ${win.real?'⭐ ':''}${win.name} 😢`,3500);if(me.v>=250)announce(`💀 Przegrał ${fm(me.v)} w jackpocie (${(me.v/P*100).toFixed(0)}% szans)`,5,me.v)}
+  else{hist('💰',`Jackpot ${R.n}: przegrana`,-me.v);sfx('lose');flashEl($('c-jack'),false);toast(`${R.n}: pulę ${fm(P)} wygrał ${win.real?'⭐ ':''}${win.name} 😢`,3500);if(me.v>=250)announce(`💀 Przegrał ${fm(me.v)} w jackpocie (${(me.v/P*100).toFixed(0)}% szans)`,5,me.v)}
   save();renderTop();if(pane==='casino'&&ctab==='jack')renderJack()}
 function jRender(){if(!CANDS.length)return;const ri=S.jroom||0,c=jCur(ri),ph=jPh(c),vis=ph==='open'?jVis(c):c.st.parts,P=jPot(vis),n=jItems(vis);
   $('jRooms').innerHTML=JR.map((x,i)=>{const q=jCur(i),qp=jPh(q),qv=qp==='open'?jVis(q):q.st.parts,real=qv.filter(p=>p.real).length,mine=qv.some(p=>p.me);
@@ -636,8 +648,8 @@ function btCheck(){if(!D)return;const now=NOW();S.bpaid=S.bpaid||{};S.bclaim=S.b
     if(S.bpaid[b.id]&&(b.status==='cancel'||(b.status==='open'&&!btOpen(b)))){addMoney(S.bpaid[b.id]);toast(`↩️ Battle anulowany – zwrot ${fm(S.bpaid[b.id])}`,3000);delete S.bpaid[b.id];ch=true}
     if(b.status==='run'&&now>=btEnd(b)&&btIn(b)&&!S.bclaim[b.id]){const R=btRes(b),mi=b.slots.findIndex(s=>s&&s.uid===G.uid);S.bclaim[b.id]=NOW();delete S.bpaid[b.id];ch=true;S.st.btP=(S.st.btP||0)+1;
       if(R.win===mi){const all0=R.out.flat().filter(Boolean).map(i=>mkItem(i.n,i.f,i.st,i.sv)).sort((a,b)=>priceOf(a)-priceOf(b)),P=all0.reduce((a,i)=>a+priceOf(i),0);let fee=0;const all=[];for(const i of all0){const pv=priceOf(i);if(fee+pv<=P*.1&&all0.length-all.length>1)fee+=pv;else all.push(i)}all.forEach(i=>addInv(i));const v=all.reduce((a,i)=>a+priceOf(i),0);S.st.btW=(S.st.btW||0)+1;S.st.casOut=r2(S.st.casOut+v);mis('cwin');
-        hist('⚔️',`Battle ${b.size}-os.: wygrana`,v-b.price);sfx('win');msg('⚔️','Wygrałeś battle!',`Zabierasz ${all.length} dropów wartych ${fm(v)} (wkład ${fm(b.price)}, kasyno wzięło ${fm(fee)}).`);if(v/b.price>=3&&v>=10)announce(`⚔️ Battle ×${(v/b.price).toFixed(1)} (${b.size}-os.)`,3,v)}
-      else{const w=b.slots[R.win];hist('⚔️',`Battle ${b.size}-os.: przegrana`,-b.price);sfx('lose');toast(`⚔️ Battle wygrał ${w.bot?'🤖 ':'⭐ '}${w.nick} (${fm(R.tot[R.win])})`,3500);if(b.price>=250)announce(`💀 Przegrał battle za ${fm(b.price)}`,5,b.price)}}
+        hist('⚔️',`Battle ${b.size}-os.: wygrana`,v-b.price);sfx('win');flashEl($('c-bt'),true);burst($('c-bt'),'#f0b93a',40);msg('⚔️','Wygrałeś battle!',`Zabierasz ${all.length} dropów wartych ${fm(v)} (wkład ${fm(b.price)}, kasyno wzięło ${fm(fee)}).`);if(v/b.price>=3&&v>=10)announce(`⚔️ Battle ×${(v/b.price).toFixed(1)} (${b.size}-os.)`,3,v)}
+      else{const w=b.slots[R.win];hist('⚔️',`Battle ${b.size}-os.: przegrana`,-b.price);sfx('lose');flashEl($('c-bt'),false);toast(`⚔️ Battle wygrał ${w.bot?'🤖 ':'⭐ '}${w.nick} (${fm(R.tot[R.win])})`,3500);if(b.price>=250)announce(`💀 Przegrał battle za ${fm(b.price)}`,5,b.price)}}
     if(b.status==='run'&&btIn(b)&&now<btEnd(b)-1500&&!btStartSeen[b.id]){btStartSeen[b.id]=1;if(btViewId!==b.id){if(pane==='casino'&&!document.querySelector('.modal.on')){btViewId=b.id;btGoTab()}else{toast('⚔️ Twój battle startuje – dotknij, żeby oglądać',6000);$('toast').onclick=()=>{btViewId=b.id;btGoTab();$('toast').classList.remove('on')}}}}
     if(btOpen(b)&&b.inv===G.uid&&!btIn(b)&&!btSeen[b.id]){btSeen[b.id]=1;if(!document.querySelector('.modal.on')){$('chT').textContent=`${b.hostNick} wyzywa cię na battle!`;$('chD').textContent=`${b.cases.length} skrzyn. · ${b.size} graczy · wkład ${fm(b.price)}`;$('chYes').dataset.id=b.id;$('m-chal').classList.add('on')}else toast(`⚔️ ${b.hostNick} wyzywa cię na battle – zajrzyj do Kasyna`,4000)}}
   const ks=Object.keys(S.bclaim);if(ks.length>150)ks.sort((a,b)=>S.bclaim[a]-S.bclaim[b]).slice(0,ks.length-150).forEach(k=>delete S.bclaim[k]);
@@ -802,7 +814,7 @@ $('bkLoad').addEventListener('click',()=>{const inp=$('bkIn');if(inp.hidden||!in
 /* ===== kolekcje: zbierz wszystkie skiny z pojemnika ===== */
 function collProg(cs){const total=cs.items.length+(cs.rare.length?1:0);const have=cs.items.filter(n=>S.got[n]).length+(cs.rare.length&&cs.rare.some(n=>S.got[n])?1:0);return {have,total,done:have>=total}}
 // nagroda rośnie stopniowo z każdą skompletowaną kolekcją (k = ile już masz)
-const collRew=cs=>{const t=cs.items.length+(cs.rare.length?1:0),k=Object.keys(S.cdone||{}).length;return {cash:r2(Math.max(5,(cs.price+keyOf(cs))*t*Math.min(2,.5+.08*k))),xp:Math.round(need(S.lvl)*Math.min(.6,.08+.03*k)),tok:0,gift:cs.rare.length?'kn':'top',k}};
+const collRew=cs=>{const t=cs.items.length+(cs.rare.length?1:0),k=Object.keys(S.cdone||{}).length;const sb=1+.1*sk('i3');return {cash:r2(Math.max(5,(cs.price+keyOf(cs))*t*Math.min(2,.5+.08*k))*sb),xp:Math.round(need(S.lvl)*Math.min(.6,.08+.03*k)*sb),tok:0,gift:cs.rare.length?'kn':'top',k}};
 const giftTxt=rw=>rw.gift==='kn'?'★ nóż/rękawice z tej skrzynki':'🎁 gwarantowany skin najwyższej rzadkości';
 function checkColl(n){D.cases.forEach(cs=>{if(cs.kind==='custom'||S.cdone[cs.name]||!(cs.items.includes(n)||cs.rare.includes(n)))return;if(collProg(cs).done)toast(`📚 Kolekcja ${cs.name} skompletowana! Odbierz nagrodę w Misjach`,3500)});misDot()}
 function renderColl(){if(!D)return;const list=D.cases.filter(c=>unlocked(c)&&c.kind!=='custom').map(c=>({c,p:collProg(c)})).sort((a,b)=>(S.cdone[a.c.name]?1:0)-(S.cdone[b.c.name]?1:0)||b.p.have/b.p.total-a.p.have/a.p.total);
@@ -865,7 +877,7 @@ function bjRender(){const hide=bj.state==='play';
 function bjEnd(){const p=tot(bj.p),d=tot(bj.d),pb=isBJ(bj.p),db=isBJ(bj.d);let mult=0,msg;
   if(p>21){msg='Fura! Przegrywasz'}else if(pb&&!db){mult=2.5;msg='BLACKJACK! 🎉';ach('bj21')}else if(db&&!pb){msg='Krupier ma blackjacka'}
   else if(d>21){mult=2;msg='Krupier fura – wygrywasz!'}else if(p>d){mult=2;msg='Wygrywasz!'}else if(p===d){mult=1;msg='Remis – zwrot stawki'}else msg='Krupier wygrywa';
-  const w=r2(bj.bet*mult);hist('🃏',`Blackjack ${mult>1?'wygrana':mult===1?'remis':'przegrana'}`,w-bj.bet);sfx(mult>1?'win':mult===1?'msg':'lose');if(!mult&&bj.bet>=250)announce(`💀 Blackjack: −${fm(bj.bet)}`,5,bj.bet);if(w){addMoney(w);S.st.casOut=r2(S.st.casOut+w)}S.st.bjH++;if(mult>1)S.st.bjW++;if(mult===2.5)S.st.bj21++;if(mult>1){mis('cwin');if(false)announce(`🃏 Blackjack +${fm(w-bj.bet)}`,mult===2.5?4:2,w)}
+  const w=r2(bj.bet*mult*(mult>1?1+.01*sk('h3'):1));hist('🃏',`Blackjack ${mult>1?'wygrana':mult===1?'remis':'przegrana'}`,w-bj.bet);sfx(mult>1?'win':mult===1?'msg':'lose');if(mult!==1)flashEl($('c-bj'),mult>1);if(mult>1)burst($('c-bj'),'#3ddc84');if(!mult&&bj.bet>=250)announce(`💀 Blackjack: −${fm(bj.bet)}`,5,bj.bet);if(w){addMoney(w);S.st.casOut=r2(S.st.casOut+w)}S.st.bjH++;if(mult>1)S.st.bjW++;if(mult===2.5)S.st.bj21++;if(mult>1){mis('cwin');if(false)announce(`🃏 Blackjack +${fm(w-bj.bet)}`,mult===2.5?4:2,w)}
   $('bjMsg').textContent=msg+(w?` (+${fm(w)})`:'');bj.state='idle';bjRender();renderTop();save()}
 function bjDealer(){bj.state='dealer';bjRender();const step=()=>{if(tot(bj.d)<17&&tot(bj.p)<=21&&!isBJ(bj.p)){bj.d.push(draw());bjRender();setTimeout(step,550)}else bjEnd()};setTimeout(step,500)}
 $('bjDeal').addEventListener('click',()=>{if(bj.state!=='idle')return;const b=r2(+$('bjBet').value);if(!(b>=.01)){toast('Podaj stawkę');return}if(!pay(b)){toast('Za mało kasy');return}
@@ -924,6 +936,33 @@ function renderRank(){
   $('rank').innerHTML=list.map((p,i)=>`<div class="rrow${p.id===G.uid?' me':''}" data-pi="${i}"><span class="pos">${i+1}</span><span>${medal(p)}${esc(p.nick)}${p.st&&p.st.ch?`<span class="chf" title="Anty-cheat: ${esc(p.st.cl||'')}">🚨${p.st.ch}</span>`:''}${badge(p.st&&p.st.cd||0)}${p.id===G.uid?' <span class="mute">(ty)</span>':''}</span><b>${f(get(p))}${rSort==='bv'&&(p.bestName||p.st?.bn)?`<small class="mute" style="display:block;font:400 11px system-ui;max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(p.st?.bn||p.bestName)}</small>`:''}</b></div>`).join('');
 }
 
+
+/* ===== efekty ogólne ===== */
+function burst(el,col,n=28){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='bfx';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';d.style.setProperty('--bc',col||'#3ddc84');
+  for(let k=0;k<n;k++){const p=document.createElement('i');p.style.setProperty('--a',(k/n*360+Math.random()*12)+'deg');p.style.setProperty('--d',(60+Math.random()*140)+'px');d.appendChild(p)}document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+function flashEl(el,ok){if(!el)return;el.classList.remove('fxw','fxl');void el.offsetWidth;el.classList.add(ok?'fxw':'fxl');setTimeout(()=>el.classList.remove('fxw','fxl'),1100)}
+let shownM=null;function tweenMoney(){const tgt=S.money;if(shownM==null||Math.abs(tgt-shownM)<.005||Math.abs(tgt-shownM)>tgt*5+1e6){shownM=tgt;return}
+  const from=shownM,t0=performance.now(),D0=Math.min(700,200+Math.abs(tgt-from)/Math.max(1,tgt)*900);const up=tgt>from;$('money').classList.toggle('mup',up);$('money').classList.toggle('mdn',!up);
+  const st=()=>{const k=Math.min(1,(performance.now()-t0)/D0),e=1-Math.pow(1-k,3);shownM=from+(tgt-from)*e;$('money').textContent=fm(shownM);if(k<1)requestAnimationFrame(st);else{shownM=tgt;$('money').textContent=fm(tgt);setTimeout(()=>$('money').classList.remove('mup','mdn'),300)}};requestAnimationFrame(st)}
+/* ===== drzewko umiejętności za rangę ===== */
+const SKT=[
+ ['🖱️ Kliker','#ff7a3c',[['k1','Mocna ręka','+10% za każdy klik monety'],['k2','Celne oko','+1% szansy na kryta'],['k3','Automat','+10% do auto-klikacza']]],
+ ['💼 Inwestor','#3ddc84',[['i1','Nocna zmiana','offline: +1 h limitu i +5% zarobku'],['i2','Handlarz','+2% więcej za sprzedaż skinów'],['i3','Kolekcjoner','+10% kasy i XP za skompletowanie']]],
+ ['🎲 Hazardzista','#a66bff',[['h1','Zimna krew','upgrader: +1 pkt proc. do szans'],['h2','Podkręcacz','podkręcanie dropu tańsze o 10%'],['h3','Kasyno VIP','+1% do wygranych w crash, ruletce i blackjacku']]]];
+const SKMAX=3,skPts=()=>myR(),skUsed=()=>Object.values(S.sk||{}).reduce((a,b)=>a+(b|0),0),skFree=()=>Math.max(0,skPts()-skUsed());
+function skCan(br,ni){const id=SKT[br][2][ni][0];if(sk(id)>=SKMAX||skFree()<1)return false;return ni===0||sk(SKT[br][2][ni-1][0])>=1}
+function renderSk(){const f=skFree();$('skPts').innerHTML=`Punkty: <b style="color:#f0b93a">${f}</b> wolne · ${skUsed()}/${skPts()} wydane <span class="mute">(1 punkt za każdą rangę)</span>`;
+  $('skTree').innerHTML=SKT.map((b,bi)=>`<div class="skb" style="--sc:${b[1]}"><h4>${b[0]}</h4>${b[2].map((n,ni)=>{const l=sk(n[0]),can=skCan(bi,ni),lock=ni>0&&sk(b[2][ni-1][0])<1;
+    return `${ni?'<div class="skl'+(lock?'':' on')+'"></div>':''}<button class="skn${l?' has':''}${l>=SKMAX?' max':''}${lock?' lk':''}" data-sb="${bi}" data-sn="${ni}" ${can?'':'aria-disabled="true"'}><b>${n[1]}</b><small>${n[2]}</small><span class="pips">${[0,1,2].map(i=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>${lock?'<em>🔒 najpierw poprzednia</em>':''}</button>`}).join('')}</div>`).join('');
+  $('skReset').disabled=!skUsed();$('skReset').textContent=skUsed()?(S.skr&&Date.now()-S.skr<864e5?`Reset (${fm(skResetCost())})`:'Reset (darmowy raz na dobę)'):'Reset';
+  const d=$('skDot');if(d)d.classList.toggle('on',f>0);$('skBtn').textContent=f?`🌳 Drzewko umiejętności (${f} wolne)`:'🌳 Drzewko umiejętności'}
+const skResetCost=()=>r2(Math.max(50,worth()*.05));
+$('skTree').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;const bi=+b.dataset.sb,ni=+b.dataset.sn,n=SKT[bi][2][ni];
+  if(!skCan(bi,ni)){toast(sk(n[0])>=SKMAX?'Ta umiejętność jest już na maksa':skFree()<1?'Brak wolnych punktów – zdobądź wyższą rangę (kompletuj pojemniki)':'Najpierw wykup poprzednią umiejętność w tej gałęzi',2600);return}
+  S.sk=S.sk||{};S.sk[n[0]]=(S.sk[n[0]]|0)+1;sfx('win');burst(b,SKT[bi][1],16);save();renderSk();renderTop();renderProf()});
+$('skReset').addEventListener('click',()=>{if(!skUsed())return;const paid=S.skr&&Date.now()-S.skr<864e5;if(paid){const c=skResetCost();if(S.money<c){toast(`Reset kosztuje ${fm(c)}`);return}addMoney(-c)}S.sk={};S.skr=Date.now();save();renderSk();renderTop();toast('🌳 Punkty zwrócone – rozdaj je od nowa',2200)});
+$('skBtn').addEventListener('click',()=>{renderSk();$('m-sk').classList.add('on')});
+$('skOk').addEventListener('click',()=>$('m-sk').classList.remove('on'));
 /* ===== sezon tygodniowy ===== */
 const wkEnd=()=>{const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7)+7);return t.getTime()};
 const wkScore=()=>S.wk&&S.wk.id===weekId()?Math.max(0,r2(worth()-S.wk.base)):0;
@@ -1149,7 +1188,7 @@ function renderProf(){
   const rkDone=RANKS.filter((r,i)=>i&&S.ach['rk'+i]).length;
   fams.push(`<div class="ach${rkDone?' on':''}"><i>🎖️</i><div><b>Drabinka rang <small class="mute">${rkDone}/17</small></b><span>Każda nowa ranga = osiągnięcie</span><u class="achp"><s style="width:${rkDone/17*100}%"></s></u></div></div>`);
   $('achs').innerHTML=fams.join('')+singles.map(a=>`<div class="ach${S.ach[a[0]]?' on':''}"><i>${a[1]}</i><div><b>${a[2]}</b><span>${a[3]} · ${fm(a[4])}${a[5]?` + 🎟️×${a[5]}`:''}</span></div></div>`).join('');
-  $('profDot').classList.toggle('on',d.avail||bpCan()>0);saveInfo();renderAcct();renderHist();
+  $('profDot').classList.toggle('on',d.avail||bpCan()>0||skFree()>0);saveInfo();renderAcct();renderHist();renderSk();
 }
 $('dGo').addEventListener('click',()=>{const d=daily();if(!d.avail)return;const bonus=250+50*Math.min(Math.max(0,d.next-1),6);S.daily={last:dstr(new Date()),streak:d.next};S.st.maxStreak=Math.max(S.st.maxStreak,d.next);bpCheck();const L0=bpLvl();S.bp.xp+=bonus;addXp(20);if(d.next>=7)ach('d7');toast(`📅 +${bonus} XP karnetu${bpLvl()>L0?` · poziom karnetu ${bpLvl()}!`:''}`,2600);save();renderTop();renderProf()});
 
@@ -1163,7 +1202,7 @@ let rArm=false;$('reset').addEventListener('click',()=>{
   const n=S.nick;S=JSON.parse(JSON.stringify(BASE));S.nick=n;save();rArm=false;$('reset').textContent='Resetuj postęp';renderTop();renderLvl();renderProf();toast('Postęp zresetowany')});
 
 /* ===== zarobki offline ===== */
-function offline(){if(!S.last)return;const dt=Math.min((Date.now()-S.last)/1000,4*3600);if(dt<60||!perSec())return;const v=r2(dt*perSec()*.25);addMoney(v);
+function offline(){if(!S.last)return;const dt=Math.min((Date.now()-S.last)/1000,(4+sk('i1'))*3600);if(dt<60||!perSec())return;const v=r2(dt*perSec()*(.25+.05*sk('i1')));addMoney(v);
   const h=Math.floor(dt/3600),m=Math.floor(dt%3600/60);msg('💤','Gdy cię nie było…',`Auto-klikacz zarobił ${fm(v)} przez ${h?h+' h ':''}${m} min. Offline liczy się 25% przez maks. 4 h.`)}
 
 /* ===== dane skrzynek ===== */
