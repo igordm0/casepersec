@@ -813,6 +813,13 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
 .pltop>div{position:relative}
 .gab-src{display:inline-block;margin-top:2px;font:800 10.5px 'Chakra Petch';background:#1b1305;color:#ffd86b;border-radius:5px;padding:0 5px}
 </style>
+<style>
+.vch{display:inline-block;margin-top:2px;font:700 9.5px 'Chakra Petch',system-ui;color:#fff;background:color-mix(in srgb,var(--vc) 55%,#0d0f14);border:1px solid var(--vc);border-radius:6px;padding:0 5px;line-height:14px;white-space:nowrap}
+.vch.rare{box-shadow:0 0 10px var(--vc);animation:vchG 1.6s ease-in-out infinite alternate}
+@keyframes vchG{from{box-shadow:0 0 4px var(--vc)}to{box-shadow:0 0 14px var(--vc)}}
+#dName .vch{font-size:13px;line-height:20px;padding:0 8px;vertical-align:middle}
+.gab-plate .vch{font-size:8.5px;line-height:12px}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -842,6 +849,6 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.27.1"></script>
-<script type="module" src="net.js?v=0.27.1"></script>
+<script src="app.js?v=0.28.0"></script>
+<script type="module" src="net.js?v=0.28.0"></script>
 </body></html>
