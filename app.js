@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.24.0';
+const VERSION='v0.24.1';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -144,7 +144,7 @@ document.querySelectorAll('#rail button').forEach(b=>b.addEventListener('click',
   pane=b.dataset.p;
   document.querySelectorAll('#rail button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+pane));
-  ({inv:renderInv,work:renderWork,casino:()=>{renderJack();renderCLock()},rank:()=>{renderRank();renderChat()},prof:renderProf,mis:renderMis})[pane]?.();renderBoostBtn();
+  ({inv:renderInv,work:renderWork,cases:()=>{if(cur==null)renderCases()},casino:()=>{renderJack();renderCLock()},rank:()=>{renderRank();renderChat()},prof:renderProf,mis:renderMis})[pane]?.();renderBoostBtn();
 }));
 
 /* ===== dźwięki (WebAudio, bez plików) ===== */
@@ -241,11 +241,13 @@ $('u3').addEventListener('click',()=>{if(c3()!==Infinity&&pay(c3())){S.cr++;rend
 let cur=null,spinning=false,cnt=1;
 let ckind='case';
 const unlocked=c=>!c.cn||cdK(kindOf(c))>=c.cn;
+const cBadge=c=>{if(c.kind==='custom')return '';if(S.cdone[c.name])return '<i class="cdb ok" title="Skompletowana">✓</i>';const p=collProg(c);return p.done?'<i class="cdb rdy" title="Skompletowana – odbierz nagrodę w Misjach">📚 odbierz</i>':`<i class="cdb">${p.have}/${p.total}</i>`};
+function refreshGot(){if(cur==null||!D)return;const cs=D.cases[cur];document.querySelectorAll('#contents [data-var]').forEach(el=>{const n=el.dataset.var;el.classList.toggle('got',!!(n==='__rare'?cs.rare.some(x=>S.got[x]):S.got[n]))})}
 function renderCases(){
   $('pricesInfo').textContent=({case:`Ceny rynkowe ze Skinporta z ${new Date(D.updated).toLocaleDateString('pl-PL')}. Do skrzynki potrzebujesz klucza – zawsze ${fm(D.key)}. Nowe skrzynki odblokowujesz, kompletując inne skrzynki (📚 w Misjach).`,sticker:'Kapsuły z naklejkami otwierasz bez klucza. Naklejki nie mają stanu zużycia. Kolejne kapsuły odblokowujesz, kompletując inne kapsuły.',souvenir:'Pakiety pamiątkowe z turniejów: bez klucza, każdy skin wypada jako Souvenir. Z każdej mapy jeden pakiet, najstarszy jaki istnieje. Cena liczona z wartości zawartości.',custom:'Skrzynki stworzone przez graczy. Cena liczy się sama: średnia wartość tego, co wypada (szansa × cena każdego skina) + 60%, min. $2. Otwierasz tylko po 1, bez XP, bez misji i bez osiągnięć – to zabawa, nie sposób na zarabianie. Możesz otwierać skrzynki znajomych i stworzyć własne.',collection:'Kolekcje map i operacji (Assault, Aztec, Militia…): skiny, których nie ma w żadnej skrzynce. Bez klucza, bez StatTrak™. Cena liczona z wartości zawartości.'})[ckind];
   if(ckind==='custom'){renderCustList();return}
   const list=D.cases.map((c,i)=>({c,i})).filter(x=>kindOf(x.c)===ckind).sort((a,b)=>((a.c.cn||0)-(b.c.cn||0))||(a.c.price-b.c.price));
-  $('cases').innerHTML=list.map(({c,i})=>unlocked(c)?`<button class="case" data-ci="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><span>${fm(c.price)}</span><small class="mute" style="font-size:11px">${keyOf(c)?'+ 🔑 klucz '+fm(D.key):'bez klucza'}</small></button>`
+  $('cases').innerHTML=list.map(({c,i})=>unlocked(c)?`<button class="case${S.cdone[c.name]?' cdn':''}" data-ci="${i}">${cBadge(c)}<img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><span>${fm(c.price)}</span><small class="mute" style="font-size:11px">${keyOf(c)?'+ 🔑 klucz '+fm(D.key):'bez klucza'}</small></button>`
     :`<button class="case locked" data-lk="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><div class="lockb">🔒 📚 ${cdK(kindOf(c))}/${c.cn}</div><span>skompletuj ${c.cn} ${KN[kindOf(c)]||''}</span></button>`).join('');
 }
 $('caseTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ckind=b.dataset.k;document.querySelectorAll('#caseTabs button').forEach(x=>x.classList.toggle('on',x===b));renderCases();renderBoostBtn()});
@@ -262,7 +264,7 @@ function openView(i){
   setRolls(cs);
   renderTop();$('p-cases').scrollTop=0;
 }
-$('back').addEventListener('click',()=>{if(spinning)return;cur=null;$('caseView').hidden=true;$('caseList').hidden=false;renderBoostBtn();if(ckind==='custom')renderCases()});
+$('back').addEventListener('click',()=>{if(spinning)return;cur=null;$('caseView').hidden=true;$('caseList').hidden=false;renderBoostBtn();renderCases()});
 function setRolls(cs){$('rolls').className=cnt>1?(cnt>5?'m5 m10':'m5'):'';$('rolls').innerHTML=Array.from({length:cnt},()=>`<div class="roul"><div class="strip">${Array.from({length:12},()=>tile(roll(cs),'',false)).join('')}</div></div>`).join('')}
 const MO_PRICE={2:250,3:1000,4:3000,5:8000,6:16000,7:32000,8:64000,9:128000,10:256000};let moArm=0;
 function renderCnt(){const mo=S.mo||1;if(cnt>mo)cnt=mo;document.querySelectorAll('#cntSel button').forEach(x=>{const n=+x.dataset.n,lk=n>mo;x.classList.toggle('on',n===cnt);x.classList.toggle('lk',lk);x.textContent=lk?`🔒×${n}`:`×${n}`;x.title=lk?`Ulepszenie: otwieranie ×${n} za ${fm(MO_PRICE[n])}`:''})}
@@ -286,7 +288,7 @@ function doOpen(free){if(free)return;
   strips.forEach((st,k)=>{const win=roll(cs);wins.push(win);const items=[];for(let i=0;i<48;i++)items.push(i===40?win:roll(cs));st.innerHTML=items.map(it=>tile(it,'',false)).join('');
     spinStrip(st,W,40,5000+k*(n>5?160:350),()=>{if(++done<n)return;spinning=false;
       wins.forEach(w=>{addInv(w);const d0=S.st.dry;if(!isCus){trackDrop(w,cs);dropAch(w)}if(RK(w.r)>=4)mis('pink');{const x=w.v0/Math.max(.01,one);if(x>=20&&w.v0>=5)announce(fullName(w)+` ×${Math.round(x)}`+(w.r===4&&kindOf(cs)==='case'&&d0>=150?` 🥶 po ${d0+1} skrz.`:''),w.r,w.v0)}});save();renderTop();
-      renderOdds();{const best=wins.reduce((a,w)=>RK(w.r)>RK(a.r)?w:a,wins[0]);wins.forEach(w=>hist(w.r===4?'★':'📦',`${cs.name} → ${fullName(w)}`,w.v0-one));const top=wins.reduce((a,w)=>w.v0>a.v0?w:a,wins[0]),tx=top.v0/Math.max(.01,one);if(isEpic(top,tx))showcase(top,tx);else dropSfx(best.r)}n===1?showItem(wins[0],'drop'):showMulti(wins)})});
+      renderOdds();{const best=wins.reduce((a,w)=>RK(w.r)>RK(a.r)?w:a,wins[0]);wins.forEach(w=>hist(w.r===4?'★':'📦',`${cs.name} → ${fullName(w)}`,w.v0-one));const top=wins.reduce((a,w)=>w.v0>a.v0?w:a,wins[0]),tx=top.v0/Math.max(.01,one);if(isEpic(top,tx))showcase(top,tx);else dropSfx(best.r)}refreshGot();n===1?showItem(wins[0],'drop'):showMulti(wins)})});
 }
 function showMulti(ws){lastMulti=ws;const here=pane==='cases';$('mmAgain').hidden=!here;$('mmSellAgain').hidden=!here;$('mmGrid').style.gridTemplateColumns=`repeat(${Math.min(5,ws.length)},minmax(0,1fr))`;$('mmAgain').textContent=`Otwórz ponownie ×${ws.length}`;$('mmSellAgain').textContent=`💸 Sprzedaj i otwórz ponownie ×${ws.length}`;$('mmGrid').innerHTML=ws.map(w=>tile(w,`data-mid="${w.id}"`)).join('');$('mmTot').textContent=fm(ws.reduce((a,w)=>a+priceOf(w),0));$('m-multi').classList.add('on')}
 $('mmGrid').addEventListener('click',e=>{const el=e.target.closest('[data-mid]');if(!el)return;const v=sellId(+el.dataset.mid);if(v){el.classList.add('sold');toast('Sprzedano za '+fm(v));rerender()}});
@@ -1170,8 +1172,8 @@ fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status
   CANDS=[];for(const n in D.skins){const sk=D.skins[n];for(const w in sk.p)CANDS.push({n,w,v:sk.p[w],r:sk.r,st:false});if(sk.s)for(const w in sk.s)CANDS.push({n,w,v:sk.s[w],r:sk.r,st:true})}CANDS.sort((a,b)=>a.v-b.v);
   const gate=(list,free,per)=>list.sort((a,b)=>a.price-b.price).forEach((c,i)=>{c.cn=i<free?0:Math.floor((i-free)/per)+1;c.lv=1});
   D.cases.forEach(c=>{const k=kindOf(c);if(k==='souvenir'||k==='collection'){c.mk=c.price||0;c.ev=evOf(c);c.price=r2(Math.max(.25,c.ev*1.15))}});
-  gate(D.cases.filter(c=>kindOf(c)==='collection'),4,3);
-  gate(D.cases.filter(c=>kindOf(c)==='case'),5,2);gate(D.cases.filter(c=>kindOf(c)==='sticker'),6,4);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),4,2);
+  gate(D.cases.filter(c=>kindOf(c)==='collection'),2,1);
+  gate(D.cases.filter(c=>kindOf(c)==='case'),3,1);gate(D.cases.filter(c=>kindOf(c)==='sticker'),3,1);gate(D.cases.filter(c=>kindOf(c)==='souvenir'),2,1);
   S.inv.forEach(i=>{S.got[i.n]=1});
   newMis();applyCustom();renderBoostBtn();
   S.tok=0;
