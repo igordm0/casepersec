@@ -211,9 +211,9 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div class="card"><div class="row2" style="justify-content:space-between"><b>Twój wkład (maks. 6)</b><span class="mute" id="upVal">$0,00</span></div>
         <div class="grid" id="upInv" style="max-height:min(60vh,560px);overflow:auto;margin-top:6px;align-content:start"></div></div>
       <div class="card" style="display:grid;gap:8px">
-        <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span><div class="upres" id="upRes"></div></div></div></div>
-        <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="75" step="1" value="50" style="flex:1;accent-color:#ff5a3c"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
-        <div class="quick" id="upPre"><button data-p="75">75%</button><button data-p="50">50%</button><button data-p="30">30%</button><button data-p="15">15%</button><button data-p="5">5%</button><button data-p="2">2%</button><button data-p="1">1%</button></div>
+        <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff12" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#3ddc84" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle id="gKnob" cx="50" cy="8" r="6" fill="#3ddc84" stroke="#0d0f14" stroke-width="2.5"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#ff5a3c"/></g></svg><div class="gHint">⟳ przeciągnij zielony łuk</div><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span><div class="upres" id="upRes"></div></div></div></div>
+        <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="65" step="1" value="50" style="flex:1;accent-color:#ff5a3c"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
+        <div class="quick" id="upPre"><button data-p="65">65%</button><button data-p="50">50%</button><button data-p="30">30%</button><button data-p="15">15%</button><button data-p="5">5%</button><button data-p="2">2%</button><button data-p="1">1%</button></div>
         <div class="row2" style="justify-content:space-between"><input id="upSearch" placeholder="Szukaj celu…" style="flex:1"><button class="btn green" id="upGo">Upgrade</button></div>
         <div class="tlist" id="upTargets"></div>
       </div>
@@ -545,7 +545,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 </div></div></div>
 <div class="modal" id="m-sk"><div class="box" style="max-width:1200px;width:97vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 5 poziomów. Niższe w gałęzi wymagają wydania w niej 2 / 4 / 6 punktów. Drzewko ma 100 poziomów – na raz wykupisz najwyżej 17, resztę zdobywasz prestiżem.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
 <div class="modal" id="m-cf"><div class="box cfbox"><div class="cfstage" id="cfStage"></div><div class="cfres" id="cfRes"></div><button class="btn" id="cfOk" style="width:100%;margin-top:10px">Zamknij</button></div></div>
-<div class="modal" id="m-gab"><div class="box" style="max-width:900px;width:96vw"><div class="row2" style="justify-content:space-between"><h2 style="margin:0">🏛️ Wybierz skiny do gabloty</h2><b id="gabPN"></b></div><p class="mute" style="margin:4px 0 8px">Do 5 skinów – zobaczą je wszyscy, którzy klikną twój nick w rankingu.</p><div class="grid" id="gabInv" style="max-height:56vh;overflow:auto;align-content:start"></div><div class="row2" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="gabCancel">Anuluj</button><button class="btn" id="gabSave">Zapisz gablotę</button></div></div></div>
+<div class="modal" id="m-gab"><div class="box" style="max-width:900px;width:96vw"><div class="row2" style="justify-content:space-between"><h2 style="margin:0">🏛️ Wybierz skiny do gabloty</h2><b id="gabPN"></b></div><p class="mute" style="margin:4px 0 8px">Do 5 skinów. Skiny w gablocie <b>znikają z ekwipunku</b> (nie sprzedasz ich przypadkiem) i dają <b style="color:#3ddc84">pasywny dochód 0,15% ich wartości na godzinę</b>. Widzą je wszyscy w twoim profilu.</p><div class="grid" id="gabInv" style="max-height:56vh;overflow:auto;align-content:start"></div><div class="row2" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="gabCancel">Anuluj</button><button class="btn" id="gabSave">Zapisz gablotę</button></div></div></div>
 <div class="modal gate" id="m-away"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">📱💻</div><h2 style="font-size:22px;margin:6px 0">Grasz na innym urządzeniu</h2><p class="mute" style="font-size:15px">Twoje konto jest teraz aktywne na innym urządzeniu. Tutaj gra jest wstrzymana, żeby postęp się nie nadpisywał.</p><button class="btn" id="awayGo" style="width:100%">Graj tutaj</button></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
@@ -820,6 +820,12 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
 #dName .vch{font-size:13px;line-height:20px;padding:0 8px;vertical-align:middle}
 .gab-plate .vch{font-size:8.5px;line-height:12px}
 </style>
+<style>
+#w-upg .gauge{cursor:grab;touch-action:none;position:relative}#w-upg .gauge.drag{cursor:grabbing}
+#gKnob{filter:drop-shadow(0 0 4px #3ddc84);transition:r .15s}#w-upg .gauge:hover #gKnob,#w-upg .gauge.drag #gKnob{r:7.5}
+.gauge.spin #gKnob{opacity:0}
+.gHint{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:11px;color:#7f8aa0;white-space:nowrap;pointer-events:none}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -849,6 +855,6 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.28.0"></script>
-<script type="module" src="net.js?v=0.28.0"></script>
+<script src="app.js?v=0.28.1"></script>
+<script type="module" src="net.js?v=0.28.1"></script>
 </body></html>
