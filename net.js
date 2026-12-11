@@ -63,6 +63,7 @@ onAuthStateChanged(auth,u=>{
   onSnapshot(query(collection(db,'chat2'),orderBy('t','desc'),limit(25)),s=>G.setChat&&G.setChat(s.docs.map(d=>d.data())),G.netErr);
   onSnapshot(collection(db,'jack2'),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());G.setJack&&G.setJack(m)},G.netErr);
   onSnapshot(doc(db,'rou2','cur'),s=>G.setRou&&G.setRou(s.exists()?s.data():null),G.netErr);
+  onSnapshot(query(collection(db,'flips2'),orderBy('t','desc'),limit(20)),s=>G.setFlips&&G.setFlips(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   onSnapshot(query(collection(db,'battles2'),orderBy('t','desc'),limit(15)),s=>G.setBattles&&G.setBattles(s.docs.map(d=>({id:d.id,...d.data()}))),G.netErr);
   G.net={push,
     // transakcja: fn(obecne dane|null) -> nowe dane | undefined (przerwij)

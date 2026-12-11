@@ -252,7 +252,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .jtile{flex:none;width:86px;height:64px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;text-align:center;padding:4px;color:#0b0c10}
 </style>
 <section class="pane" id="p-casino">
-  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button><button class="ghost" data-c="bt">⚔️ Battle</button></div>
+  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button><button class="ghost" data-c="bt">⚔️ Battle</button><button class="ghost" data-c="cf">🪙 Coinflip</button></div>
   <div id="cLock" class="card clock" hidden><div style="font-size:54px">🔒</div><h2 id="cLockT" style="font-size:24px;margin:4px 0"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:48px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $1 000 · Ruletka $2 500 · Blackjack $5 000 · Jackpot $10 000 – płacisz raz.</p></div>
   <div id="c-crash" class="cgrid">
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
@@ -282,6 +282,15 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
     <div class="cgrid">
       <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny (1 wpłata na rundę, maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b class="big" id="jTimer">⏳</b><span class="mute" id="jCnt"></span></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"></div><button class="ghost allin" id="jAll">🔥 ALL IN – wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
+    </div>
+  </div>
+  <div id="c-cf" hidden>
+    <div class="cfgrid">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b class="ch">🪙 Twoje skiny</b><span class="mute" id="cfVal"></span></div>
+        <div class="grid" id="cfInv" style="max-height:min(52vh,460px);overflow:auto;margin-top:8px;align-content:start"></div>
+        <div class="row2" style="margin-top:10px"><button class="btn" id="cfNew" style="flex:1">🪙 Wystaw coinflip</button><button class="ghost" id="cfBot">🤖 Zagraj z botem</button></div>
+        <p class="mute" style="margin:6px 0 0;font-size:12px">Wybierz do 6 skinów. Rywal dokłada skiny za 90–110% twojej wartości. Szansa = udział w puli, zwycięzca zabiera wszystkie skiny. Z botem szansa jest odrobinę niższa (47,5%).</p></div>
+      <div class="card"><b class="ch">⚔️ Otwarte gry</b><div id="cfList" style="margin-top:8px;display:grid;gap:8px"></div></div>
     </div>
   </div>
   <div id="c-bt" hidden>
@@ -458,6 +467,7 @@ i.st{font-style:normal;color:#cf6a32;font-weight:700}
         <div class="xpbar" style="width:100%;height:10px;margin:12px 0 4px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span>
         <div class="chips" id="pfChips"></div>
         <p class="mute" style="margin:8px 0 0;font-size:13px" id="pfBonus"></p></div>
+      <div class="card"><div class="row2" style="justify-content:space-between"><b class="ch">🏛️ Gablota</b><span class="row2"><span class="mute" id="gabSum"></span><button class="ghost" id="gabEdit" style="min-height:34px;padding:4px 12px;font-size:13px">Edytuj</button></span></div><div id="gabBox" style="margin-top:8px"></div></div>
       <button class="btn skbtn" id="skBtn">🌳 Drzewko umiejętności</button>
       <div class="card prcard"><div class="row2" style="justify-content:space-between"><b>👑 Prestiż</b><span class="mute" id="prProg"></span></div><div class="xpbar" style="width:100%;height:8px;margin:8px 0"><i id="prBar" style="background:linear-gradient(90deg,#f0b93a,#fff0b8)"></i></div><p class="mute" style="margin:0 0 8px;font-size:13px" id="prDesc"></p><button class="btn" id="prGo" style="width:100%">🔒 Wymaga Global Elite</button></div>
       <div class="card bpcard"><div class="row2" style="justify-content:space-between"><b>🎖️ Karnet bojowy</b><span class="mute" id="bpSeason"></span></div>
@@ -534,6 +544,8 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="acts" id="dActs"></div></div>
 </div></div></div>
 <div class="modal" id="m-sk"><div class="box" style="max-width:1200px;width:97vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 5 poziomów. Niższe w gałęzi wymagają wydania w niej 2 / 4 / 6 punktów. Drzewko ma 100 poziomów – na raz wykupisz najwyżej 17, resztę zdobywasz prestiżem.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
+<div class="modal" id="m-cf"><div class="box cfbox"><div class="cfstage" id="cfStage"></div><div class="cfres" id="cfRes"></div><button class="btn" id="cfOk" style="width:100%;margin-top:10px">Zamknij</button></div></div>
+<div class="modal" id="m-gab"><div class="box" style="max-width:900px;width:96vw"><div class="row2" style="justify-content:space-between"><h2 style="margin:0">🏛️ Wybierz skiny do gabloty</h2><b id="gabPN"></b></div><p class="mute" style="margin:4px 0 8px">Do 5 skinów – zobaczą je wszyscy, którzy klikną twój nick w rankingu.</p><div class="grid" id="gabInv" style="max-height:56vh;overflow:auto;align-content:start"></div><div class="row2" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="gabCancel">Anuluj</button><button class="btn" id="gabSave">Zapisz gablotę</button></div></div></div>
 <div class="modal gate" id="m-away"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">📱💻</div><h2 style="font-size:22px;margin:6px 0">Grasz na innym urządzeniu</h2><p class="mute" style="font-size:15px">Twoje konto jest teraz aktywne na innym urządzeniu. Tutaj gra jest wstrzymana, żeby postęp się nie nadpisywał.</p><button class="btn" id="awayGo" style="width:100%">Graj tutaj</button></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
@@ -554,7 +566,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <label class="field" style="margin-top:8px">Wyzwij gracza (opcjonalnie – dostanie powiadomienie)<select id="btInvSel"></select></label><div class="cbsum" id="btSum" style="margin-top:8px"></div></div></div>
   <div class="acts" style="margin-top:10px"><button class="ghost" id="btX">Anuluj</button><button class="btn" id="btGo" style="flex:1">Stwórz</button></div></div></div>
 <div class="modal" id="m-chal"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">⚔️</div><h2 id="chT" style="font-size:22px"></h2><p class="mute" id="chD"></p><div class="acts"><button class="ghost" id="chNo">Później</button><button class="btn" id="chYes" style="flex:1">Przyjmij i dołącz</button></div></div></div>
-<div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div style="max-height:62vh;overflow:auto"><h3 class="plh">💎 Najdroższe skiny</h3><div id="plTop"></div><h3 class="plh">🏆 Osiągnięcia</h3><div id="plAch"></div><h3 class="plh">📊 Statystyki</h3><div class="stg" id="plStats"></div></div><div class="acts" style="margin-top:10px"><button class="ghost" id="plBt">⚔️ Wyzwij na battle</button><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
+<div class="modal" id="m-player"><div class="box" style="max-width:640px"><h2 style="font-size:22px" id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div style="max-height:62vh;overflow:auto"><h3 class="plh">🏛️ Gablota</h3><div id="plGab"></div><h3 class="plh">💎 Najdroższe skiny</h3><div id="plTop"></div><h3 class="plh">🏆 Osiągnięcia</h3><div id="plAch"></div><h3 class="plh">📊 Statystyki</h3><div class="stg" id="plStats"></div></div><div class="acts" style="margin-top:10px"><button class="ghost" id="plBt">⚔️ Wyzwij na battle</button><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
 
 <style>
 .sndb{background:none;border:0;font-size:20px;cursor:pointer;padding:4px 6px;opacity:.85}
@@ -734,6 +746,73 @@ b.ch{font:700 16px 'Chakra Petch',system-ui;letter-spacing:.3px}
 #p-cases.on{animation:fade .2s}
 @media (max-width:1099px){.podium{gap:5px}.pd .pm{font-size:22px}.pd b{font-size:13px}.avatar{width:52px;height:52px;font-size:28px}.hero-id b{font-size:18px}}
 </style>
+<style>
+/* ===== coinflip ===== */
+.cfgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+@media (max-width:900px){.cfgrid{grid-template-columns:1fr}}
+.cfr{display:grid;grid-template-columns:1fr 56px 1fr auto;gap:8px;align-items:center;padding:10px;border-radius:14px;background:linear-gradient(90deg,#4ea8ff14,#1b1f2a 40%,#1b1f2a 60%,#ff8a3c14);border:1px solid #ffffff12}
+.cfr.me{border-color:#ff5a3c88}.cfr.done{opacity:.85}
+.cfside{display:grid;gap:3px;min-width:0}.cfside b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cfside em{font:700 14px 'Chakra Petch';font-style:normal;color:#3ddc84}
+.cfside.ct b{color:#7cc4ff}.cfside.t b{color:#ffb070}.cfside.t{text-align:right;justify-items:end}
+.cfst{display:flex;gap:2px}.cfst img{width:34px;height:26px;object-fit:contain;background:#0d0f14;border-radius:6px;border-bottom:2px solid var(--rc)}.cfst i{font:700 11px system-ui;color:#aab;align-self:center;margin-left:2px}
+.cfvs{font:800 18px 'Chakra Petch';text-align:center;color:#f0b93a;text-shadow:0 0 10px #f0b93a88}.cfvs .spin{display:inline-block;animation:cfSpin .5s linear infinite}.cfvs .l{display:inline-block;transform:translateX(-14px)}.cfvs .r{display:inline-block;transform:translateX(14px)}
+@keyframes cfSpin{to{transform:rotateY(360deg)}}
+.cfh{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.cfbox{max-width:760px;width:94vw;background:radial-gradient(600px 300px at 50% 40%,#f0b93a1c,transparent 70%),linear-gradient(160deg,#20263a,#14171f)!important}
+.cfstage{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;min-height:240px;position:relative}
+.cfp{display:grid;justify-items:center;gap:6px;text-align:center;padding:14px;border-radius:16px;background:#0d0f1488;border:1px solid #ffffff14;transition:all .5s}
+.cfp b{font:700 18px 'Chakra Petch'}.cfp em{font-style:normal;color:#3ddc84;font:700 14px 'Chakra Petch'}
+.cfav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 22px 'Chakra Petch';color:#fff}
+.cfp.ct .cfav{background:radial-gradient(circle at 30% 30%,#7cc4ff,#1d4f8a);box-shadow:0 0 24px #4ea8ff88}.cfp.t .cfav{background:radial-gradient(circle at 30% 30%,#ffc078,#a14d12);box-shadow:0 0 24px #ff8a3c88}
+.coin3d{perspective:700px;width:150px;height:150px;position:relative}
+.cin{width:150px;height:150px;position:relative;transform-style:preserve-3d}
+.cf-face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:800 46px 'Chakra Petch';backface-visibility:hidden;color:#fff;border:6px solid #ffe08a;box-shadow:inset 0 0 0 4px #b8862a,inset 0 0 30px #0006,0 0 30px #f0b93a66}
+.cf-face.ct{background:radial-gradient(circle at 35% 30%,#8fd0ff,#1d4f8a 70%)}
+.cf-face.t{background:radial-gradient(circle at 35% 30%,#ffc98a,#a14d12 70%);transform:rotateY(180deg)}
+.cfsh{position:absolute;left:20%;right:20%;bottom:-18px;height:14px;border-radius:50%;background:#0008;filter:blur(6px)}
+#m-cf.wc .cfp.ct,#m-cf.wj .cfp.t{border-color:#f0b93a;box-shadow:0 0 40px #f0b93a66;transform:scale(1.05)}
+#m-cf.wc .cfp.t,#m-cf.wj .cfp.ct{opacity:.35;filter:grayscale(.8)}
+.cfres{text-align:center;font:600 18px system-ui;min-height:26px;margin-top:10px}.cfres b{color:#f0b93a}
+@media (max-width:700px){.coin3d,.cin{width:100px;height:100px}.cf-face{font-size:30px}.cfstage{gap:8px}.cfp{padding:8px}}
+/* ===== gablota ===== */
+.gab{--rx:0deg;--ry:0deg;position:relative;border-radius:18px;padding:16px 12px 12px;background:linear-gradient(180deg,#0b0d12,#141824 60%,#0b0d12);border:1px solid #ffffff1a;box-shadow:inset 0 0 0 2px #ffffff08,inset 0 30px 60px #ffffff06,0 20px 40px #0008;overflow:hidden;perspective:900px}
+.gab::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 19.6%,#ffffff0a 19.6% 20%);pointer-events:none}
+.gab-glass{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff12 45%,transparent 55%);pointer-events:none;z-index:3;animation:gabShine 7s ease-in-out infinite}
+@keyframes gabShine{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
+.gab-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s;transform-style:preserve-3d}
+.gab-s{position:relative;display:grid;justify-items:center;cursor:default;min-height:170px;align-content:end}
+.gab-s[data-gabe]{cursor:pointer}
+.gab-light{position:absolute;top:-16px;left:50%;width:120%;height:150px;transform:translateX(-50%);background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,color-mix(in srgb,var(--rc) 35%,transparent) 20deg,transparent 40deg);opacity:.8;filter:blur(2px);pointer-events:none}
+.gab-it{position:relative;z-index:2;animation:gabBob 3.2s ease-in-out infinite;animation-delay:var(--d)}
+.gab-it img{width:100%;max-width:120px;height:80px;object-fit:contain;filter:drop-shadow(0 0 14px var(--rc)) drop-shadow(0 8px 6px #000a)}
+@keyframes gabBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.gab-ped{width:80%;height:16px;margin-top:6px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--rc,#555) 70%,#fff 10%),#1a1e29 70%);box-shadow:0 0 18px color-mix(in srgb,var(--rc,#555) 50%,transparent),0 6px 10px #000a}
+.gab-plate{margin-top:6px;padding:4px 6px;border-radius:6px;background:linear-gradient(180deg,#c9a24b,#7a5a1c);color:#1b1305;text-align:center;width:100%;box-shadow:inset 0 1px 0 #fff6,0 2px 4px #0008}
+.gab-plate b{display:block;font-size:10.5px;line-height:1.2;max-height:2.4em;overflow:hidden}.gab-plate small{font:700 11px 'Chakra Petch'}
+.gab-s.empty .gab-ped{opacity:.4}.gab-s.empty .gab-plate{background:#ffffff0d;color:#889;box-shadow:none}
+@media (max-width:760px){.gab-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.gab-s{min-height:130px}.gab-it img{height:56px}.gab-plate b{font-size:9px}}
+/* ===== jackpot: wieloryb ===== */
+#jPlayers .whale{background:linear-gradient(90deg,#f0b93a2e,transparent)!important;border-color:#f0b93a!important;box-shadow:0 0 16px #f0b93a44}
+#jPlayers .whale span::after{content:' 🐋';}
+/* ===== ranking: skompletowane ===== */
+.cdchip{font-style:normal;font:700 12px 'Chakra Petch';background:#4ea8ff22;color:#9fd0ff;border-radius:8px;padding:1px 7px;margin-left:6px}
+/* ===== globalny lifting: nagłówek i menu ===== */
+header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:blur(6px)}
+.wallet{background:linear-gradient(160deg,#1d2433,#131720)!important;border:1px solid #3ddc8433!important;box-shadow:0 0 24px #3ddc8414,inset 0 1px 0 #ffffff10!important}
+.rail{background:linear-gradient(180deg,#0e1118,#090b10)!important;box-shadow:inset -1px 0 0 #ffffff0d}
+.rail button{border-radius:14px;margin:0 4px;transition:background .2s,color .2s,transform .15s}
+.rail button:hover{background:#ffffff08;color:#dfe3ec}
+.rail button.on{background:linear-gradient(135deg,#ff5a3c33,#ff8a3c14)!important;box-shadow:inset 0 0 0 1px #ff5a3c55,0 0 18px #ff5a3c22}
+.rail button.on i{filter:drop-shadow(0 0 8px #ff8a3c88);transform:scale(1.08)}
+.rail button i{transition:transform .2s}
+</style>
+<style>
+.it{position:relative}
+.srcb{position:absolute;top:5px;left:5px;font:700 10px 'Chakra Petch',system-ui;font-style:normal;background:#0b0d12cc;color:#cfd6e4;border:1px solid #ffffff1a;border-radius:7px;padding:1px 5px;z-index:2;pointer-events:none;white-space:nowrap}
+.srcb.rare{color:#ffd86b;border-color:#f0b93a66;box-shadow:0 0 8px #f0b93a44}
+.pltop>div{position:relative}
+.gab-src{display:inline-block;margin-top:2px;font:800 10.5px 'Chakra Petch';background:#1b1305;color:#ffd86b;border-radius:5px;padding:0 5px}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -763,6 +842,6 @@ b.ch{font:700 16px 'Chakra Petch',system-ui;letter-spacing:.3px}
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.26.1"></script>
-<script type="module" src="net.js?v=0.26.1"></script>
+<script src="app.js?v=0.27.0"></script>
+<script type="module" src="net.js?v=0.27.0"></script>
 </body></html>
