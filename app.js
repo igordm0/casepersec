@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.26.0';
+const VERSION='v0.26.1';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -342,9 +342,9 @@ function renderInv(){
   const lv=l.reduce((a,i)=>a+priceOf(i),0),sv=[...INV.sel].reduce((a,id)=>{const i=S.inv.find(x=>x.id===id);return a+(i?priceOf(i):0)},0);
   $('invFsum').textContent=l.length===S.inv.length?'':`Pokazano ${l.length} · ${fm(lv)}`;
   $('selMode').classList.toggle('on',INV.mode);$('selMode').textContent=INV.mode?'✓ Zaznaczanie':'☑️ Zaznaczanie';
-  $('sellSel').hidden=!INV.mode;$('sellSel').textContent=`Sprzedaj zaznaczone (${INV.sel.size}) ${fm(sv*sellK())}`;$('sellSel').disabled=!INV.sel.size;
+  $('sellSel').hidden=!INV.mode;$('sellSel').textContent=`Sprzedaj zaznaczone (${INV.sel.size}) ${fm(sv*sellK())} · −${Math.round((1-sellK())*1000)/10}%`;$('sellSel').disabled=!INV.sel.size;
   $('selAll').hidden=!INV.mode;
-  $('sellVis').textContent=`Sprzedaj widoczne (${l.length}) ${fm(lv*sellK())}`;$('sellVis').disabled=!l.length;$('sellVis').dataset.arm='';
+  $('sellVis').textContent=`Sprzedaj widoczne (${l.length}) ${fm(lv*sellK())} · −${Math.round((1-sellK())*1000)/10}% opłaty`;$('sellVis').title=`Wartość rynkowa ${fm(lv)}, sklep bierze ${Math.round((1-sellK())*1000)/10}% prowizji`;$('sellVis').disabled=!l.length;$('sellVis').dataset.arm='';
   $('inv').innerHTML=l.length?l.map(it=>tile(it,`data-id="${it.id}"`,true,INV.sel.has(it.id)?'sel':'')).join(''):`<div class="empty">${S.inv.length?'Nic nie pasuje do filtrów.':'Pusto. Otwórz pierwszą skrzynkę!'}</div>`;
 }
 $('sortBtn').addEventListener('click',()=>{sortI=(sortI+1)%SORTS2.length;renderInv()});
