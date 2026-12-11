@@ -319,9 +319,9 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </style>
 <section class="pane" id="p-mis">
   <div class="mis">
-    <div><div class="row2" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:18px">Misje (nowe co 2 h)</h3><span class="mute" id="misReset"></span></div><div class="mlist" id="misDay"></div>
-      <h3 style="font-size:18px;margin:12px 0 6px">Misja tygodnia</h3><div class="mlist" id="misWeek"></div>
-      <h3 style="font-size:18px;margin:12px 0 2px">📚 Kolekcje</h3><p class="mute" style="margin:0 0 6px">Zdobądź każdy skin z danej skrzynki, kapsuły lub pakietu (z nożami liczonymi jako jeden), żeby odebrać dużą nagrodę.</p><div class="mlist" id="misColl"></div></div>
+    <div><div class="row2" style="justify-content:space-between;margin-bottom:6px"><h3 class="sect">🎯 Misje <small>nowe co 2 h</small></h3><span class="mute" id="misReset"></span></div><div class="mlist" id="misDay"></div>
+      <h3 class="sect" style="margin-top:14px">📅 Misja tygodnia</h3><div class="mlist" id="misWeek"></div>
+      <h3 class="sect" style="margin-top:14px">📚 Kolekcje</h3><p class="mute" style="margin:0 0 6px">Zdobądź każdy skin z danej skrzynki, kapsuły lub pakietu (z nożami liczonymi jako jeden), żeby odebrać dużą nagrodę.</p><div class="mlist" id="misColl"></div></div>
     <div class="card" style="align-content:start;display:grid;gap:8px"><b>Jak to działa?</b><p class="mute" style="margin:0">Co 2 godziny (o pełnych parzystych godzinach) dostajesz 3 nowe misje, a w poniedziałek nową misję tygodnia. Wszyscy gracze mają te same misje – możecie się ścigać, kto pierwszy skończy.</p><p class="mute" style="margin:0">Nagrody to XP (poziom wzmacnia monetę) i kasa, rosnące z poziomem i rangą. Rangę zdobywasz, kompletując kolekcje – to one odblokowują też nowe skrzynki.</p><div id="misRank"></div></div>
   </div>
 </section>
@@ -341,7 +341,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 </style>
 <section class="pane" id="p-rank">
   <div class="rk">
-    <div><h3>Ranking</h3><p class="mute" id="net" style="margin:0 0 8px">Łączenie z rankingiem…</p><div class="sub" id="rankSort" style="flex-wrap:wrap;margin-bottom:8px"></div><div id="rankInfo"></div><div class="rank" id="rank"></div><p class="mute" style="margin:6px 0 0;font-size:12px">Dotknij gracza, żeby zobaczyć jego skiny, osiągnięcia i statystyki.</p></div>
+    <div><h3 class="sect">🏆 Ranking</h3><p class="mute" id="net" style="margin:0 0 8px">Łączenie z rankingiem…</p><div class="sub" id="rankSort" style="flex-wrap:wrap;margin-bottom:8px"></div><div id="rankInfo"></div><div class="podium" id="podium"></div><div class="rank" id="rank"></div><p class="mute" style="margin:6px 0 0;font-size:12px">Dotknij gracza, żeby zobaczyć jego skiny, osiągnięcia i statystyki.</p></div>
     <div><div class="sub" id="rTabs" style="margin-bottom:8px"><button class="ghost on" data-rt="feed">📰 Feed dropów</button><button class="ghost" data-rt="chat">💬 Czat<span id="chatTabN"></span></button></div><div id="feedBox"><div class="ftop" id="feedTop"></div><div class="feed" id="feed"></div></div><div id="chatBox" hidden><div class="chatl" id="chatList"></div><div class="row2" style="margin-top:8px"><input id="chatIn" maxlength="200" placeholder="Napisz coś do ekipy…" autocomplete="off" style="flex:1"><button class="btn" id="chatGo">Wyślij</button></div></div></div>
   </div>
 </section>
@@ -454,9 +454,12 @@ i.st{font-style:normal;color:#cf6a32;font-weight:700}
 <section class="pane" id="p-prof">
   <div class="pf">
     <div style="display:grid;gap:10px;align-content:start">
-      <div class="card"><div class="row2" style="justify-content:space-between"><b id="pfNick"></b><span class="lv" id="pfLvl"></span></div>
-        <div class="xpbar" style="width:100%;height:8px;margin:8px 0 4px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span>
-        <p class="mute" style="margin:6px 0 0" id="pfBonus"></p></div>
+      <div class="card hero"><div class="hero-top"><div class="avatar" id="pfAv">🎯</div><div class="hero-id"><b id="pfNick"></b><span class="lv" id="pfLvl"></span></div></div>
+        <div class="xpbar" style="width:100%;height:10px;margin:12px 0 4px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span>
+        <div class="chips" id="pfChips"></div>
+        <p class="mute" style="margin:8px 0 0;font-size:13px" id="pfBonus"></p></div>
+      <button class="btn skbtn" id="skBtn">🌳 Drzewko umiejętności</button>
+      <div class="card prcard"><div class="row2" style="justify-content:space-between"><b>👑 Prestiż</b><span class="mute" id="prProg"></span></div><div class="xpbar" style="width:100%;height:8px;margin:8px 0"><i id="prBar" style="background:linear-gradient(90deg,#f0b93a,#fff0b8)"></i></div><p class="mute" style="margin:0 0 8px;font-size:13px" id="prDesc"></p><button class="btn" id="prGo" style="width:100%">🔒 Wymaga Global Elite</button></div>
       <div class="card bpcard"><div class="row2" style="justify-content:space-between"><b>🎖️ Karnet bojowy</b><span class="mute" id="bpSeason"></span></div>
         <div class="row2" style="justify-content:space-between;margin-top:6px"><span>Poziom karnetu <b id="bpLvl" style="font:700 18px 'Chakra Petch'"></b> / 50</span><span class="mute" id="bpXpT"></span></div>
         <div class="xpbar" style="width:100%;height:8px;margin:6px 0 8px"><i id="bpBar"></i></div>
@@ -468,10 +471,9 @@ i.st{font-style:normal;color:#cf6a32;font-weight:700}
       <div class="row2"><button class="ghost" id="rename">Zmień nick</button><button class="ghost" id="reset">Resetuj postęp</button></div>
       <p class="mute" id="dbg" style="margin:0"></p>
     </div>
-    <div style="display:grid;gap:10px;align-content:start"><div class="card"><b>Statystyki</b><div class="stg" id="pfStats" style="margin-top:8px"></div></div>
-    <button class="btn" id="skBtn" style="width:100%;position:relative">🌳 Drzewko umiejętności</button>
+    <div style="display:grid;gap:10px;align-content:start"><div class="card"><b class="ch">📊 Statystyki</b><div class="stg" id="pfStats" style="margin-top:8px"></div></div>
     <div class="card"><div class="row2" style="justify-content:space-between"><b>🕘 Historia (ostatnie 50)</b><span class="mute" id="histSum"></span></div><div class="histl" id="histL"></div></div>
-    <div class="card"><div class="row2" style="justify-content:space-between"><b>Osiągnięcia</b><span class="mute" id="achN"></span></div><div class="achs" id="achs" style="margin-top:8px"></div></div></div>
+    <div class="card"><div class="row2" style="justify-content:space-between"><b class="ch">🏆 Osiągnięcia</b><span class="mute" id="achN"></span></div><div class="achs" id="achs" style="margin-top:8px"></div></div></div>
   </div>
 </section>
 
@@ -531,7 +533,7 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
   <div class="dimg" id="dImg"></div>
   <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="acts" id="dActs"></div></div>
 </div></div></div>
-<div class="modal" id="m-sk"><div class="box" style="max-width:860px;width:96vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 3 poziomy. W gałęzi kolejne odblokowujesz od góry. Punktów jest mniej niż umiejętności – wybieraj mądrze.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
+<div class="modal" id="m-sk"><div class="box" style="max-width:1200px;width:97vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 5 poziomów. Niższe w gałęzi wymagają wydania w niej 2 / 4 / 6 punktów. Drzewko ma 100 poziomów – na raz wykupisz najwyżej 17, resztę zdobywasz prestiżem.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
 <div class="modal gate" id="m-away"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">📱💻</div><h2 style="font-size:22px;margin:6px 0">Grasz na innym urządzeniu</h2><p class="mute" style="font-size:15px">Twoje konto jest teraz aktywne na innym urządzeniu. Tutaj gra jest wstrzymana, żeby postęp się nie nadpisywał.</p><button class="btn" id="awayGo" style="width:100%">Graj tutaj</button></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
@@ -640,16 +642,16 @@ body.shake .panes,body.shake header{animation:epShake .5s}
 </style>
 <style>
 .lockc{display:grid;justify-items:center;text-align:center;gap:6px;padding:40px 20px}
-.skt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:64vh;overflow:auto}
+.skt{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;max-height:66vh;overflow:auto}
 .skb{background:#11141b;border-radius:12px;padding:10px;border-top:3px solid var(--sc);display:grid;gap:0;align-content:start;justify-items:stretch}
-.skb h4{margin:0 0 8px;font-size:15px;color:var(--sc)}
+.skb h4{margin:0 0 8px;font-size:15px;color:var(--sc);display:flex;align-items:center;gap:6px}.skb h4 span{margin-left:auto;font:600 11px system-ui;color:#aab;background:#ffffff0d;padding:2px 8px;border-radius:20px}.skn u{text-decoration:none;font:600 11px system-ui;color:#aab;margin-left:4px}
 .skn{all:unset;box-sizing:border-box;cursor:pointer;background:#1a1f2b;border:1px solid #ffffff14;border-radius:10px;padding:8px 10px;display:grid;gap:3px;transition:transform .15s,box-shadow .2s,border-color .2s}
 .skn:hover{transform:translateY(-2px);border-color:var(--sc)}
 .skn b{font-size:14px}.skn small{font-size:12px;color:#aab;line-height:1.3}.skn em{font-style:normal;font-size:11px;color:#889}
 .skn.has{border-color:var(--sc);box-shadow:0 0 14px color-mix(in srgb,var(--sc) 30%,transparent)}
 .skn.max{background:color-mix(in srgb,var(--sc) 16%,#1a1f2b)}
 .skn.lk{opacity:.5}.skn[aria-disabled=true]:not(.has){opacity:.7}
-.pips{display:flex;gap:4px;margin-top:2px}.pips i{width:22px;height:6px;border-radius:3px;background:#ffffff1a}.pips i.on{background:var(--sc);box-shadow:0 0 6px var(--sc)}
+.pips{display:flex;gap:3px;margin-top:2px}.pips i{width:18px;height:6px;border-radius:3px;background:#ffffff1a}.pips i.on{background:var(--sc);box-shadow:0 0 6px var(--sc)}
 .skl{width:3px;height:12px;margin:0 auto;background:#ffffff1a;border-radius:2px}.skl.on{background:var(--sc)}
 @media (max-width:760px){.skt{grid-template-columns:1fr}}
 .upres{font:800 15px 'Chakra Petch';margin-top:2px;min-height:18px;letter-spacing:1px}
@@ -675,6 +677,62 @@ body.shake .panes,body.shake header{animation:epShake .5s}
 @keyframes sgn{0%{transform:none}35%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.4)}100%{transform:scale(.15) rotate(25deg) translateY(40px);opacity:0;filter:brightness(3)}}
 .slots{position:relative}.slots.signing::after{content:'📜';position:absolute;left:50%;top:50%;font-size:60px;transform:translate(-50%,-50%);animation:sgnS 1.05s ease forwards}
 @keyframes sgnS{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(10deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.6);filter:drop-shadow(0 0 30px #f0b93a)}}
+</style>
+<style>
+/* ===== nowy wygląd (poza skrzynkami) ===== */
+#p-click,#p-inv,#p-work,#p-casino,#p-mis,#p-rank,#p-prof{background:radial-gradient(1200px 500px at 85% -10%,#ff5a3c10,transparent 60%),radial-gradient(900px 500px at -10% 110%,#4ea8ff0c,transparent 60%)}
+#p-click .card,#p-inv .card,#p-work .card,#p-casino .card,#p-mis .card,#p-rank .card,#p-prof .card{background:linear-gradient(160deg,#222838 0%,#1a1e29 55%,#171a23 100%);border:1px solid #ffffff12;box-shadow:0 10px 30px #0006,inset 0 1px 0 #ffffff10}
+.sect{display:flex;align-items:center;gap:8px;font:700 20px 'Chakra Petch',system-ui;margin:0 0 8px;letter-spacing:.3px}
+.sect::before{content:'';width:4px;height:20px;border-radius:3px;background:linear-gradient(180deg,var(--acc2),var(--acc));box-shadow:0 0 10px var(--acc)}
+.sect small{font:600 12px system-ui;color:var(--mute);background:#ffffff0d;padding:2px 8px;border-radius:20px;margin-left:4px}
+b.ch{font:700 16px 'Chakra Petch',system-ui;letter-spacing:.3px}
+.ghost{transition:background .15s,border-color .15s,transform .1s}.ghost:hover{border-color:#ffffff33;background:#2a3042}.ghost:active,.btn:active{transform:translateY(1px)}
+.ghost.on{border-color:var(--acc);background:linear-gradient(180deg,#ff5a3c26,#ff5a3c0d);color:#fff;box-shadow:0 0 14px #ff5a3c33}
+/* profil */
+.hero{position:relative;overflow:hidden;background:radial-gradient(500px 220px at 0% 0%,#ff5a3c2a,transparent 70%),linear-gradient(160deg,#262c3e,#191d27)!important}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#f0b93a22,transparent 70%)}
+.hero-top{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.avatar{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,var(--rkc,#8b93a7),#11141b 140%);box-shadow:0 0 0 2px #ffffff22,0 0 24px color-mix(in srgb,var(--rkc,#888) 50%,transparent);flex:none}
+.hero-id{display:grid;gap:4px;min-width:0}.hero-id b{font:700 22px 'Chakra Petch',system-ui;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;position:relative;z-index:1}
+.chips span{background:#0d0f1499;border:1px solid #ffffff14;border-radius:10px;padding:5px 10px;font-size:12px;color:var(--mute);display:grid}
+.chips span b{color:#fff;font:700 15px 'Chakra Petch',system-ui}
+.skbtn{width:100%;min-height:52px;font-size:17px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#3ddc84,#1f9d5a)!important;color:#06190e!important;box-shadow:0 4px 0 #11683a,0 0 24px #3ddc8433,inset 0 1px 0 #ffffff66!important}
+.skbtn .skf{background:#06190e;color:#5dffa2;border-radius:20px;padding:2px 10px;font-size:13px;animation:epPulse 1s ease-in-out infinite alternate}
+.prcard{background:radial-gradient(400px 160px at 100% 0%,#f0b93a22,transparent 70%),linear-gradient(160deg,#272a35,#1a1d26)!important;border-color:#f0b93a33!important}
+.crown{margin-left:3px;font-size:.95em}.crown sub{font:700 10px system-ui;color:#f0b93a}
+.sti{background:#0d0f1488!important;border:1px solid #ffffff10!important;border-radius:10px!important}
+/* ranking */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:4px 0 10px}
+.podium:empty{display:none}
+.pd{cursor:pointer;display:grid;justify-items:center;gap:3px;text-align:center;padding:10px 6px 0;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 30%,#1d2230),#171a23);border:1px solid color-mix(in srgb,var(--pc) 50%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--pc) 22%,transparent);transition:transform .15s}
+.pd:hover{transform:translateY(-3px)}
+.pd .pm{font-size:30px;line-height:1}.pd b{font:700 15px 'Chakra Petch',system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd em{font-style:normal;font:700 14px 'Chakra Petch';color:#3ddc84}.pd .ps{width:100%;margin-top:6px;border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--pc) 40%,#0d0f14);display:grid;place-items:center;font:800 22px 'Chakra Petch';color:#0d0f14}
+.pd.p1 .ps{height:58px}.pd.p2 .ps{height:40px}.pd.p3 .ps{height:28px}
+.rrow{transition:transform .12s,border-color .15s,background .15s;background:linear-gradient(90deg,#1d2230,#191c25)!important}
+.rrow:hover{transform:translateX(3px);border-color:#ffffff30}
+.rrow.me{background:linear-gradient(90deg,#ff5a3c26,#1d2230)!important;border-color:var(--acc)!important}
+.rrow .pos{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#ffffff0d;font-size:15px!important}
+.rrow:nth-child(1) .pos{background:#f0b93a;color:#1a1405!important}.rrow:nth-child(2) .pos{background:#c9d1dc;color:#15181d!important}.rrow:nth-child(3) .pos{background:#d08a4e;color:#1d1007!important}
+.feed>div,.cm{transition:background .2s}
+/* misje */
+.mi{grid-template-columns:44px minmax(0,1fr) auto!important;background:linear-gradient(135deg,#232939,#1a1e29)!important;border:1px solid #ffffff12!important;box-shadow:0 6px 18px #0004;transition:transform .12s,border-color .2s}
+.mi:hover{transform:translateY(-1px);border-color:#ffffff2a!important}
+.mi>i{width:44px;height:44px;border-radius:12px;display:grid!important;place-items:center;background:radial-gradient(circle at 30% 30%,#ffffff1a,#0d0f14);box-shadow:inset 0 0 0 1px #ffffff14}
+.mi.done{border-color:#3ddc84aa!important;box-shadow:0 0 0 1px #3ddc8455,0 0 22px #3ddc8433!important;background:linear-gradient(135deg,#1f3a2c,#1a1e29)!important}
+.mi.done .btn{animation:epPulse .9s ease-in-out infinite alternate}
+.mi.claimed{opacity:.4;filter:saturate(.4)}
+.mbar{height:8px!important;background:#0d0f14!important;box-shadow:inset 0 1px 2px #000a}
+.mbar span{background:linear-gradient(90deg,#ff5a3c,#f0b93a,#3ddc84)!important;background-size:200% 100%!important;box-shadow:0 0 10px #f0b93a66;transition:width .5s ease}
+.mi.done .mbar span{background:#3ddc84!important}
+/* kasyno / warsztat / ekwipunek – drobny lifting */
+#p-casino .sub .ghost,#p-work .sub .ghost{border-radius:12px}
+.quick button{transition:transform .1s,background .15s}.quick button:hover{transform:translateY(-1px)}
+.pane.on{animation:paneIn .25s ease}
+@keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#p-cases.on{animation:fade .2s}
+@media (max-width:1099px){.podium{gap:5px}.pd .pm{font-size:22px}.pd b{font-size:13px}.avatar{width:52px;height:52px;font-size:28px}.hero-id b{font-size:18px}}
 </style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
@@ -705,6 +763,6 @@ body.shake .panes,body.shake header{animation:epShake .5s}
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.25.0"></script>
-<script type="module" src="net.js?v=0.25.0"></script>
+<script src="app.js?v=0.26.0"></script>
+<script type="module" src="net.js?v=0.26.0"></script>
 </body></html>
