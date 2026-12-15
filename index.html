@@ -541,11 +541,12 @@ body.boosted::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 <div class="modal" id="m-nick"><div class="box" style="max-width:380px;text-align:center"><h2 style="font-size:24px">Jak się nazywasz?</h2><p class="mute">Nick będzie widoczny w rankingu znajomych.</p><input id="nick" maxlength="16" placeholder="np. Kacper" autocomplete="off" style="width:100%;margin:10px 0"><button class="btn" style="width:100%" id="nickok">Gramy!</button></div></div>
 <div class="modal" id="m-item"><div class="box"><div class="drop">
   <div class="dimg" id="dImg"></div>
-  <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="acts" id="dActs"></div></div>
+  <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="dstk" id="dStk"></div><div class="acts" id="dActs"></div></div>
 </div></div></div>
-<div class="modal" id="m-sk"><div class="box" style="max-width:1200px;width:97vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 5 poziomów. Niższe w gałęzi wymagają wydania w niej 2 / 4 / 6 punktów. Drzewko ma 100 poziomów – na raz wykupisz najwyżej 17, resztę zdobywasz prestiżem.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
+<div class="modal" id="m-sk"><div class="box" style="max-width:1200px;width:97vw"><h2 style="margin:0 0 4px">🌳 Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><h3 style="margin:14px 0 4px;color:#f0b93a">👑 Drzewko prestiżu</h3><p class="mute" id="pkPts" style="margin:0 0 8px"></p><div class="pkt" id="pkTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 5 poziomów. Niższe w gałęzi wymagają wydania w niej 2 / 4 / 6 punktów. Punktów jest tyle, ile rang (max 17) – wybieraj mądrze. Zwykłe drzewko zeruje się przy prestiżu, drzewko prestiżu zostaje na zawsze.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
 <div class="modal" id="m-cf"><div class="box cfbox"><div class="cfstage" id="cfStage"></div><div class="cfres" id="cfRes"></div><button class="btn" id="cfOk" style="width:100%;margin-top:10px">Zamknij</button></div></div>
-<div class="modal" id="m-gab"><div class="box" style="max-width:900px;width:96vw"><div class="row2" style="justify-content:space-between"><h2 style="margin:0">🏛️ Wybierz skiny do gabloty</h2><b id="gabPN"></b></div><p class="mute" style="margin:4px 0 8px">Do 5 skinów. Skiny w gablocie <b>znikają z ekwipunku</b> (nie sprzedasz ich przypadkiem) i dają <b style="color:#3ddc84">pasywny dochód 0,15% ich wartości na godzinę</b>. Widzą je wszyscy w twoim profilu.</p><div class="grid" id="gabInv" style="max-height:56vh;overflow:auto;align-content:start"></div><div class="row2" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="gabCancel">Anuluj</button><button class="btn" id="gabSave">Zapisz gablotę</button></div></div></div>
+<div class="modal" id="m-gab"><div class="box" style="max-width:900px;width:96vw"><div class="row2" style="justify-content:space-between"><h2 style="margin:0">🏛️ Wybierz skiny do gabloty</h2><b id="gabPN"></b></div><p class="mute" style="margin:4px 0 8px">Do 5 skinów (więcej z drzewkiem prestiżu). Skiny w gablocie <b>znikają z ekwipunku</b> (nie sprzedasz ich przypadkiem) i dają <b style="color:#3ddc84">pasywny dochód 0,5% ich wartości na godzinę</b> (offline 75%). Widzą je wszyscy w twoim profilu.</p><div class="grid" id="gabInv" style="max-height:56vh;overflow:auto;align-content:start"></div><div class="row2" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="gabCancel">Anuluj</button><button class="btn" id="gabSave">Zapisz gablotę</button></div></div></div>
+<div class="modal" id="m-stk"><div class="box" style="max-width:900px;width:96vw"><h2 style="margin:0 0 8px">🏷️ Naklejki na broni</h2><div class="stkw" id="stkW"></div><div class="sslots" id="stkSlots"></div><p class="mute" style="font-size:12px;margin:8px 0" id="stkInfo"></p><b class="ch">Twoje naklejki</b><div class="grid" id="stkInv" style="max-height:40vh;overflow:auto;margin-top:6px;align-content:start"></div><button class="btn" id="stkOk" style="width:100%;margin-top:10px">Gotowe</button></div></div>
 <div class="modal gate" id="m-away"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:46px">📱💻</div><h2 style="font-size:22px;margin:6px 0">Grasz na innym urządzeniu</h2><p class="mute" style="font-size:15px">Twoje konto jest teraz aktywne na innym urządzeniu. Tutaj gra jest wstrzymana, żeby postęp się nie nadpisywał.</p><button class="btn" id="awayGo" style="width:100%">Graj tutaj</button></div></div>
 <div class="modal" id="m-msg"><div class="box" style="max-width:420px;text-align:center"><div style="font-size:40px" id="msgIco"></div><h2 style="font-size:22px;margin:6px 0" id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
 <div class="modal" id="m-var"><div class="box" style="max-width:640px"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT" style="font-size:19px;flex:1"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
@@ -826,6 +827,25 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
 .gauge.spin #gKnob{opacity:0}
 .gHint{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:11px;color:#7f8aa0;white-space:nowrap;pointer-events:none}
 </style>
+<style>
+.stkr{position:absolute;top:5px;right:5px;display:flex;gap:1px;z-index:2;pointer-events:none}.stkr img{width:15px;height:12px;object-fit:contain;filter:drop-shadow(0 0 2px #000)}
+.dstk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dstk span{display:grid;justify-items:center;width:64px;font-size:10px;color:#aab;text-align:center}.dstk img{width:48px;height:36px;object-fit:contain}
+.stkw{display:flex;gap:12px;align-items:center;background:#0d0f1488;border-radius:12px;padding:8px}.stkw img{width:120px;height:70px;object-fit:contain}
+.sslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.sslot{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1px dashed #ffffff26;border-radius:10px;min-height:92px;align-content:center;text-align:center}
+.sslot.on{border:1px solid #f0b93a66;background:#f0b93a0d}.sslot img{width:56px;height:42px;object-fit:contain}.sslot small{font-size:10px;color:#aab;max-height:2.4em;overflow:hidden}.sslot em{font-style:normal;font:700 12px 'Chakra Petch';color:#3ddc84}
+.sslot button{position:absolute;top:3px;right:3px;min-height:0!important;padding:0 6px!important;font-size:11px!important;height:20px}
+.pkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.pkn{background:linear-gradient(160deg,#2b2412,#1a1e29)!important;border-color:#f0b93a44!important}.pkn.has{box-shadow:0 0 16px #f0b93a44}
+.gab-row{grid-template-columns:repeat(var(--gn,5),minmax(0,1fr))!important}
+.gab{padding:10px 10px 8px!important}
+.gab-s{min-height:118px!important}
+.gab-it img{max-width:84px!important;height:52px!important}
+.gab-light{height:100px!important}
+.gab-ped{height:10px!important;margin-top:3px!important}
+.gab-plate{padding:2px 4px!important}.gab-plate b{font-size:9.5px!important}.gab-plate small{font-size:10px!important}
+.plach span.mx{border:1px solid #f0b93a66;box-shadow:0 0 8px #f0b93a33}.plach small b{color:#f0b93a}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -855,6 +875,6 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.28.1"></script>
-<script type="module" src="net.js?v=0.28.1"></script>
+<script src="app.js?v=0.29.0"></script>
+<script type="module" src="net.js?v=0.29.0"></script>
 </body></html>
