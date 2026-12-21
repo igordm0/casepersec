@@ -74,6 +74,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 <div class="shell">
 <nav class="rail" id="rail">
   <button class="on" data-p="click"><i>👆</i>Klikaj</button>
+  <button data-p="ev" class="evb"><i>🎄</i>Event<span class="dot" id="evDot"></span></button>
   <button data-p="cases"><i>📦</i>Skrzynki</button>
   <button data-p="inv"><i>🎒</i>Ekwipunek</button>
   <button data-p="work"><i>🛠️</i>Warsztat</button>
@@ -87,7 +88,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
   <div class="brand"><h1 class="logo">CASE<span>per</span>SEC</h1><div class="lvl"><span id="rankB"></span>Poz. <b id="lvlN">1</b><div class="xpbar"><i id="xpBar"></i></div></div></div>
   <button class="boostchip" id="boostChip" hidden>🔥 <b id="boostT">0:00</b></button>
   <div class="ticker" id="ticker">🔔 Witaj w CASEperSEC!</div>
-  <button class="sndb" id="sndBtn" title="Dźwięk">🔊</button><div class="wallet"><div class="disp" id="money">$0.00</div><small id="rate"></small></div>
+  <button class="hhchip" id="hhChip" hidden title="Happy Hour: 2× kasa i XP">⚡ 2× <b id="hhT"></b></button><button class="sndb" id="pnBtn" title="Co nowego" aria-label="Co nowego">📰</button><button class="sndb" id="sndBtn" title="Dźwięk">🔊</button><div class="wallet"><div class="disp" id="money">$0.00</div><small id="rate"></small></div>
 </header>
 <div class="panes">
 
@@ -152,6 +153,18 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .odds span{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--pan);border-left:3px solid var(--rc)}
 .empty{text-align:center;padding:30px 10px;color:var(--mute);grid-column:1/-1}
 </style>
+<section class="pane" id="p-ev">
+  <div class="evh"><div class="evt"><h2>Świąteczna Gorączka</h2><span id="evLeft"></span></div><div class="evsf" id="evHead"><b id="evSf">0</b> ❄️<small>skrzynki, misje, boss, klikanie</small></div></div>
+  <div class="evbon" id="evBon"></div>
+  <div class="sub" id="evTabs"><button class="ghost on" data-et="boss">👹 Boss dnia</button><button class="ghost" data-et="whl">🎡 Koło</button><button class="ghost" data-et="cal">🎁 Kalendarz</button><button class="ghost" data-et="shop">🛒 Sklep</button><button class="ghost" data-et="day">🎯 Dziś</button><button class="ghost" id="snowB" style="margin-left:auto"></button></div>
+  <div id="et-boss" class="bossg"><div class="card bossc"><h3 id="bossNm"></h3><div class="bhp"><i id="bossHp"></i><b id="bossHpT"></b></div><div class="bart" id="bossArt" role="button" aria-label="Uderz bossa"></div><p class="mute">Bijcie go razem! Klikaj w bossa jak w monetę (kasa leci normalnie). Obrażenia dają też skrzynki, misje, kontrakty i kasyno. Nowy boss co dobę o północy.</p></div>
+    <div style="display:grid;gap:8px;align-content:start"><div class="card"><b>Nagrody dla każdego, kto pomógł</b><div id="bossRw" class="brws"></div></div><div class="card"><b>Obrażenia ekipy dzisiaj</b><p class="mute" style="margin:0 0 4px;font-size:12px">Wyniki innych dochodzą co ok. 2 minuty.</p><div id="bossDmg"></div></div></div></div>
+  <div id="et-whl" hidden><div class="whw"><div class="whb"><div class="whp"></div><div class="whl" id="whl"></div><div class="whc">🎁</div></div><div class="card" style="display:grid;gap:10px;align-content:center"><h3>Koło fortuny</h3><p class="mute" style="margin:0">Darmowy spin co 2 godziny. Kasa i XP rosną z twoim poziomem i rangą.</p><button class="btn" id="whGo" style="min-height:52px"></button><span class="mute" id="whN"></span><p class="mute" style="margin:0;font-size:12px">Szanse: kasa 35% · śnieżynki 28% · XP 14% · 2× XP 8% · skin Classified+ 8% · spin 5% · Covert 1,5% · ★ nóż 0,3%</p></div></div></div>
+  <div id="et-cal" hidden><p class="mute" style="margin:0 0 8px">Jedno okienko dziennie od 21 grudnia do 6 stycznia. Przegapione odbierzesz za 50 ❄️.</p><div class="calg" id="calG"></div></div>
+  <div id="et-shop" hidden><div class="shopg" id="shopG"></div></div>
+  <div id="et-day" hidden><div class="dayg"><div class="card"><h3>🔥 Skrzynka dnia</h3><div class="dayb" id="dayBox"></div></div><div class="card"><h3>🎯 List gończy</h3><p class="mute" style="margin:0 0 6px">Trzy cele dziennie, takie same dla całej ekipy.</p><div class="mlist" id="huntL"></div></div></div></div>
+</section>
+
 <section class="pane" id="p-cases">
   <div id="caseList"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><p class="mute" id="pricesInfo" style="margin:0;flex:1"></p><button class="btn boostbtn" id="boostOpen">🔥 Podkręć drop</button></div><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">📦 Skrzynki</button><button class="ghost" data-k="sticker">🏷️ Kapsuły z naklejkami</button><button class="ghost" data-k="souvenir">🏆 Pamiątki</button><button class="ghost" data-k="collection">🗂️ Kolekcje</button><button class="ghost" data-k="custom">⭐ Skrzynki graczy</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div></div>
   <div id="caseView" hidden>
@@ -252,7 +265,7 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
 .jtile{flex:none;width:86px;height:64px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;text-align:center;padding:4px;color:#0b0c10}
 </style>
 <section class="pane" id="p-casino">
-  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button><button class="ghost" data-c="bt">⚔️ Battle</button><button class="ghost" data-c="cf">🪙 Coinflip</button></div>
+  <div class="sub"><button class="ghost on" data-c="crash">📈 Crash</button><button class="ghost" data-c="mn">💣 Miny <small class="newb">NOWE</small></button><button class="ghost" data-c="rou">🎡 Ruletka</button><button class="ghost" data-c="jack">💰 Jackpot</button><button class="ghost" data-c="bj">🃏 Blackjack</button><button class="ghost" data-c="bt">⚔️ Battle</button><button class="ghost" data-c="cf">🪙 Coinflip</button></div>
   <div id="cLock" class="card clock" hidden><div style="font-size:54px">🔒</div><h2 id="cLockT" style="font-size:24px;margin:4px 0"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:48px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $1 000 · Ruletka $2 500 · Blackjack $5 000 · Jackpot $10 000 – płacisz raz.</p></div>
   <div id="c-crash" class="cgrid">
     <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><polyline id="crLine" fill="none" stroke="#3ddc84" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
@@ -283,6 +296,16 @@ input{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(-
       <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny (1 wpłata na rundę, maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
       <div class="card" style="display:grid;gap:8px;align-content:start"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b class="big" id="jTimer">⏳</b><span class="mute" id="jCnt"></span></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"></div><button class="ghost allin" id="jAll">🔥 ALL IN – wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
     </div>
+  </div>
+  <div id="c-mn" hidden>
+    <div class="cgrid"><div class="mng" id="mnG"></div>
+      <div class="card" style="display:grid;gap:8px;align-content:start">
+        <label class="field">Stawka ($)<input id="mnBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <div class="quick" data-for="mnBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">🔥 ALL IN</button></div>
+        <label class="field">Liczba min<select id="mnN"><option value="1">1 – spacerek</option><option value="3" selected>3 – klasyk</option><option value="5">5 – odważnie</option><option value="10">10 – szaleństwo</option><option value="20">20 – samobój finansowy</option></select></label>
+        <button class="btn" id="mnGo" style="min-height:48px">Postaw</button><b class="mute" id="mnNx" style="min-height:20px"></b>
+        <p class="mute" style="margin:0;font-size:12px">Odkrywaj 💎. Każdy podbija mnożnik, a mina kończy grę. Wypłać, kiedy chcesz. Od 1000× gra wypłaca sama.</p>
+      </div></div>
   </div>
   <div id="c-cf" hidden>
     <div class="cfgrid">
@@ -846,6 +869,39 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
 .gab-plate{padding:2px 4px!important}.gab-plate b{font-size:9.5px!important}.gab-plate small{font-size:10px!important}
 .plach span.mx{border:1px solid #f0b93a66;box-shadow:0 0 8px #f0b93a33}.plach small b{color:#f0b93a}
 </style>
+<div class="modal" id="m-pn"><div class="box pnb"><div class="pnh"><small>Aktualizacja 0.30 · 21 grudnia 2026</small><h2>ŚWIĄTECZNA GORĄCZKA</h2><p>Boss na całą ekipę, prezenty codziennie i nóż w Wigilię.</p></div><div class="pnl" id="pnBody"><div><i>🎄</i><span><b>Świąteczna Gorączka</b>Nowa zakładka Event do 6 stycznia. Zbierasz ❄️ za skrzynki, misje, bossa i klikanie, wydajesz w sklepie: Zimowa skrzynka, noże, stały bonus do monety, ikony przy nicku.</span></div><div><i>👹</i><span><b>Boss dnia dla całej ekipy</b>Codziennie nowy, 5 poziomów. Obrażenia wszystkich się sumują, a nagrodę dostaje każdy, kto pomógł. Na końcu ★ nóż.</span></div><div><i>🎁</i><span><b>Kalendarz z prezentami</b>Codziennie jedno okienko. W Wigilię i Trzech Króli gwarantowany ★ nóż, w Sylwestra Covert.</span></div><div><i>🎡</i><span><b>Koło fortuny</b>Darmowy spin co 2 godziny: kasa, XP, skiny, a nawet nóż.</span></div><div><i>⚡</i><span><b>Happy Hour</b>Codziennie 19–21, w weekendy i święta 18–22: 2× kasa z kliku i 2× XP. Boss dostaje 1,5× obrażeń.</span></div><div><i>🤝</i><span><b>Razem raźniej</b>+10% kasy z kliku i XP za każdego znajomego online, maks. +50%.</span></div><div><i>💣</i><span><b>Miny w kasynie</b>Nowa gra, od razu odblokowana. Odkrywaj diamenty i wypłać, zanim trafisz na minę.</span></div><div><i>🔥</i><span><b>Skrzynka dnia</b>−30% ceny, 2× XP i otwarta dla wszystkich, nawet jeśli jej nie masz odblokowanej.</span></div><div><i>🎯</i><span><b>List gończy</b>Trzy bronie dziennie do upolowania ze skrzynek. Wszyscy szukają tych samych.</span></div><div><i>🏃</i><span><b>Pościg za liderem</b>Masz poziom poniżej 40% lidera? Dostajesz +50% XP, dopóki go nie dogonisz.</span></div><div><i>👑</i><span><b>Łatwiejszy start po prestiżu</b>Turbo +200% kasy z kliku i auto-klikacza przez 24 h. Kto już zrobił prestiż, dostaje je teraz.</span></div><div><i>👋</i><span><b>Paczka na powrót</b>Kasa, Covert, 100 ❄️, 3 spiny i godzina 2× XP dla każdego. Po dłuższej przerwie czeka też mniejsza paczka.</span></div><details><summary>Co doszło wcześniej</summary><ul><li><b>0.29</b> Naklejki na broniach, osobne drzewko prestiżu, mocniejsza gablota.</li><li><b>0.28</b> Fazy Doppler (Ruby, Sapphire, Emerald), % niebieskiego w Case Hardened, bilans każdej skrzynki, dochód z gabloty.</li><li><b>0.27</b> Coinflip, gablota i szansa przy każdym skinie.</li></ul></details></div><button class="btn" id="pnOk">Gramy!</button></div></div>
+<div id="snow" aria-hidden="true"></div>
+<style>
+/* 0.30 event */
+.rail .evb i{filter:drop-shadow(0 0 6px #7fd6ff88)}
+.hhchip{min-height:30px;padding:2px 10px;border-radius:10px;font:700 13px "Chakra Petch";color:#1a1000;background:linear-gradient(90deg,#ffd24a,#ff9a3c);white-space:nowrap;box-shadow:0 0 14px #ffb43c88}
+.newb{background:#3ddc84;color:#06210f;border-radius:5px;padding:1px 5px;font-size:9.5px;font-weight:800;vertical-align:middle}
+.dcb{font-style:normal;font-size:10.5px;font-weight:800;color:#1a0b06;background:linear-gradient(90deg,#ffd24a,#ff8a3c);border-radius:6px;padding:1px 7px}
+.nic{margin-right:3px}
+.evh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-radius:16px;background:linear-gradient(100deg,#14406b,#0f6b7a 55%,#8c2436);border:1px solid #7fd6ff44;margin-bottom:8px}
+.evt h2{font-size:22px}.evt span{font-size:12.5px;color:#d6f0ff}.evsf{text-align:right;font:700 20px "Chakra Petch";white-space:nowrap}.evsf small{display:block;font:500 11px Inter,system-ui;color:#d6f0ff}
+.evbon{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.evbon span{flex:1 0 auto;padding:5px 10px;border-radius:10px;background:#ffffff08;border:1px solid var(--line);opacity:.6;font-size:12px;white-space:nowrap}.evbon b,.evbon small{display:block}.evbon small{color:var(--mute);font-size:11px}.evbon .on{opacity:1;border-color:#3ddc8488;background:#3ddc8414}.evbon .on b{color:#7ff0b0}
+#evTabs .has::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:6px;box-shadow:0 0 8px var(--acc)}
+.bossg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px}.bossc{text-align:center;align-self:start}.bossc h3{font-size:21px;margin-bottom:6px}.bossc h3 small{display:block;font:600 12px Inter,system-ui;color:var(--mute)}.bossc p{margin:8px 0 0;font-size:12px}
+.bart{width:min(44vh,300px);margin:4px auto;cursor:pointer;touch-action:manipulation;position:relative;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 0 26px color-mix(in srgb,var(--bc,#7fd6ff) 45%,transparent))}.bart svg{width:100%;display:block;animation:bob 2.6s ease-in-out infinite;pointer-events:none}.bart.hit svg{animation:bhit .16s}.bart.dead{filter:grayscale(1) opacity(.45)}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes bhit{40%{transform:scale(.93) rotate(-2deg);filter:brightness(1.7)}}
+.bhp{position:relative;height:24px;border-radius:12px;background:#080b11;border:1px solid var(--line);overflow:hidden}.bhp i{position:absolute;inset:0 auto 0 0;transition:width .25s}.bhp b{position:relative;font:700 13px/22px "Chakra Petch";color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+.brws{display:grid;gap:5px;margin-top:6px}.brw{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:6px 10px;border-radius:10px;background:#ffffff07;border-left:3px solid var(--line)}.brw small{grid-column:1;color:var(--mute);font-size:12px}.brw em,.brw .btn{grid-column:2;grid-row:1/3;font-style:normal;font-size:12px;color:var(--mute)}.brw .btn{color:#06210f;min-height:34px;padding:4px 12px}.brw.dn{border-color:#3ddc84}.brw.cl{opacity:.55}.brw.cl em{color:#3ddc84;font-size:17px}
+.bdr{position:relative;display:flex;justify-content:space-between;padding:5px 10px;margin-top:4px;border-radius:8px;overflow:hidden;background:#ffffff06;font-size:13px}.bdr i{position:absolute;inset:0 auto 0 0;background:#7fd6ff22}.bdr span,.bdr b{position:relative}.bdr.me{outline:1px solid #ff8a3c77}
+.whw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}.whb{position:relative;width:min(62vh,440px);aspect-ratio:1;margin:8px}.whl{position:absolute;inset:0;border-radius:50%;border:6px solid #f0b93a;box-shadow:0 0 30px #f0b93a44,inset 0 0 40px #0008;transition:transform 4.1s cubic-bezier(.12,.7,.1,1)}
+.whl span{position:absolute;inset:0;text-align:center;pointer-events:none}.whl b{display:inline-block;margin-top:5%;font:700 clamp(9px,1.9vh,14px)/1.1 "Chakra Petch";width:23%;color:#fff;text-shadow:0 1px 3px #000}
+.whp{position:absolute;z-index:3;left:50%;top:-8px;transform:translateX(-50%);border:13px solid transparent;border-top:24px solid #fff;border-bottom:0;filter:drop-shadow(0 2px 4px #000)}.whc{position:absolute;inset:39%;border-radius:50%;display:grid;place-items:center;font-size:clamp(22px,5vh,38px);background:#141a26;border:4px solid #f0b93a;z-index:2}
+.calg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.cald{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:14px;background:linear-gradient(160deg,#1c3354,#152033);border:1px solid #7fd6ff33;min-height:104px}.cald i{font-style:normal;font-size:28px}.cald b{font:700 14px "Chakra Petch"}.cald small{font-size:11.5px;color:#cfe6f5;line-height:1.2}.cald em{font-style:normal;font-weight:700;font-size:12px;color:#ffd24a}.cald.now{background:linear-gradient(160deg,#a8283c,#6b1626);border-color:#ffd24a;box-shadow:0 0 20px #ffd24a55;animation:pulse 1.6s infinite}.cald.got{opacity:.5}.cald.miss{border-style:dashed}.cald.big:not(.got){border-color:#f0b93a}
+.shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.shp{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#1c2a40,#161d2b);border:1px solid #7fd6ff2e}.shp>i{font-style:normal;font-size:28px}.shp>div{flex:1}.shp b{display:block;font-size:14.5px}.shp u{text-decoration:none;color:#ffd24a;font-size:12px}.shp small{color:var(--mute);font-size:12px;line-height:1.3;display:block}.shp.wide{grid-column:1/-1}.icr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.icr button{min-width:50px;border:1px solid var(--line);background:#0c0e13;font-size:18px;padding:2px 8px}.icr button.on{border-color:#3ddc84;box-shadow:0 0 0 1px #3ddc84}.icr button small{font-size:10px}
+.dayg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.dayg h3{margin-bottom:6px;font-size:18px}.dayb{display:flex;align-items:center;gap:12px}.dayb img{width:110px;height:84px;object-fit:contain}.dayb>div{flex:1}.dayb b,.dayb small{display:block}.dayb small{color:var(--mute);margin:3px 0}.dayb span b{display:inline;color:#3ddc84;font:700 18px "Chakra Petch"}.dayb s{color:var(--mute)}
+.mng{display:grid;align-content:start;align-self:start;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,64vh,480px);margin:0 auto}.mng button{aspect-ratio:1;min-height:0;font-size:clamp(18px,5vh,34px);background:linear-gradient(180deg,#2c3448,#1c2231);border:1px solid #3a4560;border-radius:10px;box-shadow:0 3px 0 #10141d}.mng button:not(:disabled):hover{filter:brightness(1.25)}.mng .gem{background:linear-gradient(180deg,#144a38,#0e2f27);border-color:#3ddc84}.mng .bomb{background:#2a1418;border-color:#7a2a34}.mng .hit{background:#c0303f}
+#mnN{font:16px Inter;color:var(--ink);background:#0c0e13;border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
+.box.pnb{max-width:860px;width:100%;padding:0;display:flex;flex-direction:column;overflow:hidden;border-color:#7fd6ff55}.pnh{padding:16px 22px;background:linear-gradient(100deg,#14406b,#0f6b7a 55%,#a8283c);flex:none}.pnh small{color:#d6f0ff;font-weight:600}.pnh h2{font-size:clamp(24px,6vh,38px);margin:2px 0}.pnh p{margin:0;font-size:14px}
+.pnl{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 16px;padding:12px 20px;overflow:auto;min-height:0}.pnl>div{display:flex;gap:10px;padding:7px 0}.pnl i{flex:none;width:32px;text-align:center;font-style:normal;font-size:25px;line-height:1.2}.pnl span{font-size:13px;line-height:1.4;color:#c3cad8}.pnl b{display:block;color:#fff;font-size:15px}.pnl details{grid-column:1/-1;border-top:1px solid var(--line);padding:8px 0;font-size:13px;color:#c3cad8}.pnl li b{display:inline;font-size:13px}.pnl summary{cursor:pointer;font-weight:600}#pnOk{margin:10px 20px 14px;min-height:46px;flex:none}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:19}#snow i{position:absolute;top:-24px;font-style:normal;color:#dff3ff;animation:snowf linear infinite;will-change:transform}@keyframes snowf{to{transform:translate3d(40px,calc(100vh + 48px),0) rotate(220deg)}}
+body.xmas .coin{box-shadow:0 9px 0 #6e1d0f,0 16px 38px #ff5a3c66,inset 0 -10px 0 #0002,inset 0 4px 0 #ffffff55,0 0 0 5px #ffffff30}body.xmas .coinwrap::after{content:"🎅";position:absolute;font-size:clamp(34px,9vh,64px);left:50%;top:50%;transform:translate(calc(min(29vh,120px)*.55),calc(min(29vh,120px)*-1.25)) rotate(18deg);pointer-events:none}
+@media (max-height:500px){.evh{padding:6px 12px}.evt h2{font-size:17px}.evt{display:flex;gap:10px;align-items:baseline}.evsf{font-size:17px}.evsf small{display:none}.rail{justify-content:flex-start}.rail button{min-height:0;flex:1 0 36px}.whb{width:58vh}.pnh{padding:8px 16px}.pnh p{display:none}.pnl{padding:6px 16px}#pnOk{margin:6px 16px 8px;min-height:40px}.bart{width:38vh}.sndb{font-size:17px;padding:2px 3px}.evbon span{padding:2px 8px}.evbon small{display:none!important}.evh,.evbon{margin-bottom:5px}.evh{padding:3px 12px}#evTabs{margin-bottom:6px}#evTabs .ghost{min-height:34px;padding:3px 11px;font-size:13.5px}.bossc h3 small{display:inline;margin-right:8px}.bossc{padding:8px}.dayb img{width:60px;height:50px}.mng{width:58vh}}
+</style>
 <div class="toast" id="toast"></div>
 <div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
 
@@ -875,6 +931,6 @@ header{background:linear-gradient(180deg,#0f1219ee,#0f121900);backdrop-filter:bl
   .cnt button{min-height:42px;padding:4px 16px;font-size:17px}.odds span{font-size:14px;padding:5px 10px}.sub .ghost{font-size:16px}
 }
 </style>
-<script src="app.js?v=0.29.0"></script>
-<script type="module" src="net.js?v=0.29.0"></script>
+<script src="app.js?v=0.30.0"></script>
+<script type="module" src="net.js?v=0.30.0"></script>
 </body></html>
