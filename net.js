@@ -23,15 +23,16 @@ function watchSave(){
   unsubSave=onSnapshot(doc(db,'saves2',user.uid),s=>{
     const wasFirst=first;first=false;
     if(!s.exists()||pendingLogin)return;const d=s.data();
-    if(d.dev===DEV){G.syncInfo();return}
+    if(d.dev===DEV){if(wasFirst&&G.SS().rev>d.rev)upload(true);G.syncInfo();return}
     if(wasFirst){if(d.rev>baseRev){try{G.applyCloud(JSON.parse(d.data));baseRev=d.rev;G.syncInfo('☁️ Wczytano postęp z konta')}catch(e){console.warn(e)}}upload(true);return}
     // inne urządzenie przejęło grę: wczytaj jego stan i uśpij to urządzenie
     try{G.applyCloud(JSON.parse(d.data));baseRev=d.rev}catch(e){console.warn(e)}G.setAway&&G.setAway(true);
   },G.netErr);
 }
-setInterval(()=>{if(document.visibilityState==='visible'&&G.active())upload()},60000);
+setInterval(()=>{if(document.visibilityState==='visible'&&G.active())upload()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&G.active())upload()});
 
+addEventListener('pagehide',()=>{upload()});
 G.claim=()=>upload(true);
 G.acct={
   register:(l,p)=>linkWithCredential(auth.currentUser,EmailAuthProvider.credential(mail(l),p)).then(c=>{user=c.user;G.login=l;baseRev=0;return upload(true)}).then(()=>{watchSave();push(true)}),
