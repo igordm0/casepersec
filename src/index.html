@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pl"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com wss://*.googleapis.com; img-src 'self' data: blob: https://*.steamstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CASEperSEC">
+<meta name="theme-color" content="#14151D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>CASEperSEC</title>
+<meta name="claude:search" content="Gra clicker z otwieraniem prawdziwych skrzynek CS2 w poziomie: klikasz monetę po kasę, otwierasz skrzynki z prawdziwymi szansami, robisz kontrakty i upgrade skinów, grasz w crash, ruletkę i jackpot na skiny, zdobywasz poziomy i osiągnięcia, rywalizujesz w rankingu online znajomych.">
+<link rel="stylesheet" href="app.css?v=__VERSION__">
+
+</head><body>
+
+<div id="splash"><div><div class="spc"><span>$</span></div><b>CASEperSEC</b><i><u></u></i></div></div>
+<div id="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="edge" aria-hidden="true"></div>
+<div id="rotate"><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.800"/><path d="M11 18.500h2"/></svg><h2>Obróć telefon</h2><p>W CASEperSEC gra się poziomo.</p></div></div>
+
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Główne"><div class="brand">CASEperSEC</div><button data-p="click" class=" on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.500a1.700 1.700 0 0 1 3.400 0V10l4.900 1.100a2.600 2.600 0 0 1 2 2.900l-.6 4.200a3.300 3.300 0 0 1-3.300 2.800h-3.200a4 4 0 0 1-3.100-1.500L5.400 15a1.700 1.700 0 0 1 2.500-2.200L9 13.700z"/></svg><span>Graj</span></button><button data-p="ev" class="sec2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="16" rx="3.500"/><path d="M3.500 9.500h17M8 2.500v4M16 2.500v4M8.500 14.500l2.300 2.300 4.700-4.600"/></svg><span>Dziś</span><i class="dot" id="evDot"></i></button><button data-p="mis" class="sec2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01" stroke-width="2.600"/></svg><span>Misje</span><i class="dot" id="misDot"></i></button><button data-p="cases" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300z"/><path d="M4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg><span>Skrzynki</span></button><button data-p="inv" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path d="M9.500 4.500V4a1.500 1.500 0 0 1 1.500-1.500h2A1.500 1.500 0 0 1 14.500 4v.5M9 21v-5a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 16v5M10 9.500h4"/></svg><span>Ekwipunek</span></button><button data-p="work" class="sec2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 1 5-3.700l-2.600 2.700.6 2.400 2.400.6 2.700-2.600a4 4 0 0 1-5.300 4.700L9 19a2.500 2.500 0 0 1-3.600-3.600l8.700-7.800a4 4 0 0 1 .4-1.100z" transform="translate(-1.500 .5)"/></svg><span>Warsztat</span></button><button data-p="casino" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8.300 8.300h.01M15.700 8.300h.01M12 12h.01M8.300 15.700h.01M15.700 15.700h.01" stroke-width="2.600"/></svg><span>Kasyno</span><i class="dot" id="casDot"></i></button><button data-p="rank" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.300"/><path d="M2.800 19.500a6.200 6.200 0 0 1 12.400 0M16 5a3.200 3.200 0 0 1 0 6.200M17.500 14.200a6 6 0 0 1 3.700 5.300"/></svg><span>Ekipa</span><i class="dot" id="chatDot"></i></button><button data-p="prof" class="sec2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.300 18.700a6.500 6.500 0 0 1 11.400 0"/></svg><span>Profil</span><i class="dot" id="profDot"></i></button></nav>
+<div class="main">
+<header class="top"><button class="nback" id="navBack" aria-label="Wstecz" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="navT">Graj</h1><div class="hbr"><b class="logo">CASE<i>per</i>SEC</b><div class="lvl"><span id="rankB"></span><span>Poz. <b id="lvlN">1</b></span><div class="xpbar"><i id="xpBar"></i></div></div></div><div class="ticker" id="ticker">Witaj w CASEperSEC!</div><button class="boostchip" id="boostChip" hidden><b id="boostT">0:00</b></button><span class="hhchip buff" id="buffT" hidden></span><span class="hhchip" id="hhChip" hidden>2× <b id="hhT"></b></span><i class="synci" id="syncI" role="img"></i><div class="wallet" role="button" tabindex="0" aria-label="Skąd leci kasa"><em id="gain"></em><div class="disp" id="money">$0.00</div><small id="rate"></small></div><button class="avb" id="avB" data-go="prof" aria-label="Profil"><span id="avL">C</span><i class="dot" id="avDot"></i></button></header>
+<div class="panes">
+
+<section class="pane on" id="p-click"><div class="home idl">
+  <div class="cz"><div class="stage"></div><div class="coinwrap" id="coinwrap"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="47" pathLength="100"/><circle class="f" cx="50" cy="50" r="47" pathLength="100"/></svg><button class="coin" id="coin" aria-label="Klik"><span>$</span></button><div class="combo" id="combo"></div></div><small id="rate2"></small>
+    <div class="fev" id="fevW"><div><i id="fevB"></i></div><span id="fevT"></span></div>
+    <button class="goal" id="goal" hidden></button></div>
+  <div class="lz"><div class="hr2"><button class="hc" data-go="mis" style="--t:var(--orange)"><span class="hc-h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01" stroke-width="2.600"/></svg><span>Misje</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></span><span class="hart" id="aMis"></span><b id="hMis">…</b><small id="hMisD"></small></button><button class="hc" data-go="ev" data-gt="boss" style="--t:var(--purple)"><span class="hc-h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/></svg><span>Wspólna skrzynia</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></span><span class="hart" id="aBoss"></span><b id="hBoss">…</b><small id="hBossD"></small></button><button class="hc" data-go="ev" data-gt="whl" style="--t:var(--link)"><span class="hc-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="8" width="17" height="4.500" rx="1.500"/><path d="M5 12.500V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.500M12 8v13M12 8S10.500 3 8 3a2.500 2.500 0 0 0 0 5zM12 8s1.500-5 4-5a2.500 2.500 0 0 1 0 5z"/></svg><span>Koło fortuny</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></span><span class="hart" id="aWh"><i class="awh"></i></span><b id="hWh">…</b><small id="hWhD"></small></button><button class="hc" data-go="ev" data-gt="day" style="--t:var(--green)"><span class="hc-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300z"/><path d="M4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg><span>Skrzynka dnia</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></span><span class="hart" id="aDay"></span><b id="hDay">…</b><small id="hDayD"></small></button></div><div class="lnhd"><h2>Linie</h2><span class="mute" id="lnCapT"></span><button class="qm" id="hwQ" aria-label="Jak to działa?">?</button></div><div class="lns" id="lns"></div></div>
+  <div class="uz"><div class="upk" id="upK" aria-label="Ile poziomów naraz"><button data-k="1">×1</button><button data-k="10">×10</button><button data-k="0">max</button></div><div class="ups" id="ups"></div></div>
+  <div hidden><b id="money2"></b><i id="m1"></i><i id="m2"></i><i id="m3"></i><i id="u1d"></i><i id="u2d"></i><i id="u3d"></i><button id="u1"></button><button id="u2"></button><button id="u3"></button></div></div>
+</section>
+
+<section class="pane" id="p-ev">
+  <div class="sub seg" id="evTabs"><button data-go="mis">Misje</button><button class="on" data-et="boss">Wspólna skrzynia</button><button data-et="whl">Koło</button><button data-et="day">Cele</button></div>
+  <div class="evbon" id="evBon"></div>
+  <div id="et-boss" class="bossg"><div class="card bossc"><div class="bst" id="bossSt"></div><h3 id="bossNm"></h3><div class="bhp"><i class="gh" id="bossHp2"></i><i id="bossHp"></i><b id="bossHpT"></b></div><div class="bart" id="bossArt" role="button" aria-label="Uderz w skrzynię"></div><p class="mute">Rozbijacie ją całą ekipą. Trafiaj w świecący punkt, bo bije 3× mocniej. Pomagają też ręczne otwarcia, kontrakty i kasyno.</p></div>
+    <div class="stack"><div class="card"><b>Nagrody za rozbicie</b><div id="bossRw" class="brws"></div></div><div class="card"><b>Obrażenia ekipy</b><p class="mute">Wyniki innych dochodzą co ok. 2 minuty.</p><div id="bossDmg"></div></div></div></div>
+  <div id="et-whl" hidden><div class="whw"><div class="whb"><div class="whp"></div><div class="whl" id="whl"></div><div class="whc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg></div></div><div class="card stack"><b>Koło fortuny</b><p class="mute">Darmowy spin co 2 godziny. Kasa i XP rosną z twoim poziomem i rangą.</p><button class="btn" id="whGo" style="min-height:50px"></button><span class="mute" id="whN"></span><p class="mute">Szanse: kasa 63% · XP 14% · 2× XP 8% · skin Classified+ 8% · spin 5% · Covert 1,5% · ★ nóż 0,3%</p></div></div></div>
+  <div id="et-day" hidden><div class="dayg"><div><div class="sec"><h2>Skrzynka dnia</h2></div><div class="card dayb" id="dayBox"></div></div><div><div class="sec"><h2>List gończy</h2></div><div class="mlist" id="huntL"></div><p class="note">Trzy cele dziennie, takie same dla całej ekipy.</p></div></div></div>
+</section>
+
+<section class="pane" id="p-cases">
+  <div id="caseList"><div class="ctb"><div class="sub" id="caseTabs"><button class="ghost on" data-k="case">Skrzynki</button><button class="ghost" data-k="sticker">Kapsuły</button><button class="ghost" data-k="souvenir">Pamiątki</button><button class="ghost" data-k="collection">Kolekcje</button><button class="ghost" data-k="custom">Od graczy</button></div><button class="ghost boostbtn" id="boostOpen">Podkręć drop</button></div><div class="grid" id="cases"><div class="empty">Ładowanie skrzynek…</div></div><p class="note" id="pricesInfo"></p></div>
+  <div id="caseView" hidden>
+    <div class="cvhead"><button class="nback" id="back" aria-label="Wróć"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img id="cvImg" alt=""><div style="flex:1"><h2 id="cvName"></h2><div class="cost" id="cvCost"></div></div><select class="asl" id="aslSel" aria-label="Auto-sprzedaż tanich dropów" title="Tanie dropy sprzedają się od razu. ★ zawsze zostają"><option value="0">Auto-sprzedaż: wył.</option><option value="0.1">Sprzedaj < $0,10</option><option value="0.5">Sprzedaj < $0,50</option><option value="1">Sprzedaj < $1</option><option value="5">Sprzedaj < $5</option></select><button class="ghost cvb" id="cvBoost">Podkręć</button><button class="ghost sm" id="cvDel" hidden>Usuń</button></div>
+    <div id="rolls"><div class="roul"><div class="strip" id="strip"></div></div></div>
+    <div class="cvact"><div class="cnt" id="cntSel"><button data-n="1" class=on>×1</button><button data-n="2">×2</button><button data-n="3">×3</button><button data-n="4">×4</button><button data-n="5">×5</button><button data-n="6">×6</button><button data-n="7">×7</button><button data-n="8">×8</button><button data-n="9">×9</button><button data-n="10">×10</button></div><button class="btn" id="openBtn" title="Spacja"></button></div>
+    <div class="odds" id="odds"></div>
+    <div class="sec"><h2>Zawartość</h2></div><div class="grid" id="contents"></div>
+  </div>
+</section>
+
+<section class="pane" id="p-inv">
+  <div class="invbar"><div class="sub" id="invR"></div>
+    <div class="invf"><input id="invQ" placeholder="Szukaj, np. AK-47" autocomplete="off"><select id="invK" aria-label="Typ"><option value="all">Wszystkie typy</option><option value="w">Zwykłe skiny</option><option value="kn">★ Noże i rękawice</option><option value="st">StatTrak™</option><option value="sv">Souvenir</option><option value="stk">Naklejki</option></select><label><input id="invMax" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Do $" aria-label="Tańsze niż"></label></div>
+    <div class="inva"><button class="ghost" id="sellVis"></button><button class="ghost" id="sellBlue">Sprzedaj szare i niebieskie</button></div></div>
+  <div class="invh"><span class="mute"><span id="invsum"></span><br><span id="invFsum"></span></span><button class="ghost sm" id="fltB">Filtry</button><button class="ghost sm" id="selMode">Zaznacz</button><button class="ghost sm" id="sortBtn">Cena</button></div>
+  <div class="inva selb"><button class="btn green" id="sellSel" hidden></button><button class="ghost" id="selAll" hidden>Zaznacz widoczne</button></div>
+  <div class="grid" id="inv"></div>
+</section>
+
+<section class="pane" id="p-work">
+  <div class="sub seg"><button class="on" data-w="con">Kontrakty</button><button data-w="upg">Upgrader</button></div>
+  <div id="w-con">
+    <div class="sub" id="conTiers"></div>
+    <div class="ctop">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b id="conTitle"></b><span class="mute" id="conVal"></span></div>
+        <div class="slots" id="conSlots"></div>
+        <div class="acts"><button class="btn" id="conGo" style="flex-basis:100%">Podpisz kontrakt</button><button class="ghost" id="conAuto">Dobierz</button><button class="ghost" id="conMax">Maks</button><button class="ghost" id="conClear">Wyczyść</button></div>
+        <p class="mute" style="margin:6px 0 0">Jak w CS2: wynik jest z kolekcji (skrzynek) twoich skinów, a stan zużycia zależy od średniego floata wkładu. Wszystkie skiny muszą być StatTrak™ albo wszystkie zwykłe.</p></div>
+      <div class="card"><b>Możliwe wyniki</b><div class="outs" id="conOuts" style="margin-top:6px"><div class="mute" style="border:0;display:block">Dodaj skiny do kontraktu.</div></div></div>
+    </div>
+    <div class="grid" id="conInv"></div>
+  </div>
+  <div id="w-upg" hidden>
+    <div class="card lockc" id="upLock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg><b>Upgrader zablokowany</b><p class="mute" id="upLockD"></p></div>
+    <div class="ctop" id="upMain">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b>Twój wkład (maks. 6)</b><span class="mute" id="upVal">$0,00</span></div>
+        <div class="grid" id="upInv" style="max-height:min(60vh,560px);overflow:auto;margin-top:10px;align-content:start"></div></div>
+      <div class="card stack">
+        <div class="upvs" id="upVs"></div><div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#8E8E9333" stroke-width="9"/><circle id="gArc" cx="50" cy="50" r="42" fill="none" stroke="#34C759" stroke-width="9" stroke-dasharray="0 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle id="gKnob" cx="50" cy="8" r="6" fill="#34C759" stroke="#fff" stroke-width="2.5"/><g id="gNeedle"><polygon points="50,2 46,14 54,14" fill="#FF3B30"/></g></svg><div class="gHint">przeciągnij zielony łuk</div><div class="ctr"><div><div class="big" id="upChance">0%</div><span class="mute">szansa</span><div class="upres" id="upRes"></div></div></div></div>
+        <div class="row2"><span class="mute" style="white-space:nowrap">Szansa</span><input type="range" id="upRange" min="1" max="65" step="1" value="50" style="flex:1"><b id="upMul" style="white-space:nowrap;min-width:56px;text-align:right">×1,84</b></div>
+        <div class="quick" id="upPre"><button data-p="65">65%</button><button data-p="50">50%</button><button data-p="30">30%</button><button data-p="15">15%</button><button data-p="5">5%</button><button data-p="2">2%</button><button data-p="1">1%</button></div>
+        <div class="row2" style="justify-content:space-between"><input id="upSearch" placeholder="Szukaj celu…" style="flex:1"><button class="btn green" id="upGo">Upgrade</button></div>
+        <div class="tlist" id="upTargets"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-casino">
+  <div class="sub"><button class="ghost on" data-c="crash">Crash</button><button class="ghost" data-c="mn">Miny</button><button class="ghost" data-c="rou">Ruletka</button><button class="ghost" data-c="jack">Jackpot</button><button class="ghost" data-c="bj">Blackjack</button><button class="ghost" data-c="bt">Battle</button><button class="ghost" data-c="cf">Coinflip</button></div>
+  <div id="cLock" class="card clock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg><h2 id="cLockT"></h2><p class="mute" id="cLockD"></p><button class="btn" id="cLockB" style="min-width:260px;min-height:50px"></button><p class="mute" style="font-size:12px;margin-top:10px">Ceny: Crash $1 000 · Ruletka $2 500 · Blackjack $5 000 · Jackpot $10 000 – płacisz raz.</p></div>
+  <div id="c-crash" class="cgrid">
+    <div><div class="crash"><svg id="crSvg" preserveAspectRatio="none" viewBox="0 0 100 100"><defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cc,#6FE3A2)" stop-opacity=".5"/><stop offset="1" stop-color="var(--cc,#6FE3A2)" stop-opacity="0"/></linearGradient></defs><polygon id="crArea" fill="url(#crG)" points=""/><polyline id="crLine" fill="none" stroke="#34C759" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><div class="stars"></div><div class="rkt" id="crRk"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="fl" d="M8 24l-7-5v10z"/><path d="M9 14l8 3v14l-8 3 3-10z" fill="#FF7544"/><path d="M12 17h16c9 0 15 4 18 7-3 3-9 7-18 7H12z" fill="#F4F7FC"/><path d="M34 18c5 1 9 3.500 12 6-3 2.500-7 5-12 6z" fill="#FF8A54"/><circle cx="26" cy="24" r="3.600" fill="#5B8DF0" stroke="#C9D6EA" stroke-width="1.600"/></svg></div><div class="mult" id="crMult">1.00×</div></div><div class="hist" id="crHist"></div></div>
+    <div class="card stack">
+      <label class="field">Stawka ($)<input id="crBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+      <div class="quick" data-for="crBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">All in</button></div>
+      <label class="field">Auto wypłata przy (×)<input id="crAuto" type="number" inputmode="decimal" min="1.01" step="0.01" value="2"></label>
+      <button class="btn green" id="crGo" style="min-height:50px">Postaw</button>
+      <p class="mute" style="margin:0">Mnożnik rośnie, dopóki się nie rozbije. Wypłać, zanim to nastąpi.</p>
+    </div>
+  </div>
+  <div id="c-rou" hidden>
+    <div class="roul" style="height:80px;margin-bottom:12px"><div class="rstrip" id="rStrip"></div></div>
+    <div class="cgrid">
+      <div><div class="bets"><button class="r" data-b="r">Czerwone ×2<small id="rbR">$0,00</small></button><button class="g" data-b="g">Zielone ×14<small id="rbG">$0,00</small></button><button class="b" data-b="b">Czarne ×2<small id="rbB">$0,00</small></button></div>
+        <div class="hist" id="rHist"></div><div class="rpls" id="rPl"></div></div>
+      <div class="card stack">
+        <label class="field">Kwota ($) – dotknij koloru, żeby postawić<input id="rAmt" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <div class="quick" data-for="rAmt"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">All in</button></div>
+        <div class="row2"><button class="ghost" id="rClear">Cofnij zakłady</button><div class="rstat" id="rStat" style="flex:1">…</div></div><p class="mute" style="margin:0;font-size:12px">Ruletka kręci się sama co 22 s – stawiaj, dopóki trwa odliczanie. Wynik jest taki sam dla wszystkich graczy.</p>
+      </div>
+    </div>
+  </div>
+  <div id="c-jack" hidden>
+    <div class="roul" style="height:82px"><div class="rstrip" id="jStrip"></div></div>
+    <div class="jbar" id="jBar"></div>
+    <div class="cgrid">
+      <div><div class="row2" style="justify-content:space-between"><b>Wybierz skiny (1 wpłata na rundę, maks. 10)</b><span class="mute" id="jVal">$0,00</span></div><div class="grid" id="jInv" style="margin-top:6px"></div></div>
+      <div class="card stack"><div class="sub" id="jRooms" style="margin:0"></div><div class="row2" style="justify-content:space-between"><b class="big" id="jTimer"></b><span class="mute" id="jCnt"></span></div><div class="row2" style="justify-content:space-between"><b>Pula</b><b class="big" id="jPot">$0,00</b></div><div class="jp" id="jPlayers"></div><button class="ghost allin" id="jAll">All in: wrzuć najlepsze skiny</button><button class="btn" id="jGo">Dołącz do rundy</button></div>
+    </div>
+  </div>
+  <div id="c-mn" hidden>
+    <div class="cgrid"><div class="mng" id="mnG"></div>
+      <div class="card stack">
+        <label class="field">Stawka ($)<input id="mnBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <div class="quick" data-for="mnBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">All in</button></div>
+        <label class="field">Liczba min<select id="mnN"><option value="1">1 – spacerek</option><option value="3" selected>3 – klasyk</option><option value="5">5 – odważnie</option><option value="10">10 – szaleństwo</option><option value="20">20 – samobój finansowy</option></select></label>
+        <button class="btn" id="mnGo" style="min-height:50px">Postaw</button><b class="mute" id="mnNx" style="min-height:20px"></b>
+        <p class="mute" style="margin:0;font-size:12px">Odkrywaj 💎. Każdy podbija mnożnik, a mina kończy grę. Wypłać, kiedy chcesz. Od 1000× gra wypłaca sama.</p>
+      </div></div>
+  </div>
+  <div id="c-cf" hidden>
+    <div class="cfgrid">
+      <div class="card"><div class="row2" style="justify-content:space-between"><b class="ch">Twoje skiny</b><span class="mute" id="cfVal"></span></div>
+        <div class="grid" id="cfInv" style="max-height:min(52vh,460px);overflow:auto;margin-top:8px;align-content:start"></div>
+        <div class="row2" style="margin-top:10px"><button class="btn" id="cfNew" style="flex:1">Wystaw coinflip</button><button class="ghost" id="cfBot">Zagraj z botem</button></div>
+        <p class="mute" style="margin:6px 0 0;font-size:12px">Wybierz do 6 skinów. Rywal dokłada skiny za 90–110% twojej wartości. Szansa = udział w puli, zwycięzca zabiera wszystkie skiny. Z botem szansa jest odrobinę niższa (47,5%).</p></div>
+      <div class="card"><b class="ch">Otwarte gry</b><div id="cfList" style="margin-top:8px;display:grid;gap:8px"></div></div>
+    </div>
+  </div>
+  <div id="c-bt" hidden>
+    <div id="btLobby"><div class="row2" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="font-size:18px">Skin battle</b><p class="mute" style="margin:2px 0 0;font-size:12px">2–4 graczy otwiera te same skrzynki. Kto wylosuje najwięcej (wartość), zabiera dropy (kasyno bierze 10%). Od poziomu 10. Wolne miejsca możesz dopełnić botami albo wyzwać znajomego z rankingu.</p></div><button class="btn" id="btNew">Stwórz battle</button></div><div class="btl" id="btList"></div></div>
+    <div id="btView" hidden></div>
+  </div>
+  <div id="c-bj" hidden>
+    <div class="cgrid">
+      <div class="bjt">
+        <div class="bjrow"><span class="mute">Krupier <b id="bjDT"></b></span><div class="hand" id="bjD"></div></div>
+        <div class="bjmsg" id="bjMsg">Postaw zakład i rozdaj karty</div>
+        <div class="bjrow"><span class="mute">Ty <b id="bjPT"></b></span><div class="hand" id="bjP"></div></div>
+      </div>
+      <div class="card stack">
+        <label class="field">Stawka ($)<input id="bjBet" type="number" inputmode="decimal" min="0.01" step="0.01" value="1"></label>
+        <div class="quick" data-for="bjBet"><button data-q="half">½</button><button data-q="dbl">2×</button><button data-q="max" class="allin">All in</button></div>
+        <button class="btn" id="bjDeal" style="min-height:50px">Rozdaj</button>
+        <div class="row2"><button class="ghost" id="bjHit" style="flex:1" disabled>Dobierz</button><button class="ghost" id="bjStand" style="flex:1" disabled>Pas</button><button class="ghost" id="bjDbl" style="flex:1" disabled>Podwój</button></div>
+        <p class="mute" style="margin:0">Blackjack płaci 3:2, wygrana 1:1, remis zwraca stawkę. Krupier dobiera do 17. Gra 6 taliami.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-mis"><div class="sub seg"><button class="on">Misje</button><button data-go="ev" data-gt="boss">Wspólna skrzynia</button><button data-go="ev" data-gt="whl">Koło</button><button data-go="ev" data-gt="day">Cele</button></div><div class="mis">
+    <div><div class="sec"><h2>Teraz</h2><span class="mute" id="misReset"></span></div><div class="mlist" id="misDay"></div>
+      <div class="sec"><h2>Ten tydzień</h2></div><div class="mlist" id="misWeek"></div><p class="note">Co 2 godziny są 3 nowe misje, a w poniedziałek nowa tygodniowa. Cała ekipa ma te same.</p></div>
+    <div><div class="sec"><h2>Ranga</h2></div><div class="card" id="misRank"></div>
+      <div class="sec"><h2>Kolekcje</h2></div><div class="mlist" id="misColl"></div><p class="note">Zdobądź każdy skin ze skrzynki (noże liczą się jako jeden), żeby odebrać nagrodę, podnieść rangę i odblokować następną skrzynkę.</p></div>
+</div></section>
+
+<section class="pane" id="p-rank">
+  <div class="rk">
+    <div><p class="mute" id="net" style="margin:0 4px 10px">Łączenie z rankingiem…</p><div class="sub" id="rankSort"></div><div id="rankInfo"></div><div class="podium" id="podium"></div><div class="rank" id="rank"></div><p class="note">Dotknij gracza, żeby zobaczyć jego profil.</p></div>
+    <div><div class="sub seg" id="rTabs"><button class="on" data-rt="feed">Aktywność</button><button data-rt="chat">Czat<span id="chatTabN"></span></button></div><div id="feedBox"><div class="ftop" id="feedTop"></div><div class="feed" id="feed"></div></div><div id="chatBox" hidden><div class="chatl" id="chatList"></div><div class="chati"><input id="chatIn" maxlength="200" placeholder="Napisz coś do ekipy…" autocomplete="off" style="flex:1"><button class="btn" id="chatGo">Wyślij</button></div></div></div>
+  </div>
+</section>
+
+<section class="pane" id="p-prof"><div class="pf">
+    <div>
+      <div class="hero"><div class="hero-top"><div class="avatar" id="pfAv"></div><div class="hero-id"><b id="pfNick"></b><span class="lv" id="pfLvl"></span></div></div>
+        <div class="xpbar" style="margin:12px 0 5px"><i id="pfXp"></i></div><span class="mute" id="pfXpT"></span><div class="chips" id="pfChips"></div></div>
+      <p class="note" id="pfBonus"></p>
+      <div class="sec"><h2>Gablota</h2><button class="link" id="gabEdit">Edytuj</button></div>
+      <div class="card"><div id="gabBox"></div><p class="mute" id="gabSum" style="margin-top:12px"></p></div>
+      <div class="sec"><h2>Rozwój</h2></div>
+      <div class="list"><button class="lrow" id="skBtn"></button></div>
+      <div class="card" style="margin-top:12px"><div class="row2" style="justify-content:space-between"><b>Prestiż</b><span class="mute" id="prProg"></span></div><div class="xpbar" style="margin:10px 0"><i id="prBar"></i></div><p class="mute" id="prDesc" style="margin-bottom:12px"></p><button class="btn" id="prGo" style="width:100%">Wymaga Global Elite</button></div>
+      <div class="sec"><h2>Karnet</h2><span class="mute" id="bpSeason"></span></div>
+      <div class="card"><div class="row2" style="justify-content:space-between"><b>Poziom <span id="bpLvl"></span> z 50</b><span class="mute" id="bpXpT"></span></div><div class="xpbar" style="margin:10px 0 0"><i id="bpBar"></i></div><div class="bptrack" id="bpTrack"></div><div class="acts" style="margin-top:12px"><button class="btn" id="dGo" style="flex-basis:100%"></button><button class="ghost" id="bpAll"></button><button class="ghost" id="bpPrem"></button></div><p class="mute" id="bpInfo" style="margin-top:10px"></p></div>
+    </div>
+    <div>
+      <div class="sec"><h2>Statystyki</h2></div><div class="card"><div class="stg" id="pfStats"></div></div>
+      <div class="sec"><h2>Osiągnięcia</h2><span class="mute" id="achN"></span></div><div class="card"><div class="achs" id="achs"></div></div>
+      <div class="sec"><h2>Historia</h2><span class="mute" id="histSum"></span></div><div class="histl" id="histL"></div>
+      <div class="sec"><h2>Ustawienia</h2></div>
+      <div class="list"><div class="lrow"><span>Dźwięki</span><button class="switch" id="sndBtn" role="switch" aria-label="Dźwięki"></button></div>
+        <div class="lrow"><span>Efekty i wibracje<small>Wyłącz, jeśli telefon się grzeje</small></span><button class="switch" id="fxBtn" role="switch" aria-label="Efekty"></button></div>
+        <button class="lrow " id="rename"><span>Zmień nick</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></button><button class="lrow " id="pnBtn"><span>Co nowego</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.500 1.500L7 7l-5.500 5.500"/></svg></button></div>
+      <p class="note" style="margin:16px 0 8px">Ikona przy nicku</p><div class="card" style="padding:12px"><div class="icr" id="icoG"></div></div>
+      <div class="sec"><h2>Konto</h2><span class="mute" id="acSt"></span></div><div class="card"><p class="mute" id="acInfo" style="margin-bottom:12px"></p><div class="acts" id="acBtns"></div></div>
+      <div class="sec"><h2>Zapis gry</h2></div><div class="list"><button class="lrow link2" id="bkCopy"><span>Kopiuj kod zapisu</span></button><button class="lrow link2" id="bkLoad"><span>Wczytaj kod</span></button><button class="lrow dng" id="reset"><span>Resetuj postęp</span></button></div>
+      <input id="bkIn" placeholder="Wklej tu kod zapisu" style="width:100%;margin-top:10px;background:var(--card)" hidden><p class="note" id="saveInfo"></p>
+      <div class="sec"><h2>Kopie zapasowe</h2></div><div class="list" id="bkList"></div><p class="note" id="bkNote"></p>
+      <div class="list" style="margin-top:12px"><button class="lrow link2" id="logCopy"><span>Kopiuj raport o błędach<small>Gdy coś nie działa, wklej go twórcy gry</small></span></button></div>
+      <p class="note" id="dbg" style="text-align:center;margin-top:18px"></p>
+    </div>
+</div></section>
+
+</div></div></div>
+
+<div class="modal" id="m-nick"><div class="box" style="text-align:center"><h2>Jak się nazywasz?</h2><p class="mute">Nick będzie widoczny w rankingu znajomych.</p><input id="nick" maxlength="16" placeholder="np. Kacper" autocomplete="off" style="width:100%;margin:10px 0"><button class="btn" style="width:100%" id="nickok">Gramy!</button></div></div>
+<div class="modal" id="m-item"><div class="box"><div class="drop">
+  <div class="dbox"><div class="drays"></div><div class="dimg" id="dImg"></div></div>
+  <div><span id="dRar" style="font-weight:700;font-size:13px"></span><h2 id="dName"></h2><div class="mute" id="dWear"></div><div class="price" id="dPrice"></div><div class="dmeta" id="dMeta"></div><div class="dstk" id="dStk"></div><div class="acts" id="dActs"></div></div>
+</div></div></div>
+<div class="modal" id="m-sk"><div class="box"><h2 style="margin:0 0 4px">Drzewko umiejętności</h2><p class="mute" id="skPts" style="margin:0 0 10px"></p><div class="skt" id="skTree"></div><h3 style="margin:22px 4px 2px;font-size:20px">Drzewko prestiżu</h3><p class="mute" id="pkPts" style="margin:0 0 8px"></p><div class="pkt" id="pkTree"></div><div class="row2" style="justify-content:space-between;margin-top:10px"><span class="mute" style="font-size:12px">Każda umiejętność ma 5 poziomów. Niższe w gałęzi wymagają wydania w niej 2 / 4 / 6 punktów. Punktów jest tyle, ile rang (max 17) – wybieraj mądrze. Zwykłe drzewko zeruje się przy prestiżu, drzewko prestiżu zostaje na zawsze.</span><span class="row2"><button class="ghost" id="skReset">Reset</button><button class="btn" id="skOk">Zamknij</button></span></div></div></div>
+<div class="modal" id="m-cf"><div class="box cfbox"><div class="cfstage" id="cfStage"></div><div class="cfres" id="cfRes"></div><button class="btn" id="cfOk" style="width:100%;margin-top:10px">Zamknij</button></div></div>
+<div class="modal" id="m-gab"><div class="box"><div class="row2" style="justify-content:space-between"><h2>Wybierz skiny do gabloty</h2><b id="gabPN"></b></div><p class="mute" style="margin:4px 0 8px">Do 5 skinów (więcej z drzewkiem prestiżu). Skiny w gablocie <b>znikają z ekwipunku</b> (nie sprzedasz ich przypadkiem) i dają <b style="color:var(--green)">pasywny dochód 0,5% ich wartości na godzinę</b> (offline 75%). Widzą je wszyscy w twoim profilu.</p><div class="grid" id="gabInv" style="max-height:56vh;overflow:auto;align-content:start"></div><div class="row2" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="gabCancel">Anuluj</button><button class="btn" id="gabSave">Zapisz gablotę</button></div></div></div>
+<div class="modal" id="m-stk"><div class="box"><h2 style="margin:0 0 8px">Naklejki na broni</h2><div class="stkw" id="stkW"></div><div class="sslots" id="stkSlots"></div><p class="mute" style="font-size:12px;margin:8px 0" id="stkInfo"></p><b class="ch">Twoje naklejki</b><div class="grid" id="stkInv" style="max-height:40vh;overflow:auto;margin-top:6px;align-content:start"></div><button class="btn" id="stkOk" style="width:100%;margin-top:10px">Gotowe</button></div></div>
+<div class="modal gate" id="m-away"><div class="box" style="text-align:center"><div class="mico"><svg style="width:46px;height:46px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.6" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.500" width="10" height="19" rx="2.800"/><path d="M11 18.500h2"/></svg></div><h2>Grasz na innym urządzeniu</h2><p class="mute" style="font-size:15px">Twoje konto jest teraz aktywne na innym urządzeniu. Tutaj gra jest wstrzymana, żeby postęp się nie nadpisywał.</p><button class="btn" id="awayGo" style="width:100%">Graj tutaj</button></div></div>
+<div class="modal" id="m-back"><div class="box"><h2>Witaj z powrotem!</h2><p class="mute" id="bkT"></p><div class="bkg"><div class="bkr" id="bkR"></div><div id="bkB"></div></div><button class="btn" id="bkOk" style="width:100%">Odbierz</button></div></div>
+<div class="modal" id="m-how"><div class="box"><h2>Jak to działa?</h2><div class="hwg" id="hwG"></div><button class="btn" id="hwOk" style="width:100%">Jasne, gramy</button></div></div>
+<div class="modal" id="m-line"><div class="box"><h2 id="lnT"></h2><div class="lncur" id="lnCur"></div><div class="lnbar"><div class="sub" id="lnS"><button data-s="z">Zarobek</button><button data-s="k">Kolekcje</button><button data-s="m">Mistrzostwo</button></div><span class="mute lnnt">Każda linia handluje inną skrzynką</span><button class="btn" id="lnOk">Gotowe</button></div><div class="lng" id="lnG"></div></div></div>
+<div class="modal" id="m-rate"><div class="box"><h2>Skąd leci kasa</h2><p class="mute">Średnio na minutę</p><div class="bkr" id="rtR"></div><p class="mute" id="rtN" style="margin:10px 0 14px"></p><button class="btn" id="rtOk" style="width:100%">Zamknij</button></div></div>
+<div class="modal" id="m-msg"><div class="box" style="text-align:center"><div class="mico" id="msgIco"></div><h2 id="msgT"></h2><p class="mute" id="msgB" style="font-size:15px"></p><button class="btn" id="msgOk" style="width:100%">Super!</button></div></div>
+<div class="modal" id="m-var"><div class="box"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2 id="varT"></h2><button class="ghost" id="varBack" hidden>← Warianty</button><button class="ghost" id="varX">Zamknij</button></div><div id="varB"></div></div></div>
+<div class="modal" id="m-boost"><div class="box"><h2 id="bT">Podkręć drop</h2><p class="mute" id="bD"></p><div class="bopts" id="bOpts"></div><button class="ghost" id="bX" style="width:100%;margin-top:10px">Zamknij</button></div></div>
+<div class="modal" id="m-multi"><div class="box"><div class="row2" style="justify-content:space-between;margin-bottom:8px"><h2>Twoje dropy</h2><span class="row2"><span class="dmeta" id="mmDif"></span><b class="big" id="mmTot"></b></span></div><div class="mgrid" id="mmGrid"></div><p class="mute mmh" id="mmHint"></p><div class="acts"><button class="ghost" id="mmKeep">Zachowaj wszystkie</button><button class="ghost" id="mmAgain">Otwórz ponownie ×5</button><button class="btn green" id="mmSellAgain">Sprzedaj i otwórz ponownie</button><button class="btn" id="mmSell">Sprzedaj wszystkie</button></div></div></div>
+<div class="modal" id="m-acct"><div class="box"><h2 id="acT">Konto</h2><p class="mute" id="acD"></p>
+  <label class="field" style="margin-top:8px">Login<input id="acLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="np. kacper_cs"></label>
+  <label class="field" style="margin-top:8px">Hasło (min. 6 znaków)<input id="acPass" type="password" autocomplete="current-password" maxlength="64"></label>
+  <p id="acErr" style="color:var(--red);font-size:13px;min-height:18px;margin:6px 0"></p>
+  <div class="acts"><button class="ghost" id="acCancel">Anuluj</button><button class="btn" id="acGo" style="flex:1"></button></div><button class="ghost" id="acSw" style="width:100%;margin-top:8px" hidden></button></div></div>
+<div class="modal" id="m-cust"><div class="box"><h2>Stwórz własną skrzynkę</h2><p class="mute" style="margin:2px 0 8px">Wybierz 2–20 skinów i ustal szanse. Cenę liczy gra: średnia wartość dropu + 10%. Cena = średnia wartość dropu + 60%. Otwiera się po 1, bez XP i misji. Utworzenie kosztuje $25, maks. 5 skrzynek na gracza.</p>
+  <div class="cbgrid"><div><label class="field">Nazwa skrzynki<input id="cbName" maxlength="30" placeholder="np. Skrzynka Kacpra"></label><label class="field" style="margin-top:6px">Szukaj skina<input id="cbQ" placeholder="np. AWP Asiimov" autocomplete="off"></label><div class="cbres" id="cbRes"></div></div>
+  <div><div class="row2" style="justify-content:space-between"><b>Zawartość (<span id="cbN">0</span>/20)</b><button class="ghost" id="cbAuto">Auto szanse</button></div><div class="cbsel" id="cbSel"></div><div class="cbsum" id="cbSum"></div></div></div>
+  <div class="acts" style="margin-top:10px"><button class="ghost" id="cbX">Anuluj</button><button class="btn" id="cbGo" style="flex:1">Stwórz skrzynkę za $25</button></div></div></div>
+<div class="modal" id="m-bt"><div class="box"><h2>Nowy battle</h2>
+  <div class="cbgrid"><div><b>Dotknij skrzynki, żeby dodać rundę (maks. 10)</b><div class="btpick" id="btPick"></div></div>
+  <div><b>Rundy</b><div class="btsel" id="btSelL"></div><div class="row2" style="margin-top:8px;gap:8px"><span>Graczy:</span><div class="cnt" id="btSize"><button data-s="2" class="on">1v1</button><button data-s="3">1v1v1</button><button data-s="4">1v1v1v1</button></div></div>
+  <label class="field" style="margin-top:8px">Wyzwij gracza (opcjonalnie – dostanie powiadomienie)<select id="btInvSel"></select></label><div class="cbsum" id="btSum" style="margin-top:8px"></div></div></div>
+  <div class="acts" style="margin-top:10px"><button class="ghost" id="btX">Anuluj</button><button class="btn" id="btGo" style="flex:1">Stwórz</button></div></div></div>
+<div class="modal" id="m-chal"><div class="box" style="text-align:center"><div class="mico">⚔️</div><h2 id="chT"></h2><p class="mute" id="chD"></p><div class="acts"><button class="ghost" id="chNo">Później</button><button class="btn" id="chYes" style="flex:1">Przyjmij i dołącz</button></div></div></div>
+<div class="modal" id="m-player"><div class="box"><h2 id="plT"></h2><p class="mute" id="plSub" style="margin:2px 0 8px"></p><div style="max-height:62vh;overflow:auto"><h3 class="plh">Gablota</h3><div id="plGab"></div><h3 class="plh">Najdroższe skiny</h3><div id="plTop"></div><h3 class="plh">Osiągnięcia</h3><div id="plAch"></div><h3 class="plh">Statystyki</h3><div class="stg" id="plStats"></div></div><div class="acts" style="margin-top:10px"><button class="ghost" id="plBt">Wyzwij na battle</button><button class="btn" id="plOk" style="flex:1">Zamknij</button></div></div></div>
+
+<div class="modal" id="m-pn"><div class="box"><div class="pnh"><h2>Co nowego</h2></div><div class="pnl" id="pnBody"><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300z"/><path d="M4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg></i><span><b>Linie tylko zarabiają</b>Skiny i kolekcje zdobywasz wyłącznie ręcznie. Im więcej otwierasz, tym więcej płacą linie, a co jakiś czas dorzucają darmową skrzynkę.</span></div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg></i><span><b>Nic nie ginie</b>Drop przeżyje zamknięcie gry w trakcie losowania, a gra sama robi kopie, które przywrócisz w Profilu.</span></div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></i><span><b>Auto-sprzedaż</b>Ustaw próg przy skrzynce, a tanie dropy sprzedadzą się same.</span></div><div><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/></svg></i><span><b>Lżejsza i pewniejsza</b>Gra odpoczywa w tle, mniej zużywa baterii i pokazuje, czy postęp jest zapisany na koncie.</span></div><details><summary>Wcześniejsze zmiany</summary><ul><li><b>0.40</b> Linie zarabiają zamiast otwierać, darmowe skrzynki.</li><li><b>0.39</b> Linie, gorączka, 8 ulepszeń, wspólna skrzynia.</li><li><b>0.36</b> Automat do skrzynek, złota paczka, dłuższe zarobki offline.</li><li><b>0.35</b> Nowy wygląd, pełne ceny skrzynek, częstszy zapis na koncie.</li><li><b>0.34</b> Efekty przy otwieraniu, moneta zależna od rangi, następny cel, rakieta w Crashu.</li><li><b>0.33</b> Nowy, miękki wygląd i układ pod telefon poziomo.</li><li><b>0.30</b> Wspólna skrzynia, koło fortuny, Happy Hour, miny, skrzynka dnia i list gończy.</li><li><b>0.29</b> Naklejki na broniach, drzewko prestiżu, mocniejsza gablota.</li><li><b>0.28</b> Fazy Doppler, Case Hardened, bilans skrzynek.</li></ul></details></div><button class="btn" id="pnOk">Dalej</button></div></div>
+<div class="toast" id="toast"></div>
+<div id="tip"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="sab" style="position:fixed;left:0;bottom:0;width:0;height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);visibility:hidden"></div>
+
+<script src="app.js?v=__VERSION__"></script>
+<script type="module" src="net.js?v=__VERSION__"></script>
+</body></html>

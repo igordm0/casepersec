@@ -1,0 +1,680 @@
+/* ---------- Telefon pionowo ---------- */
+@media (max-width: 899px) and (min-height: 501px) {
+  .rail {
+    transition:
+      transform 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 0.2s;
+  }
+  .is-detail .rail {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .is-detail .pane {
+    padding-bottom: calc(var(--sb) + 32px);
+  }
+  #c-jack .cgrid > .card {
+    order: -1;
+  }
+}
+@media (max-width: 899px), (max-height: 500px) {
+  #p-inv:not(.flt) .invf,
+  #p-inv:not(.flt) .invbar .inva {
+    display: none;
+  }
+}
+.selb:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.selb {
+  margin-bottom: 12px;
+}
+#fltB.on {
+  background: var(--tint);
+  color: #fff;
+}
+.roul:has(> .rstrip:empty) {
+  display: none;
+}
+/* ---------- Szerokie ekrany ---------- */
+@media (min-width: 600px) {
+  .bossg,
+  .whw,
+  .dayg,
+  .cgrid,
+  .ctop,
+  .cfgrid,
+  .cbgrid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .skt {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .pkt,
+  .bopts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pnl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pnl details {
+    grid-column: 1/-1;
+  }
+  .whb {
+    width: min(42vw, 62vh, 420px);
+  }
+  .whl b {
+    font-size: clamp(9px, 1.3vw, 14px);
+  }
+  .coinwrap {
+    max-width: 320px;
+  }
+  .gauge {
+    width: min(30vw, 38vh, 240px);
+  }
+  .mng {
+    width: min(100%, 64vh, 460px);
+  }
+}
+@media (min-width: 900px) and (min-height: 501px) {
+  :root {
+    --pad: 24px;
+  }
+  .top {
+    width: 100%;
+    margin: 0 auto;
+  }
+  .panes {
+    margin: 0 -24px;
+  }
+  .rail {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .rail .brand {
+    display: block;
+    order: -9;
+    padding: 2px 12px 18px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .rail button,
+  .rail .sec2 {
+    display: flex;
+    letter-spacing: -0.015em;
+  }
+  .rail button.par:not(.on) {
+    background: none;
+    color: inherit;
+  }
+  .rail .dot {
+    left: auto;
+  }
+  .top .nback {
+    display: none !important;
+  }
+  .is-detail .top h1 {
+    font-size: 34px;
+    line-height: 41px;
+  }
+  .avb {
+    display: none;
+  }
+  .wallet small {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .pane {
+    padding: 6px 24px 40px;
+  }
+  .pane > * {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .sub {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0;
+    flex-wrap: wrap !important;
+  }
+  .pane > .sub,
+  .pane > .evbon {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0;
+  }
+  .home {
+    max-width: 1240px;
+    align-items: start;
+  }
+  .coinwrap {
+    max-width: none;
+  }
+  .bal b {
+    font-size: 56px;
+    line-height: 64px;
+  }
+  .case b {
+    line-height: 18px;
+  }
+  .cvact {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: center;
+  }
+  .cnt button {
+    height: 40px;
+    border-radius: 18px;
+  }
+  .cnt {
+    border-radius: 20px;
+  }
+  .rk {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .mis {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .pf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .invf {
+    grid-template-columns: minmax(0, 1fr) 210px 150px;
+  }
+  .invf #invQ {
+    grid-column: auto;
+  }
+  #fltB {
+    display: none;
+  }
+  .case:hover,
+  .hc:hover {
+    transform: translateY(-2px);
+  }
+  .modal {
+    align-items: center;
+    padding: 24px;
+  }
+  .box {
+    border-radius: 30px;
+    padding: 28px 26px 24px;
+  }
+  .box::before {
+    display: none;
+  }
+  .box {
+    animation: alert 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .drop {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .dimg {
+    height: 280px;
+  }
+  kbd {
+    display: inline;
+    font-size: 11px;
+    opacity: 0.7;
+    font-family: inherit;
+  }
+}
+@media (max-width: 599px) {
+  .cfr > :nth-child(4) > * {
+    width: 100%;
+  }
+  .btc {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .btact {
+    grid-column: 1/-1;
+  }
+  .bcols[style*='4'],
+  .bcols[style*='3'] {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .mgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  #conSlots {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#conTiers > button {
+  border-left: 0 !important;
+}
+.ctop {
+  margin-bottom: 12px;
+}
+#m-sk .row2 {
+  flex-wrap: wrap;
+}
+.gab-plate .vch {
+  display: block;
+  width: max-content;
+  margin: 2px auto 0;
+}
+.toast:not(.act) {
+  pointer-events: none;
+}
+
+/* ---------- Telefon poziomo: główny układ gry ---------- */
+#rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: none;
+  place-items: center;
+  padding: 32px;
+  text-align: center;
+  background: var(--bg);
+}
+#rotate svg {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 22px;
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: rot 2.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+#rotate h2 {
+  font-size: 28px;
+  line-height: 34px;
+}
+#rotate p {
+  margin-top: 6px;
+  color: var(--label2);
+}
+@keyframes rot {
+  0%,
+  25% {
+    transform: rotate(0);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 899px) {
+  #rotate {
+    display: grid;
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  :root {
+    --pad: 14px;
+  }
+  .edge {
+    display: none;
+  }
+  .shell {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .main {
+    position: relative;
+    padding: 0 calc(max(var(--sr), 14px) + 0px) 0 14px;
+  }
+  .rail {
+    position: static;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    grid-auto-flow: row;
+    grid-auto-rows: minmax(0, 1fr);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .rail button {
+    height: auto;
+  }
+  .top {
+    min-height: 50px;
+    padding: 8px 2px 4px;
+  }
+  .top h1,
+  .is-detail .top h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .nback {
+    width: 36px;
+    height: 36px;
+  }
+  .avb {
+    width: 38px;
+    height: 38px;
+  }
+  /* na głównych zakładkach nazwę pokazuje już pasek boczny: nagłówek znika, saldo pływa w rogu */
+  body:not(.is-detail) .top {
+    z-index: 5;
+  }
+  body:not(.is-detail) .top h1 {
+    display: none;
+  }
+  .wallet {
+    justify-items: end;
+  }
+  .wallet small {
+    font-size: 10px;
+    line-height: 12px;
+  }
+  .top .hhchip,
+  .top .boostchip {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .pane {
+    padding: 10px var(--pad) max(calc(var(--sb) + 6px), 16px);
+  }
+  .pane > .sub:first-child:not(.seg),
+  #caseTabs,
+  #caseView .cvhead,
+  #p-inv > .lrow {
+    margin-right: 204px !important;
+  }
+  .sub {
+    margin-bottom: 10px;
+  }
+  .sub > button {
+    min-height: 34px;
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  .pane > .sub:not(.seg),
+  #caseTabs {
+    padding-right: 14px;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+    mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  }
+  .sec {
+    margin: 16px 0 8px;
+  }
+  .sec h2 {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .home .sec:first-child {
+    margin-top: 2px;
+  }
+  .coinwrap {
+    max-width: none;
+  }
+  .bal b {
+    font-size: 32px;
+    line-height: 36px;
+  }
+  .bal small {
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+    gap: 8px;
+  }
+  .boostbtn {
+    min-height: 38px;
+    margin-bottom: 10px;
+  }
+  .cvhead {
+    margin-bottom: 8px;
+  }
+  .roul {
+    height: 134px;
+  }
+  #rolls {
+    margin-bottom: 8px;
+  }
+  #rolls.m5:not(.m10) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cvact {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 0.62fr);
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cvact .btn {
+    min-height: 46px;
+  }
+  .cnt button {
+    height: 38px;
+    font-size: 12px;
+    border-radius: 17px;
+  }
+  .cnt {
+    border-radius: 21px;
+  }
+  .mis,
+  .rk,
+  .pf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .rk {
+    padding-top: 0;
+  }
+  .podium {
+    gap: 6px;
+  }
+  .pd {
+    padding: 8px 4px;
+  }
+  .pd .pm,
+  .pd.p1 .pm {
+    font-size: 26px;
+    line-height: 30px;
+  }
+  .chatl {
+    height: calc(100vh - 190px);
+  }
+  .ftop {
+    gap: 8px;
+  }
+  .evbon {
+    margin-bottom: 10px;
+  }
+  .evbon span {
+    padding: 6px 12px;
+    border-radius: 14px;
+  }
+  .evbon small {
+    display: none;
+  }
+  .evbon b {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .seg {
+    margin-bottom: 10px;
+  }
+  .bossc {
+    padding: 10px 14px;
+  }
+  .bossc h3 {
+    line-height: 22px;
+    margin-bottom: 6px;
+  }
+  .bossc h3 small {
+    margin-right: 8px;
+  }
+  .bart {
+    width: min(34vw, 41vh);
+    margin: 8px auto 2px;
+  }
+  .bossc .mute {
+    margin-top: 6px;
+  }
+  .whb {
+    width: min(38vw, 60vh);
+    margin: 12px auto 6px;
+  }
+  .whl b {
+    font-size: clamp(9px, 2.7vh, 12px);
+  }
+  .crash {
+    height: 60vh;
+  }
+  .mng {
+    width: min(100%, 66vh);
+    gap: 6px;
+  }
+  .mng button {
+    border-radius: 12px;
+    font-size: 5.6vh;
+  }
+  .stack {
+    gap: 9px;
+  }
+  .stack input,
+  .stack select {
+    min-height: 40px;
+  }
+  .bjt {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .hand {
+    min-height: 72px;
+  }
+  .pc {
+    width: 50px;
+    height: 72px;
+    font-size: 15px;
+  }
+  .pc i {
+    font-size: 22px;
+  }
+  .bjmsg {
+    font-size: 17px;
+  }
+  .rt {
+    width: 58px;
+    height: 58px;
+  }
+  #c-rou > .roul {
+    height: 74px !important;
+  }
+  .gauge {
+    width: min(26vw, 40vh);
+  }
+  .quick {
+    gap: 4px;
+  }
+  #upPre button {
+    padding: 0;
+    font-size: 13px;
+  }
+  #w-con .acts .ghost {
+    flex: 1 1 0;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  #jRooms > button {
+    padding: 6px 11px;
+    min-height: 48px;
+  }
+  .avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 32px;
+  }
+  .modal {
+    align-items: center;
+    padding: 10px max(var(--sr), 14px) 10px max(var(--sl), 14px);
+  }
+  .box {
+    border-radius: 28px;
+    padding: 22px 18px 16px;
+    animation: alert 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .box::before {
+    display: none;
+  }
+  .drop {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  #m-acct,
+  #m-nick {
+    align-items: flex-start;
+    overflow: auto;
+  }
+  #m-acct .box {
+    max-width: 520px !important;
+  }
+  #m-acct .box,
+  #m-msg .box,
+  #m-chal .box,
+  #m-away .box,
+  #m-nick .box {
+    padding: 20px 18px 16px;
+    border-radius: 28px;
+  }
+  .mico {
+    font-size: 36px;
+    line-height: 42px;
+  }
+  .btpick {
+    max-height: 32vh;
+  }
+  .pnh h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .pnh {
+    padding: 0;
+  }
+  .pnl {
+    padding: 12px 4px 14px;
+    gap: 12px 18px;
+  }
+  .toast {
+    top: 8px;
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 720px) {
+  .rail {
+    width: calc(60px + max(var(--sl), 6px));
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .up {
+    gap: 8px;
+  }
+  .up .btn {
+    min-width: 78px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .up .ico {
+    width: 32px;
+    height: 32px;
+  }
+  .up {
+    --in: 54px;
+  }
+}

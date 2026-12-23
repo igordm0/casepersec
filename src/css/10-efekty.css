@@ -1,0 +1,181 @@
+/* ---------- Efekty dropów (celowo zostają widowiskowe) ---------- */
+.spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 25;
+  font-size: 18px;
+  animation: spark 1.6s ease-out forwards;
+}
+@keyframes spark {
+  to {
+    transform: translateY(-120px) rotate(200deg);
+    opacity: 0;
+  }
+}
+.bfx {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+.bfx i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bc);
+  animation: bfxA 1s ease-out forwards;
+}
+@keyframes bfxA {
+  from {
+    transform: rotate(var(--a)) translateX(0);
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--d)) scale(0.3);
+    opacity: 0;
+  }
+}
+.fxw {
+  animation: fxW 0.9s;
+}
+.fxl {
+  animation: fxL 0.8s;
+}
+@keyframes fxW {
+  30% {
+    box-shadow: 0 0 0 4px #34c759;
+  }
+}
+@keyframes fxL {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+}
+.epic {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.epic {
+  z-index: 85;
+  background: rgba(0, 0, 0, 0.86);
+  cursor: pointer;
+  animation: fade 0.3s;
+}
+.epic.out {
+  animation: epOut 0.4s forwards;
+}
+.ep-rays {
+  position: absolute;
+  width: 220vmax;
+  height: 220vmax;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--ec) 20%, transparent) 0 8deg, transparent 8deg 20deg);
+  animation: epSpin 14s linear infinite;
+  -webkit-mask: radial-gradient(circle, #000, transparent 42%);
+  mask: radial-gradient(circle, #000, transparent 42%);
+}
+.ep-glow {
+  position: absolute;
+  width: 80vmin;
+  height: 80vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ec), transparent 65%);
+  opacity: 0.5;
+}
+.ep-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  text-align: center;
+  color: #fff;
+  animation: epZoom 0.7s cubic-bezier(0.2, 1.5, 0.35, 1) both;
+}
+.ep-tag {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ep-card img {
+  width: min(80vw, 440px);
+  height: min(34vh, 280px);
+  object-fit: contain;
+  animation: bob 2.6s ease-in-out infinite;
+}
+.ep-name {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.ep-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ep-price {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.ep-x {
+  font-size: 20px;
+  padding: 4px 14px;
+  border-radius: 18px;
+  background: var(--ec);
+  color: #1c1c1e;
+}
+.ep-hint {
+  font-size: 13px;
+  color: #ffffffa6;
+}
+.epic i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ec);
+  animation: bfxA 1.6s ease-out both;
+}
+@keyframes epOut {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes epSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes epZoom {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes epShake {
+  20% {
+    transform: translate(-7px, 3px);
+  }
+  40% {
+    transform: translate(6px, -4px);
+  }
+  60% {
+    transform: translate(-4px, 2px);
+  }
+}
+body.shake .panes {
+  animation: epShake 0.5s;
+}

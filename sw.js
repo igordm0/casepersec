@@ -1,30 +1,56 @@
-// Przy każdej aktualizacji gry podbij numer wersji – telefony kumpli wtedy ją pobiorą.
-const VERSION = 'v0.40.0';
+// Service worker: działanie bez internetu. Numer wersji wstawia scripts/build.mjs.
+const VERSION = 'v0.41.0';
 const CACHE = 'caserush-' + VERSION;
-const FILES = ['./', './index.html', './app.js', './app.css', './fonts/rubik-latin-wght-normal.woff2', './fonts/rubik-latin-ext-wght-normal.woff2', './net.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const FILES = [
+  './',
+  './index.html',
+  './app.js',
+  './app.css',
+  './net.js',
+  './data.json',
+  './fonts/rubik-latin-wght-normal.woff2',
+  './fonts/rubik-latin-ext-wght-normal.woff2',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+];
+const KNOWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).pathname));
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
-});
-
-self.addEventListener('activate', e => {
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
+self.addEventListener('activate', (e) =>
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-// Gra prosi o aktywację nowej wersji, gdy gracz dotknie komunikatu.
-self.addEventListener('message', e => {
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  ),
+);
+self.addEventListener('message', (e) => {
   if (e.data === 'update') self.skipWaiting();
 });
 
-// Najpierw sieć (żeby szybko łapać nowości), a bez internetu – kopia z telefonu.
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+// Najpierw sieć, bez internetu kopia z telefonu. W pamięci zostają tylko znane pliki i tylko poprawne odpowiedzi,
+// zawsze pod adresem bez „?v=…". Dzięki temu pamięć nie rośnie z każdym sprawdzeniem wersji.
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('/ver.txt')) return;
+  const key = url.origin + url.pathname,
+    known = KNOWN.has(url.pathname);
   e.respondWith(
-    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) // zawsze pytaj serwer o najnowszą wersję
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+      .then((res) => {
+        if (known && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          e.waitUntil(caches.open(CACHE).then((c) => c.put(key, copy)));
+        }
+        return res;
+      })
+      .catch(async () => {
+        const hit = await caches.match(key);
+        if (hit) return hit;
+        if (e.request.mode === 'navigate') return caches.match(new URL('./index.html', self.registration.scope).href);
+        return Response.error();
+      }),
   );
 });

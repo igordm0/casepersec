@@ -1,0 +1,138 @@
+/* ================= 0.41: stany (zapis, ładowanie, brak danych, błąd, fokus) ================= */
+/* kropka zapisu przy saldzie */
+.synci {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--label3);
+  transition: background 0.3s;
+}
+.synci.ok {
+  background: var(--greenf);
+}
+.synci.sending {
+  background: var(--gold);
+  animation: syncp 0.8s ease-in-out infinite alternate;
+}
+.synci.error {
+  background: var(--redf);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--redf) 25%, transparent);
+}
+.synci.off {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--label3);
+}
+@keyframes syncp {
+  to {
+    transform: scale(1.35);
+  }
+}
+
+/* szkielety w miejscu treści, która dopiero się wczytuje */
+.skel {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lnc.skel {
+  min-height: 92px;
+}
+.case.skel {
+  min-height: 132px;
+}
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: skel 1.3s ease-in-out infinite;
+}
+@keyframes skel {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* błąd z przyciskiem ponowienia */
+.empty.err {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+}
+.empty.err b {
+  color: var(--label);
+  font-size: 17px;
+}
+.empty.err .btn {
+  margin-top: 8px;
+  width: auto;
+  padding: 0 22px;
+}
+
+/* auto-sprzedaż */
+select.asl {
+  width: auto;
+  flex: none;
+  min-height: 36px;
+  padding: 0 30px 0 12px;
+  font-size: 14px;
+}
+.mmh {
+  margin: 8px 0;
+}
+#m-multi .mmh.on {
+  display: block;
+  margin: 8px 0 0;
+}
+.mgrid .it.sold {
+  opacity: 0.55;
+}
+.mgrid .it.sold::after {
+  content: 'Sprzedane';
+  position: absolute;
+  inset: 8px auto auto 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--greenf);
+  color: #06210f;
+  font-size: 11px;
+  font-weight: 700;
+}
+.it.sold {
+  animation: soldt 0.35s ease-out both;
+}
+@keyframes soldt {
+  40% {
+    transform: scale(1.05);
+  }
+}
+
+/* kopie zapasowe */
+#bkList .lrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.link2 {
+  width: 100%;
+  text-align: left;
+}
+
+/* klawiatura: widoczny fokus na każdym elemencie, dotyk bez zmian */
+:is(button, a, input, select, [tabindex], [role='button']):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .synci,
+  .skel::after,
+  .it.sold {
+    animation: none;
+  }
+}

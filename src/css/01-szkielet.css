@@ -1,0 +1,262 @@
+/* ---------- Szkielet ---------- */
+.edge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--st);
+  background: var(--bg);
+  z-index: 24;
+  pointer-events: none;
+}
+.shell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  padding: var(--st) calc(var(--sr) + var(--pad)) 0 calc(var(--sl) + var(--pad));
+}
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 2px 6px;
+}
+.top h1 {
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  margin-right: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nback {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.nback svg {
+  width: 22px;
+  height: 22px;
+  margin-left: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nback:active {
+  opacity: 0.5;
+}
+.is-detail .top h1 {
+  font-size: 22px;
+  line-height: 28px;
+}
+.wallet {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.wallet .disp {
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+  transition: color 0.25s;
+}
+.wallet small {
+  display: block;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--label2);
+  letter-spacing: 0;
+}
+#money.mdn {
+  color: var(--red);
+}
+.avb {
+  position: relative;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -4px;
+}
+.avb span:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.avb .dot {
+  left: auto;
+  right: 2px;
+  top: 3px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.pane-prof .avb {
+  display: none;
+}
+.hhchip,
+.boostchip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.panes {
+  position: relative;
+  min-height: 0;
+  margin: 0 calc(var(--pad) * -1);
+}
+.pane {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px var(--pad) calc(var(--sb) + 108px);
+  scrollbar-width: none;
+}
+.pane::-webkit-scrollbar {
+  display: none;
+}
+.pane.on {
+  display: block;
+  animation: paneIn 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.is-detail .pane.on {
+  animation: push 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes paneIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes push {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+/* dolny pasek: szklana kapsuła */
+.rail {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(calc(var(--sb) - 8px), 14px);
+  z-index: 22;
+  margin: 0 auto;
+  width: calc(100% - 32px);
+  max-width: 440px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 4px;
+  border-radius: 32px;
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+.rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 54px;
+  border-radius: 27px;
+  font-size: 10px;
+  line-height: 13px;
+  letter-spacing: 0;
+  transition: transform 0.15s;
+}
+.rail svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail button:active {
+  transform: scale(0.94);
+}
+.rail .sec2,
+.rail .brand {
+  display: none;
+}
+/* pigułki i segmenty */
+.sub {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(var(--pad) * -1) 14px;
+  padding: 0 var(--pad);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-wrap: nowrap !important;
+}
+.sub::-webkit-scrollbar {
+  display: none;
+}
+.sub > button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+.card .sub,
+.box .sub {
+  margin: 0;
+  padding: 0;
+}
+.seg {
+  display: flex !important;
+  gap: 0;
+  margin: 0 0 14px;
+  padding: 2px;
+  overflow: visible;
+}
+.seg > button {
+  flex: 1 1 0;
+  min-height: 32px;
+  padding: 0 6px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.has::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--redf);
+  flex: none;
+}
