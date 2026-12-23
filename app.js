@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.39.0';
+const VERSION='v0.40.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -188,7 +188,7 @@ function renderTop(){requestAnimationFrame(tweenMoney);
   $('u2').textContent=fm(c2());$('u2').disabled=S.money<c2();$('u2d').textContent=`Poz. ${S.al} → ${fm(r2((S.al+1)*0.08*mult()*(1+.08*sk('k4'))*presM()*evC()))}/s`;
   const m3=c3();$('u3').textContent=m3===Infinity?'MAX':fm(m3);$('u3').disabled=S.money<m3;$('u3d').textContent=`${(critCh()*100).toFixed(1).replace('.0','')}% na ×${critX().toFixed(1).replace('.0','')}${S.cr<10?` → ${(Math.min(.25,(S.cr+1)*.025)*100).toFixed(1).replace('.0','')}%`:''}`;
   $('m1').textContent=S.opened;$('m2').textContent=S.clicks;$('m3').textContent=fm(invVal());
-  if(cur!=null&&D){const one=oneCost(D.cases[cur]),cost=r2(one*cnt);const cmp=innerWidth<1100;$('openBtn').textContent=spinning?'Losowanie…':cmp?`Otwórz · ${fm(cost)}`:`Otwórz ${cnt>1?cnt+'× ':''}· `+fm(cost);$('cvCost').innerHTML=cmp?(`<b>${fm(one)}</b>${keyOf(D.cases[cur])?' z kluczem':''}${boostLvl()?` · 🔥${Math.round(SUR[boostLvl()]*100)}%`:''}${cnt>1?` · ×${cnt}`:''}`):(keyOf(D.cases[cur])?`Skrzynka <b>${fm(D.cases[cur].price)}</b> + klucz <b>${fm(D.key)}</b>${boostLvl()?` + 🔥 ${Math.round(SUR[boostLvl()]*100)}%`:''} = <b>${fm(one)}</b>`:`${({souvenir:'Pakiet',collection:'Kolekcja',custom:'Skrzynka'})[kindOf(D.cases[cur])]||'Kapsuła'} <b>${fm(one)}</b>${boostLvl()?` (z 🍀 +${Math.round((one/(D.cases[cur].price+keyOf(D.cases[cur]))-1)*100)}%)`:''} · bez klucza${D.cases[cur].ev?` · cena wg zawartości (średnio wypada ${fm(D.cases[cur].ev)})`:''}`)+(cnt>1?` · ×${cnt} = <b>${fm(cost)}</b>`:'');$('openBtn').disabled=spinning||S.money<cost;const tk=$('tokBtn');tk.hidden=true;tk.textContent=`🎟️ Żeton (${S.tok|0})${D.cases[cur].price+keyOf(D.cases[cur])>TOK_MAX?' – pokrywa '+fm(TOK_MAX):''}`;tk.disabled=spinning}
+  if(cur!=null&&D){const one=oneCost(D.cases[cur]),cost=lnCost(D.cases[cur],cnt),frk=Math.min(cnt,lnFr(D.cases[cur].name));const cmp=innerWidth<1100;$('openBtn').textContent=spinning?'Losowanie…':frk?(cost?`Otwórz · ${frk} gratis + ${fm(cost)}`:`Otwórz gratis${frk>1?` ×${frk}`:''}`):cmp?`Otwórz · ${fm(cost)}`:`Otwórz ${cnt>1?cnt+'× ':''}· `+fm(cost);$('cvCost').innerHTML=cmp?(`<b>${fm(one)}</b>${keyOf(D.cases[cur])?' z kluczem':''}${boostLvl()?` · 🔥${Math.round(SUR[boostLvl()]*100)}%`:''}${cnt>1?` · ×${cnt}`:''}`):(keyOf(D.cases[cur])?`Skrzynka <b>${fm(D.cases[cur].price)}</b> + klucz <b>${fm(D.key)}</b>${boostLvl()?` + 🔥 ${Math.round(SUR[boostLvl()]*100)}%`:''} = <b>${fm(one)}</b>`:`${({souvenir:'Pakiet',collection:'Kolekcja',custom:'Skrzynka'})[kindOf(D.cases[cur])]||'Kapsuła'} <b>${fm(one)}</b>${boostLvl()?` (z 🍀 +${Math.round((one/(D.cases[cur].price+keyOf(D.cases[cur]))-1)*100)}%)`:''} · bez klucza${D.cases[cur].ev?` · cena wg zawartości (średnio wypada ${fm(D.cases[cur].ev)})`:''}`)+(cnt>1?` · ×${cnt} = <b>${fm(cost)}</b>`:'');$('openBtn').disabled=spinning||S.money<cost;const tk=$('tokBtn');tk.hidden=true;tk.textContent=`🎟️ Żeton (${S.tok|0})${D.cases[cur].price+keyOf(D.cases[cur])>TOK_MAX?' – pokrywa '+fm(TOK_MAX):''}`;tk.disabled=spinning}
   if(worth()>=1000)ach('k1');
 }
 let pane='click',lastMain='click';
@@ -338,7 +338,7 @@ function renderCases(){
   $('pricesInfo').textContent=({case:`Ceny rynkowe ze Skinporta z ${new Date(D.updated).toLocaleDateString('pl-PL')}. Do skrzynki potrzebujesz klucza – zawsze ${fm(D.key)}. Nowe skrzynki odblokowujesz, kompletując inne skrzynki (ekran Misje).`,sticker:'Kapsuły z naklejkami otwierasz bez klucza. Naklejki nie mają stanu zużycia. Kolejne kapsuły odblokowujesz, kompletując inne kapsuły.',souvenir:'Pakiety pamiątkowe z turniejów: bez klucza, każdy skin wypada jako Souvenir. Z każdej mapy jeden pakiet, najstarszy jaki istnieje. Cena liczona z wartości zawartości.',custom:'Skrzynki stworzone przez graczy. Cena liczy się sama: średnia wartość tego, co wypada (szansa × cena każdego skina) + 60%, min. $2. Otwierasz tylko po 1, bez XP, bez misji i bez osiągnięć – to zabawa, nie sposób na zarabianie. Możesz otwierać skrzynki znajomych i stworzyć własne.',collection:'Kolekcje map i operacji (Assault, Aztec, Militia…): skiny, których nie ma w żadnej skrzynce. Bez klucza, bez StatTrak™. Cena liczona z wartości zawartości.'})[ckind];
   if(ckind==='custom'){renderCustList();return}
   const list=D.cases.map((c,i)=>({c,i})).filter(x=>kindOf(x.c)===ckind).sort((a,b)=>(isDay(b.c)-isDay(a.c))||((a.c.cn||0)-(b.c.cn||0))||(a.c.price-b.c.price));
-  $('cases').innerHTML=list.map(({c,i})=>unlocked(c)?`<button class="case${S.cdone[c.name]?' cdn':''}" data-ci="${i}">${cBadge(c)}<img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b>${isDay(c)?'<i class="dcb">Dziś −30%</i>':''}<span>${isDay(c)?`<s>${fm(c.price+keyOf(c))}</s> `:''}${fm((c.price+keyOf(c))*(isDay(c)?.7:1))}</span>${(p=>`<u class="cpb"><i style="width:${p.have/p.total*100}%"></i></u>`)(collProg(c))}${lmL(c.name)||lmS(c.name)?`<i class="cmx">${'★'.repeat(lmS(c.name))} M${lmL(c.name)}</i>`:''}</button>`
+  $('cases').innerHTML=list.map(({c,i})=>unlocked(c)?`<button class="case${S.cdone[c.name]?' cdn':''}" data-ci="${i}">${cBadge(c)}<img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b>${isDay(c)?'<i class="dcb">Dziś −30%</i>':''}<span>${isDay(c)?`<s>${fm(c.price+keyOf(c))}</s> `:''}${fm((c.price+keyOf(c))*(isDay(c)?.7:1))}</span>${(p=>`<u class="cpb"><i style="width:${p.have/p.total*100}%"></i></u>`)(collProg(c))}${lnFr(c.name)?`<i class="cfr2">gratis ×${lnFr(c.name)}</i>`:''}${lmL(c.name)||lmS(c.name)?`<i class="cmx">${'★'.repeat(lmS(c.name))} M${lmL(c.name)}</i>`:''}</button>`
     :`<button class="case locked" data-lk="${i}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(c.name)}</b><svg class="lki" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg><div class="lockb">Ukończ ${c.cn}, masz ${cdK(kindOf(c))}</div></button>`).join('');
 }
 $('caseTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ckind=b.dataset.k;document.querySelectorAll('#caseTabs button').forEach(x=>x.classList.toggle('on',x===b));renderCases();renderBoostBtn()});
@@ -372,20 +372,22 @@ let crateSeen=null,dropCtx=null;
 // skrzynka drży, pęka i dopiero wtedy rusza losowanie (raz na skrzynkę, przy kolejnych otwarciach bez czekania)
 function crateIntro(cs){const b=$('rolls').querySelector('.roul');if(!b||!cs.img)return 0;const d=document.createElement('div');d.className='crin';d.innerHTML=`<img src="${esc(IMG(cs.img))}" alt="" ${IMGERR}>`;b.appendChild(d);sfx('charge');vib([10,60,10,50,14,40,18]);
   setTimeout(()=>{const r=b.getBoundingClientRect();FX.spark(r.left+r.width/2,r.top+r.height/2,'#FFC95C',46,520);sfx('open');vib(30);d.classList.add('go');setTimeout(()=>d.remove(),420)},820);return 900}
+// darmowa sztuka pokrywa skrzynkę z kluczem; dopłata za podkręcenie zostaje
+const lnCost=(cs,n)=>{const one=oneCost(cs),f=kindOf(cs)==='custom'?0:Math.min(n,lnFr(cs.name));return r2(Math.max(0,one*n-f*Math.min(one,(cs.price+keyOf(cs))*(isDay(cs)?.7:1))))};
 function doOpen(free){if(free)return;
   if(spinning||cur==null||pane!=='cases')return;if(cnt>(S.mo||1)){cnt=S.mo||1;renderCnt()}if(D.cases[cur].kind==='custom'&&cnt!==1){cnt=1;renderCnt();setRolls(D.cases[cur])}const cs=D.cases[cur];if(free&&(!(S.tok>0)||kindOf(cs)==='custom'))return;
   if(free&&cnt!==1){cnt=1;document.querySelectorAll('#cntSel button').forEach(x=>x.classList.toggle('on',x.dataset.n==='1'))}
-  const one=oneCost(cs),n=cnt,cost=free?r2(one-Math.min(TOK_MAX,cs.price+keyOf(cs))):r2(one*n);
+  const one=oneCost(cs),n=cnt,frN=kindOf(cs)==='custom'?0:Math.min(n,lnFr(cs.name)),cost=lnCost(cs,n);
   if(cost>0&&!pay(cost)){toast(free?`Dopłata do żetonu: ${fm(cost)} – za mało kasy`:n>1?`Na ${n} skrzynek potrzebujesz ${fm(cost)}`:'Za mało kasy – poklikaj jeszcze!');return}
-  if(free)S.tok--;if(boostLvl())for(let k=0;k<6;k++)setTimeout(spark,k*70);
+  if(frN){const l=L_();l.fr[cs.name]-=frN;if(l.fr[cs.name]<=0)delete l.fr[cs.name];l.fo=(l.fo|0)+frN}if(free)S.tok--;if(boostLvl())for(let k=0;k<6;k++)setTimeout(spark,k*70);
   if(kindOf(cs)==='custom'&&G.net&&G.net.openCustom)G.net.openCustom(cs.id,n);
   const isCus=kindOf(cs)==='custom';if(!isCus)S.opened+=n;S.st.spent=r2(S.st.spent+cost);{const k=kindOf(cs),f={case:'oCase',sticker:'oSt',souvenir:'oSv',collection:'oCol',custom:'oCus'}[k];if(f)S.st[f]+=n}spinning=true;if(!isCus){addXp(Math.min(60,6+one*2)*n*(isDay(cs)?2:1));sfAdd(n*.25*(isDay(cs)?2:1)*(hhInfo().on?2:1))}if(!isCus)mis('open',n);if(cs.kind==='sticker')mis('openSt',n);if(n>=5)mis('x5');renderTop();save();
   setRolls(cs);const was=S.cdone[cs.name],intro=n===1&&fxOk()&&crateSeen!==cs.name?crateIntro(cs):0;crateSeen=cs.name;document.body.classList.add('rolling');if(!intro)sfx('open');const strips=[...$('rolls').querySelectorAll('.strip')],wins=[],W=0;let done=0;
   strips.forEach((st,k)=>{const win=roll(cs);wins.push(win);const items=[];for(let i=0;i<48;i++)items.push(i===40?win:roll(cs));st.innerHTML=items.map(it=>tile(it,'',false)).join('');
     setTimeout(()=>spinStrip(st,W,40,(was?2600:5000)+k*(n>5?160:350),()=>{{const wt=st.children[40];wt.classList.add('won');st.classList.add('fin');vib(12)}if(++done<n)return;setTimeout(()=>{spinning=false;document.body.classList.remove('rolling');const had=wins.map(w=>!!S.got[w.n]),cp0=isCus?null:collProg(cs);
-      if(!isCus)lmAdd(cs,3*wins.length);S.cst=S.cst||{};{const c0=S.cst[cs.name]||{o:0,n:0};c0.o+=wins.length;c0.n=r2(c0.n+wins.reduce((a,w)=>a+priceOf(rollVar(w)),0)-one*wins.length);S.cst[cs.name]=c0}
+      if(!isCus)lmAdd(cs,wins.length);S.cst=S.cst||{};{const c0=S.cst[cs.name]||{o:0,n:0};c0.o+=wins.length;c0.n=r2(c0.n+wins.reduce((a,w)=>a+priceOf(rollVar(w)),0)-one*wins.length);S.cst[cs.name]=c0}
       wins.forEach(w=>{addInv(w);const d0=S.st.dry;if(!isCus){trackDrop(w,cs);dropAch(w)}if(RK(w.r)>=4)mis('pink');{const x=w.v0/Math.max(.01,one);if(x>=20&&w.v0>=5)announce(fullName(w)+` ×${Math.round(x)}`+(w.r===4&&kindOf(cs)==='case'&&d0>=150?` 🥶 po ${d0+1} skrz.`:''),w.r,w.v0)}});save();renderTop();
-      renderOdds();{const best=wins.reduce((a,w)=>RK(w.r)>RK(a.r)?w:a,wins[0]);wins.forEach(w=>hist(w.r===4?'★':'📦',`${cs.name} → ${fullName(w)}`,w.v0-one));const top=wins.reduce((a,w)=>w.v0>a.v0?w:a,wins[0]),tx=top.v0/Math.max(.01,one);if(isEpic(top,tx))showcase(top,tx);else dropSfx(best.r)}refreshGot();const cp1=isCus?null:collProg(cs);dropCtx={cs,one,had,cp0,cp1};n===1?showItem(wins[0],'drop'):showMulti(wins);dropCtx=null},fxOk()?480:60)}),intro)});
+      renderOdds();{const best=wins.reduce((a,w)=>RK(w.r)>RK(a.r)?w:a,wins[0]);wins.forEach(w=>hist(w.r===4?'★':'📦',`${cs.name} → ${fullName(w)}`,w.v0-one));const top=wins.reduce((a,w)=>w.v0>a.v0?w:a,wins[0]),tx=top.v0/Math.max(.01,one);if(isEpic(top,tx))showcase(top,tx);else dropSfx(best.r)}refreshGot();const cp1=isCus?null:collProg(cs);dropCtx={cs,one:r2(cost/n),had,cp0,cp1};n===1?showItem(wins[0],'drop'):showMulti(wins);dropCtx=null},fxOk()?480:60)}),intro)});
 }
 function showMulti(ws){lastMulti=ws;const here=pane==='cases';$('mmAgain').hidden=!here;$('mmSellAgain').hidden=!here;$('mmGrid').style.gridTemplateColumns=`repeat(${Math.min(5,ws.length)},minmax(0,1fr))`;$('mmAgain').textContent=`Otwórz ponownie ×${ws.length}`;$('mmSellAgain').textContent=`Sprzedaj i otwórz ponownie ×${ws.length}`;$('mmGrid').innerHTML=ws.map(w=>tile(w,`data-mid="${w.id}"`)).join('');{const t=ws.reduce((a,w)=>a+priceOf(w),0);countUp($('mmTot'),t,900);const c=dropCtx,d=c?t-c.one*ws.length:0;$('mmDif').innerHTML=c?`<span class="${d>=0?'up2':'dn2'}">${d>=0?'+':'−'}${fm(Math.abs(d))}</span>`+(c.had.filter(h=>!h).length&&c.cp1?`<span class="nw">Kolekcja ${c.cp1.have}/${c.cp1.total}</span>`:''):'';[...$('mmGrid').children].forEach((e,i)=>e.style.animationDelay=i*55+'ms')}$('m-multi').classList.add('on')}
 $('mmGrid').addEventListener('click',e=>{const el=e.target.closest('[data-mid]');if(!el)return;const v=sellId(+el.dataset.mid);if(v){el.classList.add('sold');toast('Sprzedano za '+fm(v));rerender()}});
@@ -409,7 +411,7 @@ function showItem(it,mode){
   $('dRar').textContent=(mode==='win'?'🎉 Wygrana · ':'')+RN[it.r]+(it.src?` · ${SRCI[it.src.k]||''} ${SRCN[it.src.k]||''}${it.src.p!=null?' '+fmtP(it.src.p):''}`:'');$('dRar').style.color=RC[it.r];
   $('dName').innerHTML=(it.st?'<span class="st">StatTrak™</span> ':'')+(it.sv?'<span class="sv">Souvenir</span> ':'')+esc(it.n)+' '+varChip(it);
   $('dWear').textContent=it.w==='V'?(isSt(it.n)?'Naklejka':'Vanilla (bez floata)'):`${WFULL[it.w]} · float ${it.f.toFixed(6)}`;
-  $('dPrice').innerHTML=fm(v)+(it.stk&&it.stk.length?` <small class="mute" style="font-size:13px">(w tym naklejki +${fm(stkBonus(it))})</small>`:'');{const c=dropCtx,x=c?v/Math.max(.01,c.one):0,m=[];if(c){m.push(`<span class="${v>=c.one?'up2':'dn2'}">${v>=c.one?'+':'−'}${fm(Math.abs(v-c.one))} · ×${x>=10?Math.round(x):x.toFixed(2).replace('.',',')}</span>`);if(!c.had[0]&&c.cp1)m.push('<span class="nw">Nowy w kolekcji</span>')}$('dMeta').innerHTML=m.join('')+(c&&c.cp1?`<div class="dcol"><small>Kolekcja <b>${c.cp1.have}/${c.cp1.total}</b></small><div class="xpbar"><i style="width:${c.cp0.have/c.cp0.total*100}%" data-w="${c.cp1.have/c.cp1.total*100}"></i></div></div>`:'');const b=$('dMeta').querySelector('[data-w]');if(b)setTimeout(()=>b.style.width=b.dataset.w+'%',450);box.classList.toggle('rv',mode==='drop'||mode==='win');box.dataset.t=RK(it.r);if((mode==='drop'||mode==='win')&&!(it.stk&&it.stk.length))countUp($('dPrice'),v,650);if(mode==='drop'&&RK(it.r)>=4)setTimeout(()=>{const r=$('dImg').getBoundingClientRect();FX.spark(r.left+r.width/2,r.top+r.height/2,RC[it.r],40,460)},120)}
+  $('dPrice').innerHTML=fm(v)+(it.stk&&it.stk.length?` <small class="mute" style="font-size:13px">(w tym naklejki +${fm(stkBonus(it))})</small>`:'');{const c=dropCtx,x=c?v/Math.max(.01,c.one):0,m=[];if(c){m.push(`<span class="${v>=c.one?'up2':'dn2'}">${v>=c.one?'+':'−'}${fm(Math.abs(v-c.one))} · ${c.one<.01?'gratis':`×${x>=10?Math.round(x):x.toFixed(2).replace('.',',')}`}</span>`);if(!c.had[0]&&c.cp1)m.push('<span class="nw">Nowy w kolekcji</span>')}$('dMeta').innerHTML=m.join('')+(c&&c.cp1?`<div class="dcol"><small>Kolekcja <b>${c.cp1.have}/${c.cp1.total}</b> · mistrzostwo <b>${lmL(c.cs.name)}</b>${lmL(c.cs.name)<10?` (${lmN(c.cs.name)}/${LM[lmL(c.cs.name)]})`:''}</small><div class="xpbar"><i style="width:${c.cp0.have/c.cp0.total*100}%" data-w="${c.cp1.have/c.cp1.total*100}"></i></div></div>`:'');const b=$('dMeta').querySelector('[data-w]');if(b)setTimeout(()=>b.style.width=b.dataset.w+'%',450);box.classList.toggle('rv',mode==='drop'||mode==='win');box.dataset.t=RK(it.r);if((mode==='drop'||mode==='win')&&!(it.stk&&it.stk.length))countUp($('dPrice'),v,650);if(mode==='drop'&&RK(it.r)>=4)setTimeout(()=>{const r=$('dImg').getBoundingClientRect();FX.spark(r.left+r.width/2,r.top+r.height/2,RC[it.r],40,460)},120)}
   $('dStk').innerHTML=it.stk&&it.stk.length?it.stk.map(n=>`<span><img src="${esc(imgOf(n))}" alt="" ${IMGERR}><small>${esc(n.replace('Sticker | ',''))}</small></span>`).join(''):'';
   if(mode==='drop'&&pane!=='cases')mode='drop2';
   $('dActs').innerHTML=(mode==='drop'?'<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną<kbd>spacja</kbd></button><button class="btn green" data-a="sellagain">Sprzedaj i otwórz ponownie<kbd>⇧+spacja</kbd></button>':`<button class="ghost" data-a="keep">${mode==='inv'?'Zamknij':'Zachowaj'}</button>`)+(isWpn(it.n)&&S.inv.includes(it)?`<button class="ghost" data-a="stk">Naklejki ${(it.stk||[]).length}/4</button>`:'')+`<button class="btn" data-a="sell">Sprzedaj ${fm(sellVal(it))}</button>`;
@@ -1077,7 +1079,7 @@ $('skOk').addEventListener('click',()=>$('m-sk').classList.remove('on'));
 function renderPres(){const ok=myR()>=17,c=cdN();$('prDesc').innerHTML=`${S.pres?`Masz już <b>👑×${S.pres}</b>. `:''}Po osiągnięciu <b>Global Elite</b> (100 skompletowanych) możesz zacząć od nowa: tracisz kasę, skiny, poziom, ulepszenia i kolekcje, a zwykłe drzewko się zeruje. Na start dostajesz <b>Turbo: +200% kasy z kliku przez 24 h</b>. Zostają osiągnięcia, statystyki, <b>mistrzostwo skrzynek</b> i <b>drzewko prestiżu</b> – za każdy prestiż dostajesz <b>+2 punkty prestiżu</b> na mocne, stałe bonusy oraz koronę 👑 przy nicku.`;
   $('prBar').style.width=Math.min(100,c/RK_T[17]*100)+'%';$('prProg').textContent=ok?'Gotowe – możesz zrobić prestiż!':`${c} / ${RK_T[17]} skompletowanych`;$('prGo').disabled=!ok;$('prGo').textContent=ok?'Zrób prestiż':'Wymaga Global Elite'}
 let prArm=0;$('prGo').addEventListener('click',()=>{if(myR()<17)return;if(Date.now()-prArm>5000){prArm=Date.now();$('prGo').textContent='Na pewno? Dotknij jeszcze raz';return}
-  const keep={nick:S.nick,sk:{},skv:3,pk:S.pk||{},ln:Object.assign({},L_(),{s:[{c:'',p:0}],sp:0,ml:0,lk:0,vm:0}),pres:(S.pres|0)+1,ach:S.ach,st:S.st,hist:S.hist,medal:S.medal,daily:S.daily,unl:{},snd:S.snd,ev:Object.assign(evS(),{rush:Date.now()+864e5})};const st0=S.inv.length;
+  const keep={nick:S.nick,sk:{},skv:3,pk:S.pk||{},ln:Object.assign({},L_(),{s:[{c:'',p:0}],sp:0,ml:0,lk:0,vm:0,fr:{},fp:{}}),pres:(S.pres|0)+1,ach:S.ach,st:S.st,hist:S.hist,medal:S.medal,daily:S.daily,unl:{},snd:S.snd,ev:Object.assign(evS(),{rush:Date.now()+864e5})};const st0=S.inv.length;
   const keepM=r2(S.money*.1*pk('p5')),startK=r2(300*sk('i4'));S=Object.assign(JSON.parse(JSON.stringify(BASE)),keep);S.money=r2(5+startK+keepM);S.wk={id:weekId(),base:S.money};hist('👑',`Prestiż ${S.pres}!`,0);syncM&&syncM();save();
   announce(`👑 Prestiż ${S.pres}! Zaczyna od nowa z bonusami prestiżu`,4,0);try{G.net&&G.net.push(true)}catch(e){}
   setTimeout(()=>location.reload(),600)});
@@ -1314,7 +1316,7 @@ const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII',
 const T=S=>S.st;
 // [id, ikona, nazwa, opis(goal), getter, progi, bazowa nagroda]
 const FAM=[
- ['lno','🎰','Taśma ruszyła',g=>`Linie otworzą ${nf(g)} skrzynek`,()=>L_().n,[50,250,1000,5000,25000,100000,500000],3],
+ ['lnfo','🎁','Darmocha',g=>`Otwórz ${nf(g)} darmowych skrzynek`,()=>L_().fo|0,[1,10,50,200,1000,5000],3],
  ['lnl','🧰','Park linii',g=>`Miej ${nf(g)} linie`,()=>L_().s.length,[2,3,4,5,6],8],
  ['lnm','🎓','Mistrz skrzynek',g=>`Zdobądź łącznie ${nf(g)} poziomów mistrzostwa`,()=>lmAll(),[5,20,50,100,200,400,800],5],
  ['lns','⭐','Gwiazdor',g=>`Zdobądź ${nf(g)} gwiazdek`,()=>Object.values(L_().st).reduce((a,x)=>a+x,0),[1,5,20,50,100],20],
@@ -1484,7 +1486,7 @@ if('serviceWorker' in navigator){
 }
 
 /* ===== update 0.30: zakładka Event ===== */
-const PNV='0.39';
+const PNV='0.40';
 const evSf=n=>`${nf(n)} ❄️`;
 function evTop(){const h=hhInfo(),c=$('hhChip');c.hidden=!h.on;if(h.on){const m=Math.floor(h.left/6e4),s=Math.floor(h.left%6e4/1e3);$('hhT').textContent=m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} h`:`${m}:${String(s).padStart(2,'0')}`}
 }
@@ -1624,97 +1626,92 @@ document.querySelectorAll('.modal').forEach(m=>{const bx=m.querySelector('.box')
 function icoRender(){$('icoG').innerHTML=ICONS.map((x,i)=>`<button data-ico="${i}" class="${(evS().on|0)===i?'on':''}">${x||'Brak'}</button>`).join('')}
 $('icoG').addEventListener('click',e=>{const b=e.target.closest('[data-ico]');if(!b)return;evS().on=+b.dataset.ico;save();icoRender();renderProf();try{G.net&&G.net.push()}catch(x){}});icoRender();
 
-/* ===== 0.39: LINIE — skrzynki, które otwierają się same =====
-   Jedna waluta ($). Linia co cykl wyciąga darmowy drop z wybranej skrzynki: nowe skiny idą do kolekcji, drogie do ekwipunku, reszta sama się sprzedaje.
-   Czas cyklu rośnie z wartością skrzynki (EV^0.7), więc drogie skrzynki nie psują ekonomii. */
-const fms=v=>v>=1e6?'$'+(v/1e6).toFixed(2).replace('.',',')+' mln':v>=1e3?'$'+nf(Math.round(v)):fm(v);
+/* ===== 0.40: LINIE — zarabiają, ale nie otwierają =====
+   Linia handluje jedną skrzynką i daje tylko $. Skiny i kolekcje są wyłącznie z ręcznego otwierania.
+   Pętla: otwierasz ręcznie → rośnie mistrzostwo i kolekcja tej skrzynki → jej linia zarabia więcej → stać cię na kolejne.
+   Co kilka-kilkanaście minut linia dorzuca darmową skrzynkę do magazynu, którą też otwierasz sam. */
 let AUT=0;const LNMAX=6,LNP=[0,50,500,4000,20000,100000],nf1=x=>x.toFixed(1).replace('.',',');
-function L_(){const l=S.ln||(S.ln={s:[{c:'',p:0}],sp:0,ml:0,lk:0,vm:0,of:0,k:50,m:{},st:{},n:0,cash:0,fv:0,pk:0});return l}
-/* mistrzostwo: osobny poziom dla każdej skrzynki */
-const LM=[25,100,250,600,1200,2500,5000,10000,20000,40000];
+const fms=v=>v>=1e6?'$'+(v/1e6).toFixed(2).replace('.',',')+' mln':v>=1e3?'$'+nf(Math.round(v)):fm(v);
+function L_(){const l=S.ln||(S.ln={v:2,s:[{c:'',p:0}],sp:0,ml:0,lk:0,vm:0,of:0,m:{},st:{},n:0,cash:0,fv:0,pk:0,fr:{},fo:0});l.fr=l.fr||{};return l}
+/* mistrzostwo: tylko za skrzynki otwarte ręcznie */
+const LM=[5,15,30,60,100,160,250,400,600,1000];
 const lmN=c=>L_().m[c]|0,lmL=c=>{const n=lmN(c);let k=0;while(k<10&&n>=LM[k])k++;return k},lmS=c=>L_().st[c]|0;
-let lmSum=0,lmSumT=0;const lmAll=()=>{if(Date.now()-lmSumT>3000){lmSumT=Date.now();lmSum=0;const l=L_();for(const c in l.m)lmSum+=lmL(c)+10*lmS(c);for(const c in l.st)if(!(c in l.m))lmSum+=10*lmS(c)}return lmSum};
-const lnVal=c=>(1+.05*L_().vm)*(1+.1*lmL(c))*(1+.5*lmS(c))*(1+.002*lmAll())*mult()*presM();
-const lnEv={};const LSTAR=.3; // ★ z linii wypadają rzadziej niż przy ręcznym otwieraniu
-function lnEV(cs){if(lnEv[cs.name]!=null)return lnEv[cs.name];let e=evOf(cs,0);if(cs.rare.length&&kindOf(cs)==='case'){let a=0;for(let k=0;k<80;k++)a+=priceOf(mkItem(rnd(cs.rare)));e-=a/80*.0026*(1-LSTAR)}return lnEv[cs.name]=Math.max(.01,e)}
+let lmSum=0,lmSumT=0;const lmAll=()=>{if(Date.now()-lmSumT>3000){lmSumT=Date.now();lmSum=0;const l=L_();for(const c in l.m)lmSum+=lmL(c);for(const c in l.st)lmSum+=10*lmS(c)}return lmSum};
+const lnOne=c=>c.price+keyOf(c),lnColl=c=>{const p=collProg(c);return p.have/p.total};
 let fevT=0,fev=0,gRush=0,gClk=0;const fevOn=()=>fevT>Date.now();
-const lnT=cs=>8*Math.max(.6,lnEV(cs)*.9/.4)**.7/1.08**L_().sp;                       // sekundy na cykl
 const lnSpd=()=>(fevOn()?4:1)*(gRush>Date.now()?5:1)*(hhInfo().on?1.5:1);
-const lnMul=()=>1+.1*L_().ml;
-const lnNm=c=>c.name.replace(/ (Weapon Case|Case|Collection|Souvenir Package|Sticker Capsule|Capsule)$/,'').replace(/^The /,'')||c.name;
+const lnT=c=>Math.max(3,Math.min(12,3*(lnOne(c)/2.64)**.3))/Math.min(4,1.06**L_().sp);   // sekundy na wypłatę
+const lnRate=c=>.03*lnOne(c)**.35*(1+.15*lmL(c.name))*(1+lnColl(c))*(1+.5*lmS(c.name))*1.06**L_().sp*(1+.04*L_().vm)*mult()*presM();   // $/s
+const lnFT=c=>480*Math.max(.35,(lnOne(c)/2.64)**.8)/(1+.06*L_().lk),lnCap=()=>10+2*L_().ml,lnFr=c=>L_().fr[c]|0,lnFrAll=()=>Object.values(L_().fr).reduce((a,x)=>a+x,0);   // darmowe skrzynki
 const lnFree=c=>c.kind!=='custom'&&unlocked(c);
-/* skrzynka przypisana do linii; '' = najbliższa niedokończona kolekcja, każda linia inna */
+const lnNm=c=>c.name.replace(/ (Weapon Case|Case|Collection|Souvenir Package|Sticker Capsule|Capsule)$/,'').replace(/^The /,'')||c.name;
+/* każda linia handluje inną skrzynką; '' = najlepiej zarabiająca z wolnych */
 let lnPickC=[],lnPickT=0;
-function lnPick(){if(lnPickC.length===L_().s.length&&Date.now()-lnPickT<1500)return lnPickC;lnPickT=Date.now();const s=L_().s,used=new Set(s.map(x=>x.c).filter(Boolean));
-  const Q=D.cases.filter(c=>lnFree(c)&&!S.cdone[c.name]&&!used.has(c.name)).map(c=>({c,p:collProg(c)})).filter(x=>!x.p.done).sort((a,b)=>b.p.have/b.p.total-a.p.have/a.p.total||lnEV(a.c)-lnEV(b.c));
-  const best=D.cases.filter(lnFree).sort((a,b)=>lnRate(b)-lnRate(a));let qi=0,bi=0;
-  return lnPickC=s.map(x=>{if(x.c){const c=D.cases.find(q=>q.name===x.c);if(c&&lnFree(c))return c}return Q[qi]?Q[qi++].c:best[bi++]||D.cases.find(lnFree)})}
-const lnRate=cs=>lnEV(cs)*sellK()*lnVal(cs.name)*lnMul()/lnT(cs);                    // $/s z jednej linii
+function lnPick(){if(lnPickC.length===L_().s.length&&Date.now()-lnPickT<1500)return lnPickC;lnPickT=Date.now();const s=L_().s,used=new Set(s.map(x=>x.c).filter(Boolean)),Q=D.cases.filter(c=>lnFree(c)&&!used.has(c.name)).map(c=>[c,lnRate(c)]).sort((a,b)=>b[1]-a[1]);let q=0;
+  return lnPickC=s.map(x=>{if(x.c){const c=D.cases.find(y=>y.name===x.c);if(c&&lnFree(c))return c}return Q[q]?Q[q++][0]:null})}
 const lnSec=()=>D&&S.ln?lnPick().reduce((a,c)=>a+(c?lnRate(c):0),0)*lnSpd():0;
-function lnRoll(cs){AUT=1;try{const lk=1+.06*L_().lk,od=oddsFor(cs).map(o=>({t:o.t,p:o.p*(RK(o.t)>=3?lk:1)*(o.t===4?LSTAR:1)}));let x=Math.random()*od.reduce((a,o)=>a+o.p,0),t=od[0].t;for(const o of od){x-=o.p;if(x<0){t=o.t;break}}
-  const pool=t===4?cs.rare:cs.items.filter(n=>D.skins[n].r===t),k=kindOf(cs),w=mkItem(rnd(pool.length?pool:cs.items),null,k==='case'&&Math.random()<.1+.01*sk('c2'),k==='souvenir');w.src={k:'lin'};rollVar(w);return w}finally{AUT=0}}
-function lmAdd(cs,n){const l=L_(),a=lmL(cs.name);l.m[cs.name]=lmN(cs.name)+n;const b=lmL(cs.name);if(b>a){lmSumT=0;return b}return 0}
-/* drop z linii; sum = praca pod nieobecność */
-function lnDrop(cs,w,sum){const l=L_(),v=priceOf(w),nw=!S.got[w.n],keep=(nw&&w.r===4)||(l.k>0&&v>=(S.inv.length>400?Math.max(200,l.k):l.k));let cash=0;S.opened++;l.n++;{const f={case:'oCase',sticker:'oSt',souvenir:'oSv',collection:'oCol'}[kindOf(cs)];if(f)S.st[f]++}
-  if(keep)w=addInv(w);else{if(nw){S.got[w.n]=1;checkColl(w.n);lnPickT=0}cash=Math.max(.01,r2(v*sellK()*lnVal(cs.name)));if(!sum){addMoney(cash);S.st.sold=r2(S.st.sold+cash);l.cash=r2(l.cash+cash)}}
-  trackDrop(w,cs);const xp=Math.min(5,.5+lnEV(cs)*.2);if(sum){sum.n++;sum.xp+=xp;sum.cash+=cash;if(nw)sum.nw++;if(!sum.best||v>sum.best.v)sum.best={v,w}}else{dropAch(w);addXp(xp)}
-  if(w.r===4||(keep&&v>=20)){hist('🎰',`Linia: ${cs.name} → ${fullName(w)}`,v);if(!sum)toast(`${w.r===4?'★':'🔴'} Linia trafiła: ${fullName(w)} (${fm(v)})!`,3400)}
-  if(v>=300)announce(fullName(w),w.r,v);return {w,v,nw,keep,cash}}
+function lmAdd(cs,n){const l=L_(),a=lmL(cs.name);l.m[cs.name]=lmN(cs.name)+n;const b=lmL(cs.name);lnPickT=0;if(b>a){lmSumT=0;setTimeout(()=>toast(`🎓 ${lnNm(cs)}: mistrzostwo ${b}! Linia zarabia +${b*15}%`,2600),900);sfx('win')}return b}
 
 /* --- pętla linii --- */
 const lnR=[];let lnTk=Date.now(),lnUi=0;
-function lnStart(i,cs){const r=lnR[i]=lnR[i]||{};r.cs=cs;r.w=lnRoll(cs);r.dirty=1}
-function lnAdv(dt){const l=L_(),P=lnPick();l.s.forEach((x,i)=>{const cs=P[i];if(!cs)return;let r=lnR[i];if(!r||!r.w||r.cs!==cs){x.p=0;lnStart(i,cs);r=lnR[i]}
-  x.p+=dt/lnT(cs);let g=0;while(x.p>=1&&g++<12){x.p-=1;const ex=lnMul()-1,n=1+Math.floor(ex)+(Math.random()<ex%1?1:0);let c=0,top=null,nw=0;for(let k=0;k<n;k++){const o=lnDrop(cs,k?lnRoll(cs):r.w);c+=o.cash;if(o.nw)nw++;if(!top||RK(o.w.r)>RK(top.w.r)||o.nw)top=o}
-    const up=lmAdd(cs,n);r.last={o:top,c:r2(c),n,nw};r.fl=1;if(up)r.up=up;lnStart(i,cs)}if(x.p>=1)x.p=0})}
-setInterval(()=>{const n=Date.now(),dt=Math.min(1.5,(n-lnTk)/1000);lnTk=n;if(!D||G.away||gateOn||!S.nick)return;if(!fevOn()&&fev>0){fev=Math.max(0,fev-dt*4)}lnAdv(dt*lnSpd());if(pane==='click')lnDraw();if(n-lnUi>1000){lnUi=n;renderTop()}},100);
+function lnFreeAdd(c,dt){const l=L_();l.fp=l.fp||{};if(lnFrAll()>=lnCap())return 0;l.fp[c.name]=(l.fp[c.name]||0)+dt/lnFT(c);let g=0;while(l.fp[c.name]>=1&&lnFrAll()<lnCap()){l.fp[c.name]-=1;l.fr[c.name]=lnFr(c.name)+1;g++}if(l.fp[c.name]>1)l.fp[c.name]=1;return g}
+function lnAdv(dt){const l=L_(),P=lnPick();l.s.forEach((x,i)=>{const c=P[i];if(!c)return;const r=lnR[i]=lnR[i]||{};x.p=(+x.p||0)+dt/lnT(c);const k=Math.floor(x.p);if(k>0){x.p-=k;const v=r2(Math.max(.01,lnRate(c)*lnT(c)*k));addMoney(v);l.cash=r2(l.cash+v);l.n+=k;r.pay=(r.pay||0)+v}})}
+setInterval(()=>{const n=Date.now(),dt=Math.min(1.5,(n-lnTk)/1000);lnTk=n;if(!D||G.away||gateOn||!S.nick||S.f)return;if(!fevOn()&&fev>0)fev=Math.max(0,fev-dt*4);lnAdv(dt*lnSpd());lnPick().forEach((c,i)=>{if(c&&lnFreeAdd(c,dt)&&lnR[i])lnR[i].gift=1});if(pane==='click')lnDraw();if(n-lnUi>1000){lnUi=n;renderTop()}},100);
 /* klik monety: przyspiesza linie i ładuje gorączkę */
 function lnClick(crit){const l=L_();if(D)lnAdv(crit?.6:.2);if(fevOn())return;fev=Math.min(100,fev+(crit?5:2.500));if(fev>=100){fev=0;fevT=Date.now()+12e3;l.fv++;sfx('gold');vib([20,30,40]);toast('🔥 GORĄCZKA! Linie ×4 przez 12 sekund',2200);FX.confetti(50,['#FF8A54','#FFC95C','#FF5A2E'])}}
 
 /* --- rysowanie --- */
-const lnCell=i=>`<button class="lnc" data-ln="${i}"><span class="lni"><img alt="" ${IMGERR}><em></em></span><span class="lnm"><span class="lnh"><b></b><small></small></span><span class="lnw"><span class="lnt"></span></span><span class="lnb"><i></i></span></span><span class="lnd"></span></button>`;
-let lnKey='';function lnDraw(){const l=L_(),P=lnPick(),g=$('lns'),nx=l.s.length,key=nx+'';
-  if(lnKey!==key||!g.children.length){lnKey=key;g.innerHTML=l.s.map((_,i)=>lnCell(i)).join('')+LNP.slice(nx).map((c,q)=>q?`<div class="lnc add off"><b>Linia ${nx+q+1}</b><small>${fms(c)}</small></div>`:`<button class="lnc add" data-lnadd><b>+ Nowa linia</b><small>${fms(c)}</small></button>`).join('');lnR.forEach(r=>{if(r)r.dirty=1})}
-  const ad=g.querySelector('[data-lnadd]');if(ad)ad.classList.toggle('can',S.money>=LNP[nx]);
-  l.s.forEach((x,i)=>{const e=g.children[i],r=lnR[i],cs=P[i];if(!e||!r||!cs)return;const T=lnT(cs)/lnSpd(),fast=T<.9;
-    if(e.dataset.c!==cs.name){e.dataset.c=cs.name;e.querySelector('.lni img').src=IMG(cs.img);e.querySelector('.lnh b').textContent=lnNm(cs);e.querySelector('.lnd').innerHTML='';r.dirty=1}
-    if(r.dirty){r.dirty=0;r.off=(Math.random()-.5)*.6;const a=[];for(let k=0;k<11;k++)a.push(k===8?r.w:lnRoll(cs));e.querySelector('.lnt').innerHTML=a.map(w=>`<i style="--rc:${RC[w.r]}"><img src="${esc(imgOf(w.n))}" alt="" ${IMGERR}></i>`).join('');e.classList.toggle('fast',fast);
-      const p=collProg(cs),d=S.cdone[cs.name],m=lmL(cs.name),s=lmS(cs.name);e.querySelector('.lnh small').textContent=d?'✓':`${p.have}/${p.total}`;e.querySelector('.lni em').innerHTML=(s?'★'.repeat(s)+' ':'')+(m>=10?'MAX':m);const lo=m?LM[m-1]:0,hi=LM[Math.min(9,m)];e.querySelector('.lnb i').style.width=(m>=10?100:(lmN(cs.name)-lo)/(hi-lo)*100)+'%'}
-    const t=e.querySelector('.lnt'),W=t.firstChild?t.firstChild.offsetWidth+4:44,q=Math.min(1,x.p/.82),ez=1-Math.pow(1-q,3);t.style.transform=`translate3d(${-(ez*(8+r.off)*W)}px,0,0)`;t.classList.toggle('stop',q>=1);
-    if(r.fl){r.fl=0;const o=r.last,z=e.querySelector('.lnd');z.style.setProperty('--rc',RC[o.o.w.r]);z.innerHTML=`<img src="${esc(imgOf(o.o.w.n))}" alt="" ${IMGERR}><b>${o.o.keep?'do EQ':'+'+fm(o.c)}</b>${o.n>1?`<u>×${o.n}</u>`:''}`;z.classList.remove('pop');void z.offsetWidth;z.classList.add('pop');if(o.nw){lnFloat(e,'Nowy skin!','nw');sfx('drop')}else if(RK(o.o.w.r)>=4){sfx('win')}if(r.up){lnFloat(e,`Mistrzostwo ${r.up}!`,'ms');sfx('win');r.up=0}}})
-  ;const f=$('fevB');f.style.width=(fevOn()?(fevT-Date.now())/120:fev)+'%';$('fevW').classList.toggle('on',fevOn());$('fevT').textContent=fevOn()?`Gorączka ×4 · ${Math.ceil((fevT-Date.now())/1000)} s`:'Klikaj, żeby odpalić gorączkę';document.body.classList.toggle('frenzy',fevOn()||gRush>Date.now())}
-function lnFloat(e,t,c){const d=document.createElement('span');d.className='lnf '+c;d.textContent=t;e.appendChild(d);setTimeout(()=>d.remove(),1500)}
-$('lns').addEventListener('click',e=>{const a=e.target.closest('[data-lnadd]');if(a){const l=L_(),c=LNP[l.s.length];if(!pay(c)){toast(`Nowa linia kosztuje ${fm(c)}`,1800);return}l.s.push({c:'',p:0});lnPickT=0;sfx('gold');burst(a,'#FF9C5A',40);toast(`Masz ${l.s.length} ${l.s.length<5?'linie':'linii'}!`,2000);save();renderTop();lnDraw();return}const b=e.target.closest('[data-ln]');if(b)lnOpen(+b.dataset.ln)});
+const GIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg>';
+const lnCell=i=>`<div class="lnc" data-i="${i}"><button class="lnx" data-ln="${i}"><span class="lni"><img alt="" ${IMGERR}></span><span class="lnm"><span class="lnh"><b></b><em></em></span><span class="lnp"><i></i><b></b></span><span class="lnq"></span></span></button><button class="lng2" data-lf="${i}">${GIFT}<b></b><small></small><i></i></button></div>`;
+const lnOff=(c,q,nx)=>q?`<div class="lnc add off"><b>Linia ${nx+q+1}</b><small>${fms(c)}</small></div>`:`<button class="lnc add" data-lnadd><b>+ Nowa linia</b><small>${fms(c)}</small></button>`;
+let lnKey='';function lnDraw(){const l=L_(),P=lnPick(),g=$('lns'),nx=l.s.length;
+  if(lnKey!==nx||!g.children.length){lnKey=nx;g.innerHTML=l.s.map((_,i)=>lnCell(i)).join('')+LNP.slice(nx).map((c,q)=>lnOff(c,q,nx)).join('')}
+  const ad=g.querySelector('[data-lnadd]');if(ad)ad.classList.toggle('can',S.money>=LNP[nx]);const full=lnFrAll()>=lnCap();
+  l.s.forEach((x,i)=>{const e=g.children[i],c=P[i],r=lnR[i]=lnR[i]||{};if(!e||!c)return;const q=k=>e.querySelector(k);
+    if(e.dataset.c!==c.name){e.dataset.c=c.name;q('.lni img').src=IMG(c.img);q('.lnh b').textContent=lnNm(c)}
+    const m=lmL(c.name),s=lmS(c.name),T=lnT(c)/lnSpd(),v=lnRate(c)*lnT(c),n=lnFr(c.name),bar=q('.lnp i');bar.style.width=T<.5?'100%':x.p*100+'%';bar.classList.toggle('rs',x.p<(r.lp||0));r.lp=x.p;
+    const set=(k,t)=>{const z=q(k);if(z.textContent!==t)z.textContent=t};set('.lnp b','+'+fm(v));set('.lnh em',(s?'★'.repeat(s)+' ':'')+'M'+m);
+    const pr=collProg(c);set('.lnq',m<10?`${lmN(c.name)}/${LM[m]} otwarć do M${m+1} · ${S.cdone[c.name]?'kolekcja ✓':`${pr.have}/${pr.total}`}`:`mistrzostwo MAX · ${pr.have}/${pr.total}`);
+    const f=q('.lng2');f.classList.toggle('has',n>0);set('.lng2 b',n?'×'+n:'');set('.lng2 small',n?'Otwórz':full?'pełny':lnTime(lnFT(c)*(1-((l.fp||{})[c.name]||0))));q('.lng2 i').style.height=(n?0:(((l.fp||{})[c.name]||0)*100))+'%';
+    if(r.pay){if(T>=.5||Math.random()<.12)lnFloat(e,'+'+fm(r.pay),'');r.pay=0}if(r.gift){r.gift=0;lnFloat(e,'Darmowa skrzynka!','nw');sfx('drop')}});
+  $('lnCapT').textContent=`Magazyn ${lnFrAll()}/${lnCap()}`;$('fevB').style.width=(fevOn()?(fevT-Date.now())/120:fev)+'%';$('fevW').classList.toggle('on',fevOn());$('fevT').textContent=fevOn()?`Gorączka ×4 · ${Math.ceil((fevT-Date.now())/1000)} s`:'Klikaj, żeby odpalić gorączkę';document.body.classList.toggle('frenzy',fevOn()||gRush>Date.now())}
+function lnFloat(e,t,c){if(!fxOk()&&!c)return;const d=document.createElement('span');d.className='lnf '+c;d.textContent=t;e.appendChild(d);setTimeout(()=>d.remove(),c?1500:900)}
+function lnGo(c,free){if(spinning||!c)return;const n=free?Math.min(S.mo||1,Math.max(1,lnFr(c.name))):null;go('cases');ckind=kindOf(c);document.querySelectorAll('#caseTabs button').forEach(x=>x.classList.toggle('on',x.dataset.k===ckind));openView(D.cases.indexOf(c));if(n){cnt=n;renderCnt();setRolls(c);renderTop()}}
+$('lns').addEventListener('click',e=>{const a=e.target.closest('[data-lnadd]');if(a){const l=L_(),c=LNP[l.s.length];if(!pay(c)){toast(`Nowa linia kosztuje ${fms(c)}`,1800);return}l.s.push({c:'',p:0});lnPickT=0;sfx('gold');burst(a,'#FF9C5A',40);toast(`Masz ${l.s.length} ${l.s.length<5?'linie':'linii'}!`,2000);save();renderTop();lnDraw();return}
+  const f=e.target.closest('[data-lf]');if(f){const c=lnPick()[+f.dataset.lf];if(lnFr(c.name))lnGo(c,1);else toast(lnFrAll()>=lnCap()?'Magazyn pełny. Otwórz darmowe skrzynki, żeby wpadały następne':`Ta linia da darmową skrzynkę za ${lnTime(lnFT(c)*(1-((L_().fp||{})[c.name]||0)))}`,2400);return}
+  const b=e.target.closest('[data-ln]');if(b)lnOpen(+b.dataset.ln)});
 
 /* --- ulepszenia w jednym pasku --- */
-const c4=()=>r2(15*1.4**L_().sp),c5=()=>r2(40*1.35**L_().ml),c6=()=>r2(60*1.4**L_().lk),c7=()=>r2(30*1.3**L_().vm),c8=()=>r2(150*2.5**L_().of);
-const UPG=[['sp','Szybkość','linie szybsze o 8%',()=>L_().sp,c4,22,()=>L_().sp++,()=>`×${nf1(1.08**L_().sp)}`,'<path d="M4 17a8.500 8.500 0 1 1 16 0"/><path d="M12 16l4.500-6.500"/>','#5EB0FF'],
- ['ml','Dropy','+10% szansy na kolejny drop',()=>L_().ml,c5,20,()=>L_().ml++,()=>`+${L_().ml*10}%`,'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M5 7l7 4 7-4M12 11v8"/>','#BB8CFF'],
- ['vm','Ceny','linie sprzedają o 5% drożej',()=>L_().vm,c7,200,()=>L_().vm++,()=>`+${L_().vm*5}%`,'<path d="M4 19l6-7 4 3.500L20 7"/><path d="M15 7h5v5"/>','#54E594'],
- ['lk','Szczęście','o 6% częściej rzadkie skiny',()=>L_().lk,c6,25,()=>L_().lk++,()=>`+${L_().lk*6}%`,'<path d="M12 3.500l2.500 5.300 5.800.7-4.300 4 1.100 5.800L12 16.500l-5.100 2.800L8 13.500l-4.300-4 5.800-.7z"/>','#FFC44D'],
+const UPM={sp:[60,1.45],vm:[80,1.35],ml:[100,1.5],lk:[100,1.45],of:[150,2.5]},upc=k=>r2(UPM[k][0]*UPM[k][1]**L_()[k]);
+const UPG=[['sp','Szybkość','linie zarabiają szybciej o 6%',()=>L_().sp,()=>upc('sp'),25,()=>L_().sp++,()=>`×${nf1(1.06**L_().sp)}`,'<path d="M4 17a8.500 8.500 0 1 1 16 0"/><path d="M12 16l4.500-6.500"/>','#5EB0FF'],
+ ['ml','Magazyn','miejsce na 2 darmowe skrzynki więcej',()=>L_().ml,()=>upc('ml'),20,()=>L_().ml++,()=>`${lnCap()} szt.`,'<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M5 7l7 4 7-4M12 11v8"/>','#BB8CFF'],
+ ['vm','Ceny','linie zarabiają o 4% więcej',()=>L_().vm,()=>upc('vm'),200,()=>L_().vm++,()=>`+${L_().vm*4}%`,'<path d="M4 19l6-7 4 3.500L20 7"/><path d="M15 7h5v5"/>','#54E594'],
+ ['lk','Dostawy','darmowe skrzynki o 6% częściej',()=>L_().lk,()=>upc('lk'),25,()=>L_().lk++,()=>`+${L_().lk*6}%`,'<path d="M12 3.500l2.500 5.300 5.800.7-4.300 4 1.100 5.800L12 16.500l-5.100 2.800L8 13.500l-4.300-4 5.800-.7z"/>','#FFC44D'],
  ['cl','Siła klika','więcej $ za klik',()=>S.cl,()=>c1(),999,()=>S.cl++,()=>fm(perClick()),'<path d="M9 11V5.500a1.700 1.700 0 0 1 3.400 0V10l4.900 1.100a2.600 2.600 0 0 1 2 2.900l-.6 4.200a3.300 3.300 0 0 1-3.300 2.800h-3.200a4 4 0 0 1-3.100-1.500L5.400 15a1.700 1.700 0 0 1 2.500-2.200L9 13.700z"/>','#FF9A4D'],
  ['cr','Kryt','+2,5% szansy na kryta',()=>S.cr,()=>c3(),10,()=>S.cr++,()=>`${nf1(critCh()*100)}%`,'<path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/>','#FF6B5E'],
  ['al','Auto-klik','klika monetę za ciebie',()=>S.al,()=>c2(),999,()=>S.al++,()=>fm(perSec())+'/s','<circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M5.500 18.500l2.100-2.100M16.400 7.600l2.100-2.100"/>','#9DB4D6'],
- ['of','Noc','+1 h pracy, gdy cię nie ma',()=>L_().of,c8,10,()=>L_().of++,()=>`${6+L_().of} h`,'<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>','#8F9BFF']];
+ ['of','Noc','+1 h pracy, gdy cię nie ma',()=>L_().of,()=>upc('of'),10,()=>L_().of++,()=>`${6+L_().of} h`,'<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>','#8F9BFF']];
 let upK=1;try{upK=+localStorage.getItem('casepersec-upk')||1}catch(e){}
-const upPlan=u=>{const lv=u[3](),mx=u[5]-lv;if(mx<=0)return {n:0,c:0,max:1};const g={sp:1.4,ml:1.35,vm:1.3,lk:1.4,cl:1.55,cr:2.5,al:1.6,of:2.5}[u[0]];let c=0,n=0,p=u[4]();const lim=Math.min(mx,upK||999);while(n<lim){const nx=r2(c+p);if(!upK&&n&&nx>S.money)break;c=nx;n++;p*=g;if(!upK&&c>S.money)break}return {n,c}};
+const upPlan=u=>{const lv=u[3](),mx=u[5]-lv;if(mx<=0)return {n:0,c:0,max:1};const g={sp:1.45,ml:1.5,vm:1.35,lk:1.45,cl:1.55,cr:2.5,al:1.6,of:2.5}[u[0]];let c=0,n=0,p=u[4]();const lim=Math.min(mx,upK||999);while(n<lim){const nx=r2(c+p);if(!upK&&n&&nx>S.money)break;c=nx;n++;p*=g;if(!upK&&c>S.money)break}return {n,c}};
 $('ups').innerHTML=UPG.map(u=>`<button class="upb" data-u="${u[0]}" style="--c:${u[9]}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${u[8]}</svg></span><span class="upx"><b>${u[1]}</b><small></small></span><span class="upc"></span></button>`).join('');
 function upDraw(){if(!D)return;$('ups').querySelectorAll('.upb').forEach((e,i)=>{const u=UPG[i],p=upPlan(u);e.querySelector('small').textContent=`poz. ${u[3]()} · ${u[7]()}`;e.querySelector('.upc').textContent=p.max?'MAX':(p.n>1?`+${p.n} · `:'')+fms(p.c);e.classList.toggle('can',!p.max&&S.money>=p.c);e.classList.toggle('mx',!!p.max);e.title=u[2]});document.querySelectorAll('#upK button').forEach(b=>b.classList.toggle('on',+b.dataset.k===upK))}
-$('ups').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=UPG.find(x=>x[0]===b.dataset.u),p=upPlan(u);if(p.max)return;if(S.money<p.c){toast(`${u[1]}: ${u[2]}. Potrzebujesz ${fm(p.c)}`,2200);return}let n=0;while(n<p.n&&u[3]()<u[5]&&S.money>=u[4]()&&pay(u[4]())){u[6]();n++}if(!n)return;sfx('win');burst(b,u[9],14);lnR.forEach(r=>{if(r)r.dirty=0});save();renderTop();upDraw()});
+$('ups').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=UPG.find(x=>x[0]===b.dataset.u),p=upPlan(u);if(p.max)return;if(S.money<p.c){toast(`${u[1]}: ${u[2]}. Potrzebujesz ${fm(p.c)}`,2200);return}let n=0;while(n<p.n&&u[3]()<u[5]&&S.money>=u[4]()&&pay(u[4]())){u[6]();n++}if(!n)return;sfx('win');burst(b,u[9],14);save();renderTop();upDraw()});
 $('upK').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;upK=+b.dataset.k;try{localStorage.setItem('casepersec-upk',upK)}catch(x){}upDraw()});
 
-/* --- okno linii: wybór skrzynki, mistrzostwo, gwiazdki --- */
-let lnI=0,lnSort='k';function lnOpen(i){lnI=i;lnSort=L_().s[i].c?lnSort:'k';lnBox();$('m-line').classList.add('on')}
-const lnTime=t=>t<60?`${nf1(t)} s`:t<3600?`${Math.round(t/60)} min`:`${nf1(t/3600)} h`;
-function lnBox(){const l=L_(),cs=lnPick()[lnI],m=lmL(cs.name),s=lmS(cs.name),n=lmN(cs.name),auto=!l.s[lnI].c;$('lnT').textContent=`Linia ${lnI+1}`;
-  const p=collProg(cs);$('lnCur').innerHTML=`<img src="${esc(IMG(cs.img))}" alt="" ${IMGERR}><div><b>${esc(cs.name)}${auto?' <u>auto</u>':''}</b><span>drop co ${lnTime(lnT(cs))} · ok. ${fm(lnRate(cs)*60)}/min</span><span>${S.cdone[cs.name]?'kolekcja gotowa':`kolekcja ${p.have}/${p.total}`}</span></div><div class="lnmx"><b>${'★'.repeat(s)||''} Mistrzostwo ${m}/10</b><div class="xpbar"><i style="width:${m>=10?100:(n-(m?LM[m-1]:0))/(LM[m]-(m?LM[m-1]:0))*100}%"></i></div><span>${m>=10?(s<5?'Gotowe na gwiazdkę: +50% ceny na stałe, mistrzostwo od zera':'Wszystkie gwiazdki zdobyte'):`jeszcze ${nf(LM[m]-n)} dropów · teraz +${m*10+s*50}% ceny`}</span>${m>=10&&s<5?`<button class="btn green" data-star="${esc(cs.name)}">Zdobądź ★</button>`:''}</div>`;
-  document.querySelectorAll('#lnS button').forEach(b=>b.classList.toggle('on',b.dataset.s===lnSort));const A=D.cases.filter(lnFree),f={k:[c=>!S.cdone[c.name]&&!collProg(c).done,(a,b)=>collProg(b).have/collProg(b).total-collProg(a).have/collProg(a).total||lnEV(a)-lnEV(b)],z:[()=>1,(a,b)=>lnRate(b)-lnRate(a)],m:[c=>lmL(c.name)<10||lmS(c.name)<5,(a,b)=>(lmL(b.name)===10)-(lmL(a.name)===10)||lmN(b.name)-lmN(a.name)]}[lnSort];
-  $('lnG').innerHTML=`<button class="lnk${auto?' on':''}" data-lc=""><span class="lka">Auto</span><b>Najbliższa kolekcja</b><small>sama się zmienia</small></button>`+A.filter(f[0]).sort(f[1]).slice(0,60).map(c=>{const q=collProg(c),mm=lmL(c.name),ss=lmS(c.name);return `<button class="lnk${l.s[lnI].c===c.name?' on':''}" data-lc="${esc(c.name)}"><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(lnNm(c))}</b><small>${lnSort==='z'?`${fm(lnRate(c)*60)}/min`:lnSort==='m'?`${ss?'★'.repeat(ss)+' ':''}mistrz. ${mm}`:`${q.have}/${q.total} · ${lnTime(lnT(c))}`}</small></button>`}).join('');$('lnK').value=l.k}
-$('m-line').addEventListener('click',e=>{const a=e.target.closest('[data-lc]'),s=e.target.closest('[data-s]'),st=e.target.closest('[data-star]');if(a){L_().s[lnI].c=a.dataset.lc;L_().s[lnI].p=0;lnPickT=0;save();lnBox();sfx('tap')}else if(s){lnSort=s.dataset.s;lnBox()}else if(st){const c=st.dataset.star,l=L_();if(lmL(c)<10||lmS(c)>=5)return;l.st[c]=lmS(c)+1;l.m[c]=0;lmSumT=0;sfx('gold');FX.confetti(120);toast('★ Gwiazdka: +50% ceny na stałe!',2200);lnR[lnI]&&(lnR[lnI].dirty=1);save();lnBox()}else if(e.target.closest('#lnOk'))$('m-line').classList.remove('on')});
-$('lnK').addEventListener('change',e=>{L_().k=+e.target.value;save()});
+
+/* --- okno linii --- */
+let lnI=0,lnSort='z';function lnOpen(i){lnI=i;lnBox();$('m-line').classList.add('on')}
+const lnTime=t=>t<60?`${Math.ceil(t)} s`:t<3600?`${Math.ceil(t/60)} min`:`${nf1(t/3600)} h`;
+function lnBox(){const l=L_(),cs=lnPick()[lnI];if(!cs)return;const m=lmL(cs.name),s=lmS(cs.name),n=lmN(cs.name),auto=!l.s[lnI].c,p=collProg(cs);$('lnT').textContent=`Linia ${lnI+1}`;
+  $('lnCur').innerHTML=`<img src="${esc(IMG(cs.img))}" alt="" ${IMGERR}><div><b>${esc(lnNm(cs))}${auto?' <u>auto</u>':''}</b><span>zarabia ${fm(lnRate(cs)*60)}/min</span><span>kolekcja ${p.have}/${p.total}: +${Math.round(p.have/p.total*100)}% · darmowa co ${lnTime(lnFT(cs))}</span></div><div class="lnmx"><b>${s?'★'.repeat(s)+' ':''}Mistrzostwo ${m}/10: +${m*15}%</b><div class="xpbar"><i style="width:${m>=10?100:(n-(m?LM[m-1]:0))/(LM[m]-(m?LM[m-1]:0))*100}%"></i></div>${m>=10&&s<5?`<button class="btn green" data-star="${esc(cs.name)}">Zdobądź ★ +50% na stałe</button>`:`<button class="btn" data-lgo="${esc(cs.name)}">${m>=10?'Otwieraj':`Otwórz jeszcze ${LM[m]-n}, żeby zarabiać +15%`}</button>`}</div>`;
+  document.querySelectorAll('#lnS button').forEach(b=>b.classList.toggle('on',b.dataset.s===lnSort));const P=lnPick(),A=D.cases.filter(lnFree),f={z:(a,b)=>lnRate(b)-lnRate(a),k:(a,b)=>lnColl(b)-lnColl(a)||lnOne(a)-lnOne(b),m:(a,b)=>lmN(b.name)-lmN(a.name)}[lnSort];
+  $('lnG').innerHTML=`<button class="lnk${auto?' on':''}" data-lc=""><span class="lka">Auto</span><b>Najlepiej płatna</b><small>sama się zmienia</small></button>`+A.sort(f).slice(0,60).map(c=>{const q=collProg(c),i=P.indexOf(c);return `<button class="lnk${l.s[lnI].c===c.name?' on':''}" data-lc="${esc(c.name)}"${i>=0&&i!==lnI?' data-used="1"':''}><img src="${esc(IMG(c.img))}" alt="" loading="lazy" ${IMGERR}><b>${esc(lnNm(c))}</b><small>${i>=0&&i!==lnI?`linia ${i+1} · `:''}${lnSort==='k'?`${q.have}/${q.total}`:lnSort==='m'?`M${lmL(c.name)} · ${lmN(c.name)} otw.`:`${fm(lnRate(c)*60)}/min`}</small></button>`}).join('')}
+$('m-line').addEventListener('click',e=>{const q=k=>e.target.closest(k);let a;if(a=q('[data-lc]')){const l=L_(),nm=a.dataset.lc,cur0=lnPick()[lnI].name;const o=nm?l.s.findIndex((x,i)=>i!==lnI&&x.c===nm):-1;if(o>=0)l.s[o].c=cur0;l.s[lnI].c=nm;l.s[lnI].p=0;lnPickT=0;save();lnBox();sfx('tap')}
+  else if(a=q('[data-s]')){lnSort=a.dataset.s;lnBox()}else if(a=q('[data-lgo]')){$('m-line').classList.remove('on');lnGo(D.cases.find(c=>c.name===a.dataset.lgo))}
+  else if(a=q('[data-star]')){const c=a.dataset.star,l=L_();if(lmL(c)<10||lmS(c)>=5)return;l.st[c]=lmS(c)+1;l.m[c]=0;lmSumT=lnPickT=0;sfx('gold');FX.confetti(120);toast('★ Gwiazdka: linia +50% na stałe, mistrzostwo od zera',2600);save();lnBox()}else if(q('#lnOk'))$('m-line').classList.remove('on')});
 
 /* --- zarobki: skąd leci kasa --- */
-$('money').parentElement.addEventListener('click',()=>{const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`,P=lnPick();$('rtR').innerHTML=P.map((c,i)=>row(`${i+1}. ${esc(lnNm(c))}`,fm(lnRate(c)*60))).join('')+row('Auto-klik',fm(perSec()*60))+(gabPH()?row('Gablota',fm(gabPH()/60)):'')+row('<b>Razem na minutę</b>',fm((lnSec()/lnSpd()+perSec())*60+gabPH()/60));$('rtN').textContent=`Łączne mistrzostwo ${lmAll()}: wszystkie linie sprzedają o ${nf1(lmAll()*.2)}% drożej. Średnio, bez liczenia ★ i dropów zostawionych w ekwipunku.`;$('m-rate').classList.add('on')});
+$('money').parentElement.addEventListener('click',()=>{const row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`,P=lnPick().filter(Boolean),ls=P.reduce((a,c)=>a+lnRate(c),0);$('rtR').innerHTML=P.map((c,i)=>row(`${i+1}. ${esc(lnNm(c))}`,fm(lnRate(c)*60))).join('')+row('Auto-klik',fm(perSec()*60))+(gabPH()?row('Gablota',fm(gabPH()/60)):'')+row('<b>Razem na minutę</b>',fm((ls+perSec())*60+gabPH()/60));$('rtN').textContent='Linię podnosisz ręcznym otwieraniem jej skrzynki: +15% za poziom mistrzostwa i do +100% za pełną kolekcję.';$('m-rate').classList.add('on')});
 $('rtOk').addEventListener('click',()=>$('m-rate').classList.remove('on'));
 
 /* --- złota paczka: losowa nagroda za obecność --- */
@@ -1729,24 +1726,25 @@ setInterval(()=>{const n=Date.now(),c=gClk>n?['Klik ×7',gClk]:gRush>n?['Linie �
 
 
 /* --- instrukcja --- */
-function howShow(){const c=D.cases.find(x=>x.name==='Kilowatt Case')||D.cases[0],im=n=>`<img src="${esc(IMG(n.img))}" alt="">`,it=c.items.slice(-3).map(n=>`<img src="${esc(imgOf(n))}" alt="">`).join('');
-  $('hwG').innerHTML=[[`${im(c)}<span class="hwb g">za darmo</span>`,'Linie otwierają skrzynki','Same, bez klucza, także gdy cię nie ma. Kup więcej linii, żeby otwierać kilka naraz.'],[`<div class="hw3">${it}</div><span class="hwb">12/18</span>`,'Kompletujesz i zarabiasz','Nowe skiny idą do kolekcji, tanie sprzedają się same. Pełna kolekcja odblokuje następną skrzynkę.'],['<div class="hwm">$</div><span class="hwb">×4</span>','Klikasz, żeby przyspieszyć','Każdy klik popycha linie. Napełnij pasek, a odpalisz gorączkę ×4.']].map(([p,t,d],i)=>`<div><div class="hwi">${p}</div><b>${i+1}. ${t}</b><span>${d}</span></div>`).join('');$('m-how').classList.add('on');try{localStorage.setItem('casepersec-how-ln','1')}catch(e){}}
+function howShow(){const c=D.cases.find(x=>x.name==='Kilowatt Case')||D.cases[0],im=`<img src="${esc(IMG(c.img))}" alt="">`,it=c.items.slice(-3).map(n=>`<img src="${esc(imgOf(n))}" alt="">`).join('');
+  $('hwG').innerHTML=[[`<div class="hw3">${it}</div><span class="hwb">M3 → M4</span>`,'Otwierasz skrzynki','Tylko tak zdobywasz skiny i kolekcje. Każde otwarcie podnosi mistrzostwo tej skrzynki.'],[`${im}<span class="hwb g">+$ co kilka sekund</span>`,'Jej linia zarabia więcej','Linie dają $ cały czas, także gdy cię nie ma. Im lepiej znasz skrzynkę, tym więcej płaci.'],[`${im}<span class="hwb">gratis ×2</span>`,'Dostajesz darmowe skrzynki','Linie odkładają je do magazynu. Gdy jest pełny, nowe nie wpadają, więc wracaj i otwieraj.']].map(([p,t,d],i)=>`<div><div class="hwi">${p}</div><b>${i+1}. ${t}</b><span>${d}</span></div>`).join('');$('m-how').classList.add('on');try{localStorage.setItem('casepersec-how-ln2','1')}catch(e){}}
 $('hwOk').addEventListener('click',()=>$('m-how').classList.remove('on'));$('hwQ').addEventListener('click',howShow);
-setInterval(()=>{if(!D||gateOn||!S.nick||pane!=='click'||!pnSeen||mq.length||document.querySelector('.modal.on'))return;let v=0;try{v=localStorage.getItem('casepersec-how-ln')}catch(e){}if(!v)howShow()},700);
+setInterval(()=>{if(!D||gateOn||!S.nick||pane!=='click'||!pnSeen||mq.length||document.querySelector('.modal.on'))return;let v=0;try{v=localStorage.getItem('casepersec-how-ln2')}catch(e){}if(!v)howShow()},700);
 
-/* --- praca pod nieobecność --- */
+/* --- praca pod nieobecność: tylko $ i darmowe skrzynki --- */
 function offline(from=S.last){if(!from||!D||G.away)return;const l=L_(),away=(Date.now()-from)/1000,cap=(6+l.of+sk('i1'))*3600,dt=Math.min(away,cap);if(dt<60)return;lnTk=Date.now();
-  const k=.5+.04*sk('i1'),ac=r2(dt*r2(S.al*0.08*mult()*(1+.08*sk('k4'))*presM())*k),gb=r2(gabPH()*dt/3600*.75),sum={n:0,cash:0,nw:0,xp:0,best:null},P0=lnPick().slice(),c0=P0.map(c=>c?lmL(c.name):0);let tot=0;const N=P0.map(c=>{const x=c?dt*k/lnT(c)*lnMul():0;tot+=x;return x}),sc=Math.max(1,tot/3000);
-  P0.forEach((c,i)=>{let cs=c;const m=Math.floor(N[i]/sc);for(let q=0;q<m;q++){if(q%10===0){lnPickT=0;cs=lnPick()[i]||cs}const b=sum.cash;lnDrop(cs,lnRoll(cs),sum);sum.cash=b+(sum.cash-b)*sc;lmAdd(cs,sc>1?Math.round(sc):1)}});
-  sum.cash=r2(sum.cash);sum.n=Math.round(sum.n*sc);if(sum.n){S.st.sold=r2(S.st.sold+sum.cash);l.cash=r2(l.cash+sum.cash);addXp(sum.xp)}addMoney(r2(ac+gb+sum.cash));lnPickT=0;S.last=Date.now();save();renderTop();if(!ac&&!gb&&!sum.n)return;
-  const h=Math.floor(dt/3600),mi=Math.floor(dt%3600/60),row=(a,b,c)=>`<div><span>${a}</span><b${c?` style="color:var(${c})"`:''}>${b}</b></div>`,lv=P0.reduce((a,c,i)=>a+(c?Math.max(0,lmL(c.name)-c0[i]):0),0);
+  const k=.5+.04*sk('i1'),P=lnPick().filter(Boolean),ln=r2(P.reduce((a,c)=>a+lnRate(c),0)*dt*k),ac=r2(dt*r2(S.al*0.08*mult()*(1+.08*sk('k4'))*presM())*k),gb=r2(gabPH()*dt/3600*.75),f0=lnFrAll();
+  for(let t=0;t<dt;t+=60)P.forEach(c=>lnFreeAdd(c,Math.min(60,dt-t)));const fr=lnFrAll()-f0;addMoney(r2(ln+ac+gb));l.cash=r2(l.cash+ln);S.last=Date.now();save();renderTop();if(!ln&&!ac&&!gb&&!fr)return;
+  const h=Math.floor(dt/3600),mi=Math.floor(dt%3600/60),row=(a,b,c)=>`<div><span>${a}</span><b${c?` style="color:var(${c})"`:''}>${b}</b></div>`,top=P.filter(c=>lnFr(c.name)).sort((a,b)=>lnFr(b.name)-lnFr(a.name))[0];
   $('bkT').textContent=`Linie pracowały ${h?h+' h ':''}${mi} min${away>cap+60?` (limit ${Math.round(cap/3600)} h, zwiększysz go ulepszeniem Noc)`:''}`;
-  $('bkR').innerHTML=(sum.n?row('Dropy z linii',nf(sum.n)+' szt.')+row('Sprzedane dropy','+'+fm(sum.cash),'--green'):'')+(ac?row('Auto-klik','+'+fm(ac),'--green'):'')+(gb?row('Gablota','+'+fm(gb),'--green'):'')+(sum.nw?row('Nowe w kolekcjach','+'+sum.nw,'--gold'):'')+(lv?row('Poziomy mistrzostwa','+'+lv,'--gold'):'');
-  $('bkB').innerHTML=sum.best?tile(sum.best.w,'',true):'';$('bkB').hidden=!sum.best;$('m-back').classList.add('on');sfx('win')}
+  $('bkR').innerHTML=(ln?row('Linie','+'+fm(ln),'--green'):'')+(ac?row('Auto-klik','+'+fm(ac),'--green'):'')+(gb?row('Gablota','+'+fm(gb),'--green'):'')+row('Darmowe skrzynki',`${lnFrAll()} do otwarcia`,'--gold');
+  $('bkB').innerHTML=top?`<button class="bkf" data-bf="${esc(top.name)}"><img src="${esc(IMG(top.img))}" alt="" ${IMGERR}><b>×${lnFr(top.name)}</b><small>Otwórz teraz</small></button>`:'';$('bkB').hidden=!top;$('m-back').classList.add('on');sfx('win')}
 $('bkOk').addEventListener('click',()=>{$('m-back').classList.remove('on');const r=$('money').getBoundingClientRect();FX.coins(r.left+r.width/2,r.bottom,24,'#FFD36E','#E8920C')});
-/* przeniesienie postępu z drużyny (0.36–0.38) */
-function lnMig(){if(!S.f)return;const f=S.f,t=Math.max(f.tm||0,f.t||0),lv=Math.floor(5*Math.log10(t/10+1)),l=L_(),c=r2(Math.min(20000,.012*lv**1.5*3600)),sp=Math.min(10,((f.r&&f.r.aut)|0)+Math.floor(lv/10)),pt=Math.min(10,Math.floor(Math.sqrt(f.pt||0)));l.sp=Math.max(l.sp,sp);l.vm=Math.max(l.vm,pt);l.pk=f.pk|0;l.of=Math.max(l.of,(f.r&&f.r.off)|0);delete S.f;if(lv>0){addMoney(c);while(l.s.length<Math.min(3,1+Math.floor(lv/15)))l.s.push({c:'',p:0});msg('🎁','Drużyna zamieniona na linie',`Za poziom ${lv} dostajesz ${fm(c)}, ${l.s.length} ${l.s.length<2?'linię':'linie'} i ${sp} poziomów szybkości na start.`)}save();renderTop()}
-setInterval(()=>{if(D&&!G.away&&!gateOn&&S.nick&&S.f)lnMig()},1200);
+$('bkB').addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){$('m-back').classList.remove('on');lnGo(D.cases.find(c=>c.name===b.dataset.bf),1)}});
+/* przeniesienie postępu: drużyna (0.36–0.38) i stare linie (0.39) */
+function lnMig(){const l=L_();if(S.f){const f=S.f,t=Math.max(f.tm||0,f.t||0),lv=Math.floor(5*Math.log10(t/10+1)),c=r2(Math.min(20000,.012*lv**1.5*3600));l.sp=Math.max(l.sp,Math.min(8,Math.floor(lv/8)));l.vm=Math.max(l.vm,Math.min(8,Math.floor(Math.sqrt(f.pt||0))));l.pk=f.pk|0;l.of=Math.max(l.of,(f.r&&f.r.off)|0);delete S.f;if(lv>0){addMoney(c);while(l.s.length<Math.min(3,1+Math.floor(lv/15)))l.s.push({c:'',p:0});msg('🎁','Drużyna zamieniona na linie',`Za poziom ${lv} dostajesz ${fm(c)} i ${l.s.length} ${l.s.length<2?'linię':'linie'} na start.`)}}
+  if(l.v!==2||!l.mg){const o=l.v!==2;l.v=2;l.mg=1;if(o)S.opened=Math.max(0,S.opened-(l.n|0));l.n=0;l.m={};for(const n in S.cst||{}){const k=S.cst[n].o|0;if(k&&D.cases.some(c=>c.name===n))l.m[n]=k}l.s.forEach(x=>{x.c='';x.p=0});const T=lnPick().filter(Boolean);if(o)T.slice(0,3).forEach(c=>{l.fr[c.name]=lnFr(c.name)+3});lmSumT=lnPickT=0}save();renderTop()}
+setInterval(()=>{if(D&&!G.away&&!gateOn&&S.nick&&(S.f||L_().v!==2||!L_().mg))lnMig()},1000);
 setInterval(()=>{if(pane==='click')upDraw()},500);
 
 /* ===== start ===== */

@@ -1,5 +1,5 @@
 // Przy każdej aktualizacji gry podbij numer wersji – telefony kumpli wtedy ją pobiorą.
-const VERSION = 'v0.39.0';
+const VERSION = 'v0.40.0';
 const CACHE = 'caserush-' + VERSION;
 const FILES = ['./', './index.html', './app.js', './app.css', './fonts/rubik-latin-wght-normal.woff2', './fonts/rubik-latin-ext-wght-normal.woff2', './net.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
