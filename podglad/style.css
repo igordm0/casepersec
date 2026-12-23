@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .z-what span{opacity:.85}
 .z-slots{position:absolute;left:var(--l);right:calc(206px + var(--rr));bottom:var(--bb);display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .z-slots button{position:relative;height:74px;display:grid;justify-items:center;align-content:end;font-size:12px;line-height:14px;padding-bottom:6px;border-bottom:4px solid rgba(255,255,255,.25)}
-.z-slots img{position:absolute;top:-6px;height:54px;max-width:100%;object-fit:contain;transition:transform .18s}
+.z-slots img{position:absolute;top:-10px;height:50px;max-width:100%;object-fit:contain;transition:transform .18s}
 .z-slots .no img{filter:brightness(0);opacity:.3}
 .z-slots .on{border-color:#fff}
 .z-slots .on img{transform:translateY(-6px) scale(1.18)}
@@ -66,16 +66,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .s header span{background:#fff;border-radius:99px;padding:1px 14px;margin-top:2px}
 .s-crate{position:absolute;left:calc(var(--l) + 84px);bottom:30px;width:210px;display:grid;justify-items:center}
 .s-crate button{width:210px;height:158px;transform-origin:50% 100%}
-.s-crate img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 0 rgba(120,62,16,.38));pointer-events:none}
+.s-crate img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(120,62,16,.38));pointer-events:none;transform:scale(1.45)}
 .s-pips{display:flex;gap:4px;height:12px;margin-top:2px}
 .s-pips i{width:16px;height:10px;border-radius:3px;background:rgba(74,35,10,.28)}
 .s-pips i.on{background:#ff3b30}
-.s-crate p{position:absolute;top:-22px;background:#4a230a;color:#ffe08a;border-radius:8px;padding:2px 12px}
+.s-crate p{position:absolute;top:-34px;background:#4a230a;color:#ffe08a;border-radius:8px;padding:2px 12px}
 .s-crate p:empty{display:none}
 .s-cases{position:absolute;left:var(--l);top:8px;bottom:26px;width:74px;display:grid;gap:4px}
 .s-cases button{position:relative;min-height:0;border-radius:12px;background:rgba(255,255,255,.35);display:grid;place-items:center;padding:0;font-size:12px}
 .s-cases button.on{background:#fff}
-.s-cases img{position:absolute;inset:2px 0 14px;width:100%;height:calc(100% - 16px);object-fit:contain}
+.s-cases img{position:absolute;inset:2px 0 14px;width:100%;height:calc(100% - 16px);object-fit:contain;transform:scale(1.4)}
 .s-cases span{position:absolute;bottom:0}
 .s-it{position:absolute;left:0;top:0;width:156px;height:117px;touch-action:none;cursor:grab}
 .s-it img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 1px var(--c)) drop-shadow(0 0 2px var(--c)) drop-shadow(0 3px 0 rgba(74,35,10,.45))}
