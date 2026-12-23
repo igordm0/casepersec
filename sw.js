@@ -1,7 +1,7 @@
 // Przy każdej aktualizacji gry podbij numer wersji – telefony kumpli wtedy ją pobiorą.
-const VERSION = 'v0.31.0';
+const VERSION = 'v0.32.0';
 const CACHE = 'caserush-' + VERSION;
-const FILES = ['./', './index.html', './app.js', './app.css', './net.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const FILES = ['./', './index.html', './app.js', './app.css', './fonts/barlow-semi-condensed-latin-500-normal.woff2', './fonts/barlow-semi-condensed-latin-600-normal.woff2', './fonts/barlow-condensed-latin-600-normal.woff2', './fonts/barlow-condensed-latin-700-normal.woff2', './net.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

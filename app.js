@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.31.0';
+const VERSION='v0.32.0';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -1442,7 +1442,7 @@ if('serviceWorker' in navigator){
 }
 
 /* ===== update 0.30: zakładka Event ===== */
-const PNV='0.31';
+const PNV='0.32';
 const evSf=n=>`${nf(n)} ❄️`;
 function evTop(){const h=hhInfo(),c=$('hhChip');c.hidden=!h.on;if(h.on){const m=Math.floor(h.left/6e4),s=Math.floor(h.left%6e4/1e3);$('hhT').textContent=m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} h`:`${m}:${String(s).padStart(2,'0')}`}
 }
@@ -1548,9 +1548,6 @@ function renderHome(){if(!D||pane!=='click')return;const d=(S.mis&&S.mis.d)||[],
   const f=whFree(),l=WHC-(Date.now()-evS().ft);$('hWh').textContent=f?`${f} ${f===1?'spin':f<5?'spiny':'spinów'}`:'Wkrótce';$('hWhD').textContent=f?'za darmo':`za ${Math.floor(l/36e5)} h ${Math.floor(l%36e5/6e4)} min`;
   const c=dayCase();$('hDay').textContent=c?c.name.replace(/ Case$/,''):'Brak';$('hDayD').textContent=c?`−30% · ${fm((c.price+keyOf(c))*.7)}`:''}
 setInterval(()=>{renderHome();$('avL').textContent=(S.nick||'C').slice(0,1).toUpperCase();$('avDot').classList.toggle('on',$('profDot').classList.contains('on'))},1000);
-const TH=()=>{try{return localStorage.getItem('casepersec-th')||'auto'}catch(e){return 'auto'}},mqD=matchMedia('(prefers-color-scheme:dark)');
-function thSet(v){if(v)try{localStorage.setItem('casepersec-th',v)}catch(e){}const t=TH(),dk=t==='auto'?mqD.matches:t==='dark';document.documentElement.dataset.th=dk?'dark':'light';document.querySelector('meta[name=theme-color]').content=dk?'#000000':'#F2F2F7';document.querySelectorAll('#thSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))}
-$('thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)thSet(b.dataset.th)});mqD.addEventListener('change',()=>thSet());thSet();
 const MCL={'m-sk':'skOk','m-cf':'cfOk','m-gab':'gabCancel','m-stk':'stkOk','m-msg':'msgOk','m-var':'varX','m-boost':'bX','m-multi':'mmKeep','m-cust':'cbX','m-bt':'btX','m-chal':'chNo','m-player':'plOk','m-pn':'pnOk'};
 const mClose=m=>{if(m.id==='m-item'){const k=m.querySelector('[data-a=keep]');if(k)k.click()}else if(m.id==='m-acct'){if(!gateOn)$('acCancel').click()}else if(MCL[m.id])$(MCL[m.id]).click()};
 document.querySelectorAll('.modal').forEach(m=>{const bx=m.querySelector('.box');let y0=null,dy=0;m.addEventListener('click',e=>{if(e.target===m)mClose(m)});
