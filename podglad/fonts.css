@@ -1,0 +1,10 @@
+@font-face{font-family:'Big Shoulders';font-weight:100 900;font-display:swap;src:url(f/bs-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Big Shoulders';font-weight:100 900;font-display:swap;src:url(f/bs-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:'Barlow SC';font-weight:600;font-display:swap;src:url(f/bc-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Barlow SC';font-weight:600;font-display:swap;src:url(f/bc-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:'Lilita';font-weight:400;font-display:swap;src:url(f/li-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Lilita';font-weight:400;font-display:swap;src:url(f/li-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:'Baloo';font-weight:400 800;font-display:swap;src:url(f/ba-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Baloo';font-weight:400 800;font-display:swap;src:url(f/ba-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:'Archivo';font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(f/ar-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:'Archivo';font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(f/ar-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
