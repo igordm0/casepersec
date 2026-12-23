@@ -1,5 +1,5 @@
 // Service worker: działanie bez internetu. Numer wersji wstawia scripts/build.mjs.
-const VERSION = 'v0.41.0';
+const VERSION = 'v0.41.1';
 const CACHE = 'caserush-' + VERSION;
 const FILES = [
   './',
