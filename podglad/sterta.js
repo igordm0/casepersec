@@ -34,7 +34,7 @@ export function mount(root) {
   const binX = W - 26 - binW / 2;
   Composite.add(engine.world, [
     wall(W / 2, ground + 50, W * 2, 100),
-    wall(-40, H / 2, 80, H * 4),
+    wall(q('.s-cases').getBoundingClientRect().right - el.getBoundingClientRect().left - 34, H / 2, 80, H * 4),
     wall(W + 40, H / 2, 80, H * 4),
     wall(binX - binW / 2 + 6, ground - 40, 12, 84),
   ]);
