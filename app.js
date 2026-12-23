@@ -1,6 +1,6 @@
 // CASEperSEC – logika gry
 {
-const VERSION='v0.34.0';
+const VERSION='v0.34.1';
 // czas serwera (z nagłówka Date) – wspólne rundy liczą się tak samo na każdym urządzeniu, nawet przy złym zegarze
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 // zmiana RESET_ID = pełny reset postępu wszystkich graczy (zostaje tylko nick i konto)
@@ -1468,7 +1468,7 @@ syncVer();setInterval(syncVer,45000);document.addEventListener('visibilitychange
 let wantReload=false;
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-    const offer=w=>{const t=$('toast');t.textContent='⬆️ Dostępna aktualizacja – dotknij, aby odświeżyć';t.classList.add('on','act');clearTimeout(tt);t.onclick=()=>{t.onclick=null;save();wantReload=true;w.postMessage('update')}};
+    const offer=w=>w.postMessage('update'); // po cichu: nową wersję i tak wczytuje syncVer
     if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
