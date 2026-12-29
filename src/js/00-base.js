@@ -140,7 +140,7 @@ const boostKind = () => {
   return k === 'custom' ? 'none' : k === 'case' ? 'c' : 'o';
 };
 const boostLvl = () => {
-  const k = AUT ? 'none' : boostKind();
+  const k = boostKind();
   return k === 'none' ? 0 : k === 'c' ? S.bl | 0 : S.bl2 | 0;
 };
 function odds() {

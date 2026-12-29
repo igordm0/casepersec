@@ -2,15 +2,13 @@
 .mlist,
 .list,
 .rank,
-.histl,
-.brws {
+.histl {
   display: block;
   background: var(--card);
   border-radius: var(--r);
   overflow: hidden;
 }
 .card .mlist,
-.card .brws,
 .card .histl {
   border-radius: 0;
   margin: 0 -16px -16px;
@@ -18,7 +16,6 @@
 .mi,
 .lrow,
 .rrow,
-.brw,
 .up {
   position: relative;
   display: flex;
@@ -31,7 +28,6 @@
 .mi + .mi::before,
 .lrow + .lrow::before,
 .rrow + .rrow::before,
-.brw + .brw::before,
 .up + .up::before,
 .hr + .hr::before {
   content: '';

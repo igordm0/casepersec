@@ -218,6 +218,8 @@ function tile(it, attrs = '', price = true, cls = '') {
   return `<div class="it ${cls}" style="--rc:${RC[it.r]}" ${attrs}><img src="${esc(imgOf(it.n))}" alt="" loading="lazy"><b>${it.st ? '<span class="st">ST</span> ' : ''}${it.sv ? '<span class="sv">SV</span> ' : ''}${esc(wpn)}</b><small>${esc(skin || 'Vanilla')}${it.w && it.w !== 'V' ? ' · ' + it.w : ''}</small>${varChip(it)}${price ? `<em>${fm(priceOf(it))}</em>` : ''}${srcTag(it)}${stkRow(it)}</div>`;
 }
 const SRCI = {
+    mk: '📈',
+    dr: '🔪',
     aut: '🤖',
     lin: '🎰',
     ev: '🎄',
@@ -231,6 +233,8 @@ const SRCI = {
     bp: '🎖️',
   },
   SRCN = {
+    mk: 'Rynek',
+    dr: 'Droga do noża',
     aut: 'automat',
     lin: 'linia',
     ev: 'event',
@@ -258,10 +262,6 @@ const srcTag = (it) =>
     ? `<i class="srcb${it.src.p != null && it.src.p < 1 ? ' rare' : ''}" title="Zdobyty: ${SRCN[it.src.k] || it.src.k}${it.src.p != null ? ' – szansa ' + fmtP(it.src.p) : ''}">${SRCI[it.src.k] || '❔'}${it.src.p != null ? ' ' + fmtP(it.src.p) : ''}</i>`
     : '';
 const invVal = () => S.inv.reduce((a, i) => a + priceOf(i), 0) + (S.gabI || []).reduce((a, i) => a + priceOf(i), 0);
-const GABR0 = 0.005;
-const gabR = () => GABR0 * (1 + 0.3 * pk('p4')),
-  gabMax = () => 5 + pk('p4'),
-  gabPH = () => (S.gabI || []).reduce((a, i) => a + priceOf(i), 0) * gabR();
 const worth = () => S.money + invVal();
 let SRCX = null;
 const withSrc = (src, fn) => {

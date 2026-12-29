@@ -106,3 +106,35 @@ test('dane od innych graczy nie wniosą HTML', () => {
   assert.equal(o.sr[0].v, 0);
   assert.equal(o.t, ts);
 });
+test('linie z 0.41 zamieniają się w gablotę raz, mistrzostwo i darmowe skrzynki zostają', () => {
+  const s = {
+    ...base(),
+    ln: {
+      v: 2,
+      mg: 1,
+      s: [
+        { c: 'X', p: 0.5 },
+        { c: '', p: 0 },
+      ],
+      sp: 4,
+      vm: 0,
+      ml: 3,
+      m: { X: 77 },
+      st: { X: 1 },
+      fr: { X: 2 },
+      fp: {},
+    },
+    ev: { boss: { id: 1, d: 320, cl: { 0: 1 } }, pb: null },
+  };
+  const conv = () => ({ refund: 50, light: 4 });
+  assert.deepEqual(Save.migrateGablota(s, conv), { refund: 50, light: 4, levels: 2 });
+  assert.equal(s.gl.l, 4);
+  assert.deepEqual([s.ln.v, s.ln.m.X, s.ln.st.X, s.ln.fr.X, s.ln.ml], [3, 77, 1, 2, 3]);
+  assert.equal(s.ev.boss, null);
+  assert.equal(Save.migrateGablota(s, conv), null);
+  assert.equal(
+    Save.migrateLines(s, () => true),
+    null,
+  );
+  assert.equal(s.ln.m.X, 77);
+});

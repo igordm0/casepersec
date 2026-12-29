@@ -1,4 +1,4 @@
-/* ===== update 0.30: event, bonusy, wspólny boss (rdzeń) ===== */
+/* ===== update 0.30: event, bonusy (rdzeń) ===== */
 const evOn = () => false; // świąteczny event zakończony 23.12.2026; nagrody liczą się w kasie
 const evS = () =>
   S.ev ||
@@ -59,7 +59,6 @@ function sfAdd(n, quiet) {
   }
   return k;
 }
-const BDMG = { click: 1, open: 6, con: 20, upg: 4, rou: 3, jack: 35, cwin: 4, crash2: 6, pink: 15 };
 const perSec = () => r2(S.al * 0.08 * mult() * (1 + 0.08 * sk('k4')) * presM() * evC());
 const critCh = () => Math.min(0.35, S.cr * 0.025 + 0.01 * sk('k2')),
   CRITX0 = 5;

@@ -35,9 +35,6 @@
   overflow: hidden;
   pointer-events: none;
 }
-.lnc.skel {
-  min-height: 92px;
-}
 .case.skel {
   min-height: 132px;
 }

@@ -1,20 +1,22 @@
-/* ===== warsztat: kontrakty ===== */
-let wtab = 'con',
+/* ===== wymiana: zakładki i kontrakty ===== */
+let wtab = 'dro',
   conTier = 0,
   conSel = [];
-document.querySelectorAll('[data-w]').forEach((b) =>
-  b.addEventListener('click', () => {
-    if (upBusy) return;
-    wtab = b.dataset.w;
-    document.querySelectorAll('[data-w]').forEach((x) => x.classList.toggle('on', x === b));
-    $('w-con').hidden = wtab !== 'con';
-    $('w-upg').hidden = wtab !== 'upg';
-    renderWork();
-  }),
-);
+const WTABS = ['dro', 'mk', 'con', 'upg'];
+function wkTab(k) {
+  if (upBusy || trBusy) return;
+  wtab = k;
+  document.querySelectorAll('#wkTabs [data-w]').forEach((x) => x.classList.toggle('on', x.dataset.w === k));
+  WTABS.forEach((x) => ($('w-' + x).hidden = x !== k));
+  renderWork();
+}
+$('wkTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-w]');
+  if (b) wkTab(b.dataset.w);
+});
 function renderWork() {
   if (!D) return;
-  wtab === 'con' ? renderCon() : renderUpg();
+  ({ dro: trRender, mk: mkRender, con: renderCon, upg: renderUpg })[wtab]();
 }
 const NEXT = { 5: 6, 6: 0, 0: 1, 1: 2, 2: 3, 3: 4 },
   CTIERS = [5, 6, 0, 1, 2, 3];

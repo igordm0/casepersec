@@ -38,7 +38,6 @@
 }
 /* ---------- Szerokie ekrany ---------- */
 @media (min-width: 600px) {
-  .bossg,
   .whw,
   .dayg,
   .cgrid,
@@ -158,10 +157,6 @@
   .coinwrap {
     max-width: none;
   }
-  .bal b {
-    font-size: 56px;
-    line-height: 64px;
-  }
   .case b {
     line-height: 18px;
   }
@@ -266,11 +261,6 @@
 }
 #m-sk .row2 {
   flex-wrap: wrap;
-}
-.gab-plate .vch {
-  display: block;
-  width: max-content;
-  margin: 2px auto 0;
 }
 .toast:not(.act) {
   pointer-events: none;
@@ -422,14 +412,6 @@
   .coinwrap {
     max-width: none;
   }
-  .bal b {
-    font-size: 32px;
-    line-height: 36px;
-  }
-  .bal small {
-    font-size: 13px;
-    line-height: 17px;
-  }
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
     gap: 8px;
@@ -509,23 +491,6 @@
   }
   .seg {
     margin-bottom: 10px;
-  }
-  .bossc {
-    padding: 10px 14px;
-  }
-  .bossc h3 {
-    line-height: 22px;
-    margin-bottom: 6px;
-  }
-  .bossc h3 small {
-    margin-right: 8px;
-  }
-  .bart {
-    width: min(34vw, 41vh);
-    margin: 8px auto 2px;
-  }
-  .bossc .mute {
-    margin-top: 6px;
   }
   .whb {
     width: min(38vw, 60vh);

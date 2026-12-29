@@ -23,6 +23,8 @@ const STATDEF = [
   ['cm', 'Zarobione klikaniem', fm],
   ['ct', 'Kontrakty', nf],
   ['ck2', '★ z kontraktów', nf],
+  ['pbi', '🔪 Noże z Drogi do noża', nf],
+  ['pbd', 'Najdroższy skin z Drogi', fm],
   ['uw', 'Upgrade udane', nf],
   ['ua', 'Upgrade próby', nf],
   ['bt', 'Zakłady w kasynie', nf],
@@ -93,10 +95,15 @@ function myStats() {
   };
 }
 function evPub() {
-  const e = evS(),
-    b = e.boss || { id: 0, d: 0 },
-    p = e.pb || { id: 0, d: 0 };
-  return { bi: b.id, bd: Math.round(b.d), pbi: p.id, pbd: Math.round(p.d), ic: e.on | 0 };
+  const d = S.tr || {};
+  // bi, bd, pbi, pbd: pola po dawnej wspólnej skrzyni, teraz tydzień i wynik Drogi do noża
+  return {
+    bi: d.w === trWeek() ? d.w : 0,
+    bd: d.w === trWeek() ? r2(d.wv || 0) : 0,
+    pbi: d.k | 0,
+    pbd: r2(d.best || 0),
+    ic: evS().on | 0,
+  };
 }
 const statsHTML = (st) =>
   STATDEF.map(([k, l, f]) =>

@@ -1,5 +1,5 @@
 /* ===== update 0.30: zakładka Event ===== */
-const PNV = '0.41';
+const PNV = '0.42';
 function evTop() {
   const h = hhInfo(),
     c = $('hhChip');
@@ -11,207 +11,6 @@ function evTop() {
       m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h` : `${m}:${String(s).padStart(2, '0')}`;
   }
 }
-/* --- wspólny rywal dnia --- */
-const BOSS = [
-  ['Zardzewiała skrzynia', 3000, '#C98A4B'],
-  ['Wzmocniona skrzynia', 9000, '#5EA0FF'],
-  ['Pancerna skrzynia', 20000, '#BB8CFF'],
-  ['Złota skrzynia', 40000, '#FFC44D'],
-  ['Legendarna skrzynia', 75000, '#FF5A4A'],
-];
-const bossNew = (id) => ({ id, d: 0, cl: {} });
-function bossRoll() {
-  const e = evS(),
-    id = evDay();
-  if (!e.boss) {
-    e.boss = bossNew(id);
-    return;
-  }
-  if (e.boss.id === id) return;
-  if (e.boss.id < id) {
-    const o = e.boss,
-      tot = bossTot(o);
-    let n = 0;
-    BOSS.forEach((b, k) => {
-      if (tot >= b[1] && !o.cl[k] && o.d >= bossMin(k)) {
-        bossPay(k, o, true);
-        n++;
-      }
-    });
-    if (n)
-      msg(
-        '🎁',
-        'Skrzynie z wczoraj rozbite!',
-        `Ekipa dała radę – nagrody za ${n} ${n === 1 ? 'poziom' : 'poziomy'} wpadły na konto.`,
-      );
-    e.pb = { id: o.id, d: o.d };
-    e.boss = bossNew(id);
-    save();
-  }
-}
-const bossMin = (k) => [60, 150, 300, 500, 800][k];
-const bossOth = (id) =>
-  (G.rank || [])
-    .filter((p) => p.id !== G.uid && p.st)
-    .map((p) => ({ nick: p.nick, d: p.st.bi === id ? +p.st.bd || 0 : p.st.pbi === id ? +p.st.pbd || 0 : 0 }))
-    .filter((x) => x.d > 0);
-const bossTot = (b) => b.d + bossOth(b.id).reduce((a, x) => a + x.d, 0);
-const bossRw = (k) => ({
-  sf: 40 + 30 * k,
-  cash: r2(evM() * (4 + 4 * k)),
-  xp: Math.round(need(S.lvl) * 0.12 * (1 + k * 0.5)),
-  skin: k === 4 ? 'kn' : k >= 2 ? 'cov' : k === 1 ? 'cls' : null,
-});
-function bossPay(k, b, quiet) {
-  const r = bossRw(k);
-  b.cl[k] = 1;
-  addMoney(r.cash);
-  addXp(r.xp);
-  if (evOn()) {
-    evS().sf += r.sf;
-  }
-  let it = null;
-  if (r.skin) it = evGift(r.skin);
-  hist('🎯', `Rozbita: ${BOSS[k][0]}`, r.cash);
-  if (!quiet) {
-    sfx('gold');
-    for (let i = 0; i < 14; i++) setTimeout(spark, i * 60);
-    if (it) showItem(it, 'inv');
-    toast(`🎯 +${fm(r.cash)} · +${r.xp} XP${evOn() ? ` · +${r.sf} ❄️` : ''}`, 3000);
-  }
-  return it;
-}
-let bossUi = 0;
-function bossHit(n) {
-  bossRoll();
-  const b = evS().boss,
-    h = hhInfo().on ? 1.5 : 1;
-  b.d = +(b.d + n * h).toFixed(1);
-  if (pane === 'ev' && evTab === 'boss' && !bossUi) {
-    bossUi = 1;
-    setTimeout(() => {
-      bossUi = 0;
-      if (pane === 'ev' && evTab === 'boss') bossRender();
-    }, 250);
-  }
-  evDot();
-}
-let bcC = null;
-const bCase = (k) => {
-  if (!D) return '';
-  if (!bcC) {
-    const L = D.cases.filter((c) => kindOf(c) === 'case').sort((a, b) => (a.price || 0) - (b.price || 0));
-    bcC = [0, 0.3, 0.55, 0.8, 1].map((q) => L[Math.round((L.length - 1) * q)]);
-  }
-  return IMG(bcC[k].img);
-};
-const bossSvg = (k) => `<img src="${esc(bCase(k))}" alt="" style="filter:drop-shadow(0 0 6px ${BOSS[k][2]})">`;
-const bossScene = (k) =>
-  `<div class="bry"></div><div class="bcs"><img src="${esc(bCase(k))}" alt=""><svg class="crk" viewBox="0 0 200 150" aria-hidden="true"><path d="M96 20l-9 22 12 14-16 22 10 16-14 34"/><path d="M83 78l-30 9-14 21M99 56l34 5 19-14"/><path d="M93 94l32 13 9 26M133 61l22 25 26 3"/><path d="M53 87l-31-13M125 107l34 7M87 42L58 33"/></svg></div><div class="wk" id="bossWk"></div>`;
-function bossRender() {
-  bossRoll();
-  const b = evS().boss,
-    tot = bossTot(b);
-  let k = BOSS.findIndex((x) => tot < x[1]);
-  const all = k < 0;
-  if (all) k = 4;
-  const lo = k ? BOSS[k - 1][1] : 0,
-    hi = BOSS[k][1],
-    hp = Math.max(0, hi - tot),
-    pc = all ? 0 : (hp / (hi - lo)) * 100,
-    c = BOSS[k][2];
-  const box = $('bossArt');
-  if (box.dataset.k !== String(k)) {
-    box.dataset.k = k;
-    box.innerHTML = bossScene(k);
-    wkMove();
-  }
-  box.style.setProperty('--bc', c);
-  box.classList.toggle('dead', all);
-  box.style.setProperty('--dm', all ? 1 : 1 - pc / 100);
-  $('bossSt').innerHTML = BOSS.map(
-    (x, i) => `<i class="${tot >= x[1] ? 'dn' : i === k && !all ? 'on' : ''}">${bossSvg(i)}</i>`,
-  ).join('');
-  $('bossNm').innerHTML = all ? '🏆 Wszystkie skrzynie rozbite!' : `<small>${k + 1} z 5</small>${BOSS[k][0]}`;
-  $('bossHp').style.width = pc + '%';
-  $('bossHp2').style.width = pc + '%';
-  $('bossHp').style.background = c;
-  $('bossHpT').textContent = all ? 'Nowe skrzynie o północy' : `${nf(Math.ceil(hp))} / ${nf(hi - lo)} HP`;
-  $('bossRw').innerHTML = BOSS.map((x, i) => {
-    const r = bossRw(i),
-      dn = tot >= x[1],
-      cl = b.cl[i],
-      my = b.d >= bossMin(i);
-    return `<div class="brw${dn ? ' dn' : ''}${cl ? ' cl' : ''}"><b>${i + 1}. ${x[0]}</b><small>${evOn() ? `${r.sf} ❄️ · ` : ''}${fm(r.cash)} · ${r.xp} XP${r.skin ? ` · ${rewTxt({ k: r.skin })}` : ''}</small>${cl ? '<em>✓</em>' : dn && my ? `<button class="btn green" data-bk="${i}">Odbierz</button>` : dn ? `<em>zadaj min. ${bossMin(i)} obr.</em>` : `<em>${Math.floor(Math.min(1, tot / x[1]) * 100)}%</em>`}</div>`;
-  }).join('');
-  const L = [{ nick: (S.nick || 'Ty') + ' (ty)', d: b.d, me: 1 }, ...bossOth(b.id)].sort((a, z) => z.d - a.d),
-    mx = Math.max(1, L[0].d);
-  $('bossDmg').innerHTML = L.slice(0, 8)
-    .map(
-      (x, i) =>
-        `<div class="bdr${x.me ? ' me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(x.nick)}</span><i style="width:${(x.d / mx) * 100}%"></i><b>${nf(x.d)}</b></div>`,
-    )
-    .join('');
-}
-$('bossArt').addEventListener('pointerdown', (e) => {
-  if (!acOk(e)) return;
-  coinHit(e, $('bossArt'));
-  bossShot(e);
-});
-// uderzenie: zwykłe 2 obrażenia, w świecący słaby punkt 6 (1 daje samo kliknięcie, patrz BDMG); punkt przeskakuje
-let wkT = 0;
-function wkMove() {
-  const w = $('bossWk');
-  if (!w) return;
-  w.style.left = 30 + Math.random() * 40 + '%';
-  w.style.top = 28 + Math.random() * 42 + '%';
-  w.classList.remove('in');
-  void w.offsetWidth;
-  w.classList.add('in');
-  wkT = Date.now();
-}
-every(300, () => {
-  if (pane === 'ev' && evTab === 'boss' && Date.now() - wkT > 2600) wkMove();
-});
-function bossShot(e) {
-  const a = $('bossArt'),
-    r = a.getBoundingClientRect(),
-    x = e.clientX,
-    y = e.clientY,
-    dead = a.classList.contains('dead'),
-    b = $('bossWk').getBoundingClientRect(),
-    hs = !dead && Math.hypot(x - b.left - b.width / 2, y - b.top - b.height / 2) < b.width * 0.62;
-  sfx(hs ? 'hs' : 'shot');
-  if (dead) return;
-  const n = hs ? 6 : 2;
-  bossHit(n - 1);
-  vib(hs ? 14 : 5);
-  FX.spark(x, y, hs ? '#FFD36E' : BOSS[+a.dataset.k || 0][2], hs ? 16 : 5, hs ? 320 : 200);
-  const c = a.querySelector('.bcs');
-  c.classList.remove('ow');
-  void c.offsetWidth;
-  c.classList.add('ow');
-  const d = document.createElement('u');
-  d.className = 'dmg' + (hs ? ' hs' : '');
-  d.textContent = '−' + n;
-  d.style.left = x - r.left + 'px';
-  d.style.top = y - r.top + 'px';
-  a.appendChild(d);
-  setTimeout(() => d.remove(), 700);
-  if (hs) wkMove();
-}
-$('bossRw').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-bk]');
-  if (!b) return;
-  const k = +b.dataset.bk,
-    o = evS().boss;
-  if (o.cl[k] || bossTot(o) < BOSS[k][1] || o.d < bossMin(k)) return;
-  bossPay(k, o);
-  save();
-  renderTop();
-  evRender();
-  evDot();
-});
 /* --- prezenty --- */
 const evGift = (k) => {
   const it = giftSkin(k, '🎄 Event');
@@ -220,16 +19,16 @@ const evGift = (k) => {
 };
 /* --- koło fortuny --- */
 const WH = [
-  ['cash', 3, 20, '#2b6cb0'],
-  ['sf', 15, 17, '#1f8a8a'],
-  ['xp', 0.1, 14, '#6b46c1'],
-  ['cash', 8, 11, '#2f855a'],
-  ['sf', 40, 9, '#1f8a8a'],
-  ['boost', 15, 8, '#b7472a'],
+  ['cash', 3, 20, '#ff8a4f'],
+  ['sf', 15, 17, '#8f5bff'],
+  ['xp', 0.1, 14, '#4f8cf5'],
+  ['cash', 8, 11, '#ff6f7d'],
+  ['sf', 40, 9, '#7a4be0'],
+  ['boost', 15, 8, '#2fbf8a'],
   ['cls', 0, 8, RC[2]],
-  ['spin', 1, 5, '#4a5568'],
-  ['cash', 25, 4, '#2f855a'],
-  ['sf', 150, 2.2, '#12b5b5'],
+  ['spin', 1, 5, '#5d7bf7'],
+  ['cash', 25, 4, '#f0584f'],
+  ['sf', 150, 2.2, '#a63fd6'],
   ['cov', 0, 1.5, RC[3]],
   ['kn', 0, 0.3, RC[4]],
 ];
@@ -273,7 +72,7 @@ function whRender() {
   const n = WHX.length,
     a = 360 / n;
   $('whl').style.background =
-    `conic-gradient(from ${-a / 2}deg,${WHX.map((i, k) => `${WH[i][3]} ${k * a}deg ${(k + 1) * a - 0.8}deg,#0b1018 ${(k + 1) * a - 0.8}deg ${(k + 1) * a}deg`).join(',')})`;
+    `conic-gradient(from ${-a / 2}deg,${WHX.map((i, k) => `${WH[i][3]} ${k * a}deg ${(k + 1) * a - 0.8}deg,rgba(255,255,255,.55) ${(k + 1) * a - 0.8}deg ${(k + 1) * a}deg`).join(',')})`;
   $('whl').innerHTML = WHX.map((i, k) => `<span style="transform:rotate(${k * a}deg)"><b>${whLbl(WH[i])}</b></span>`).join('');
   whInfo();
 }
@@ -453,7 +252,7 @@ $('dayBox').addEventListener('click', (e) => {
   openView(D.cases.indexOf(c));
 });
 /* --- całość --- */
-let evTab = 'boss';
+let evTab = 'whl';
 function evBon() {
   const h = hhInfo(),
     e = evS(),
@@ -484,8 +283,8 @@ function evRender() {
   evTop();
   evBon();
   document.querySelectorAll('#evTabs [data-et]').forEach((b) => b.classList.toggle('on', b.dataset.et === evTab));
-  ['boss', 'whl', 'day'].forEach((k) => ($('et-' + k).hidden = k !== evTab));
-  ({ boss: bossRender, whl: whRender, day: dayRender })[evTab]();
+  ['whl', 'day'].forEach((k) => ($('et-' + k).hidden = k !== evTab));
+  ({ whl: whRender, day: dayRender })[evTab]();
 }
 $('evTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-et]');
@@ -494,12 +293,9 @@ $('evTabs').addEventListener('click', (e) => {
   evRender();
 });
 const evDot = () => {
-  const e = evS();
-  const b = e.boss,
-    t = b && window.G && b.id === evDay() ? bossTot(b) : 0,
-    ds = { boss: !!b && BOSS.some((x, k) => t >= x[1] && !b.cl[k] && b.d >= bossMin(k)), whl: whFree() > 0, cal: false };
-  $('evDot').classList.toggle('on', ds.boss || ds.whl || ds.cal);
-  document.querySelectorAll('#evTabs [data-et]').forEach((x) => x.classList.toggle('has', !!ds[x.dataset.et]));
+  const w = whFree() > 0;
+  $('evDot').classList.toggle('on', w);
+  document.querySelectorAll('#evTabs [data-et]').forEach((x) => x.classList.toggle('has', x.dataset.et === 'whl' && w));
 };
 let hhWas = null;
 every(1000, () => {
@@ -513,12 +309,10 @@ every(1000, () => {
   if (pane === 'ev' && !whBusy && !spinning) {
     evBon();
     if (evTab === 'whl') whInfo();
-    if (evTab === 'boss') bossRender();
   }
 });
 every(5000, () => {
   if (!D || G.away) return;
-  bossRoll();
   evDot();
 });
 /* --- Miny --- */
@@ -679,7 +473,7 @@ every(1500, () => {
     msg(
       '🎁',
       'Paczka na powrót!',
-      `${fm(c)}, 3 dodatkowe spiny kołem, 2× XP przez godzinę i ${fullName(it)} (${fm(it.v0)}).${S.pres ? ' Do tego Turbo: +200% kasy z kliku przez 24 h za twój prestiż.' : ''} Wspólna skrzynia i koło są w zakładce Dziś.`,
+      `${fm(c)}, 3 dodatkowe spiny kołem, 2× XP przez godzinę i ${fullName(it)} (${fm(it.v0)}).${S.pres ? ' Do tego Turbo: +200% kasy z kliku przez 24 h za twój prestiż.' : ''} Koło czeka w zakładce Dziś.`,
     );
     evDot();
     return;

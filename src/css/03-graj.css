@@ -5,22 +5,6 @@
   max-width: 720px;
   margin: 0 auto;
 }
-.bal b {
-  display: block;
-  font-size: 44px;
-  line-height: 50px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.bal small {
-  display: block;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--label2);
-  font-variant-numeric: tabular-nums;
-}
 .coinwrap {
   position: relative;
   display: grid;
@@ -145,30 +129,6 @@
   border-radius: var(--r);
   background: var(--card);
   text-align: left;
-}
-.hc-h {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-}
-.hc-h svg:first-child {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
-.hc-h span {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .hc > b {
   margin-top: auto;

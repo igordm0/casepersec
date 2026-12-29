@@ -72,7 +72,6 @@ body::before {
     0 8px 20px rgba(0, 0, 0, 0.24);
 }
 .card .mlist,
-.card .brws,
 .card .histl {
   background: none;
   box-shadow: none;
@@ -114,10 +113,6 @@ select {
 #bkIn {
   background-color: #1b1e28 !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-}
-.gab-s {
-  background:
-    radial-gradient(90% 60% at 50% 32%, color-mix(in srgb, var(--rc, transparent) 40%, transparent), transparent 76%), #262a37;
 }
 .vlist button,
 .pltop > div {
@@ -655,9 +650,6 @@ select {
   background: linear-gradient(180deg, #3e4458, #2b2f3e);
   box-shadow: 0 3px 0 #191b25;
 }
-.bhp {
-  background: rgba(0, 0, 0, 0.36);
-}
 .cm.me {
   background: linear-gradient(180deg, #ff8a4f, #ee5a2c);
 }
@@ -824,14 +816,6 @@ select {
     min-height: 0 !important;
     padding: 7px 11px !important;
     justify-content: center;
-  }
-  .hc-h {
-    font-size: 12px;
-    line-height: 15px;
-  }
-  .hc-h svg:first-child {
-    width: 14px;
-    height: 14px;
   }
   .hc > b {
     margin-top: 1px;
@@ -1005,9 +989,6 @@ select {
   .hc {
     min-height: 112px;
     padding: 16px 20px;
-  }
-  .hc-h {
-    font-size: 16px;
   }
   .hc > b {
     font-size: 23px;

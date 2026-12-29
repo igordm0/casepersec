@@ -172,8 +172,7 @@ button,
 .hc,
 .case,
 .goal,
-.cnt button,
-.pill {
+.cnt button {
   transition:
     transform 0.5s var(--spring),
     background-color 0.2s,
@@ -369,9 +368,6 @@ body.nav .pane.on :nth-child(n + 7) {
 }
 .pop {
   text-shadow: 0 2px 6px rgba(10, 14, 30, 0.6);
-}
-.bal {
-  position: relative;
 }
 #gain {
   position: absolute;
@@ -991,28 +987,6 @@ body.rolling .cvhead {
 }
 
 /* boss */
-.bhp i.gh {
-  background: rgba(255, 255, 255, 0.55) !important;
-  transition: width 0.9s 0.25s;
-}
-.bart {
-  transform-origin: 50% 90%;
-}
-.bart.hit svg {
-  animation: bHit 0.3s;
-}
-@keyframes bHit {
-  0% {
-    transform: scale(0.92, 1.06);
-    filter: brightness(2.4);
-  }
-  45% {
-    transform: scale(1.06, 0.95) rotate(2deg);
-  }
-  100% {
-    transform: none;
-  }
-}
 
 /* podpowiedź */
 #tip {
@@ -1096,7 +1070,6 @@ body.rolling .cvhead {
   .coin::before,
   .coinwrap::before,
   .awh,
-  .bart,
   #tip.on,
   .upvs > svg {
     animation: none !important;
@@ -1150,7 +1123,7 @@ body.rolling .cvhead {
     gap: 7px;
     margin: 8px -16px 0;
     padding: 8px 16px 12px;
-    background: #1c1f2a;
+    background: #3d2568;
   }
   #m-multi .acts > * {
     min-height: 42px !important;

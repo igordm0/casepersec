@@ -20,7 +20,9 @@ const concat = async (dir, ext) => {
 
 // Moduły gry z src/js dzielą jeden zakres (wspólny stan S), a czysta logika z src/logic to zwykłe moduły ES.
 const js =
-  `import * as Lines from './logic/lines.js';\nimport * as Save from './logic/save.js';\n` +
+  Object.entries({ Lines: 'lines', Save: 'save', Gab: 'gablota', Mk: 'market', Lad: 'ladder', Gm: 'games' })
+    .map(([name, file]) => `import * as ${name} from './logic/${file}.js';\n`)
+    .join('') +
   stamp(await concat('js', '.js')) +
   (dev ? '\nwindow.__E = (code) => eval(code);\n' : '');
 const app = await build({

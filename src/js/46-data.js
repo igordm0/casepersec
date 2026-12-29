@@ -94,7 +94,7 @@ const loadData = () =>
       const html =
         '<div class="empty err"><b>Nie udało się wczytać skrzynek</b><span>Sprawdź internet. Twój postęp jest bezpieczny.</span><button class="btn" data-retry>Spróbuj ponownie</button></div>';
       $('cases').innerHTML = html;
-      $('lns').innerHTML = html;
+      $('vit').innerHTML = html;
     });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-retry]');
@@ -104,7 +104,7 @@ document.addEventListener('click', (e) => {
 });
 // szkielet ekranu, zanim przyjdą dane
 function skeletons() {
-  $('lns').innerHTML = '<div class="lnc skel"></div>'.repeat(6);
+  $('vit').innerHTML = `<div class="vrow">${'<div class="vs skel"></div>'.repeat(4)}</div>`.repeat(2);
   $('cases').innerHTML = '<div class="case skel"></div>'.repeat(12);
 }
 skeletons();

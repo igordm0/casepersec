@@ -84,13 +84,13 @@ export function migrateLines(state, known) {
       out.fromTeam = { level, cash: Math.round(Math.min(20000, 0.012 * level ** 1.5 * 3600) * 100) / 100 };
     }
   }
-  if (lines.v !== 2) {
+  if (!(lines.v >= 2)) {
     // linie z 0.39 same otwierały skrzynki: mistrzostwo liczymy od nowa z ręcznych otwarć
     state.opened = Math.max(0, (state.opened | 0) - (lines.n | 0));
     out.fromOldLines = true;
   }
-  if (lines.v !== 2 || !lines.mg) {
-    lines.v = 2;
+  if (!(lines.v >= 2) || !lines.mg) {
+    lines.v = Math.max(2, lines.v | 0);
     lines.mg = 1;
     lines.n = 0;
     lines.m = {};
@@ -103,6 +103,20 @@ export function migrateLines(state, known) {
   const fresh = newLines();
   for (const key in fresh) lines[key] ??= fresh[key];
   return out;
+}
+
+/** Linie (do 0.41) → gablota (0.42). Raz: zwrot za linie i podświetlenie o sile dawnych ulepszeń. */
+export function migrateGablota(state, convert) {
+  const lines = (state.ln ||= newLines());
+  if (lines.v >= 3) return null;
+  const { refund, light } = convert(lines);
+  state.gl = { l: light, s: 0, cash: 0, ...state.gl };
+  Object.assign(lines, { v: 3, s: [{ c: '', p: 0 }], sp: 0, vm: 0 });
+  // wspólnych skrzyń już nie ma: nieodebrane poziomy wypłacamy każdemu, kto dołożył swoją część
+  const boss = state.ev?.boss,
+    levels = boss ? [60, 150, 300, 500, 800].filter((min, k) => boss.d >= min && !boss.cl?.[k]).length : 0;
+  if (state.ev) state.ev.boss = state.ev.pb = null;
+  return { refund, light, levels };
 }
 
 /** Dokłada kopię na początek listy. Zwykłe kopie rzadziej niż co minGapMs, kopie specjalne zawsze. */

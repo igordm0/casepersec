@@ -195,11 +195,6 @@ body::before {
 .price {
   color: var(--green);
 }
-.gab-s {
-  background:
-    radial-gradient(90% 60% at 50% 32%, color-mix(in srgb, var(--rc, transparent) 40%, transparent), transparent 76%), #313d59;
-  box-shadow: none;
-}
 .vlist button,
 .pltop > div {
   box-shadow: none;
@@ -232,20 +227,8 @@ body::before {
 .whp {
   border-top-color: #fff;
 }
-.bhp b {
-  text-shadow: 0 1px 3px rgba(8, 12, 28, 0.7);
-}
-.bhp i {
-  filter: saturate(1.1) brightness(0.82);
-}
-.bdr {
-  background: rgba(255, 255, 255, 0.06);
-}
 .up .ico {
   border-radius: 13px;
-}
-.hc-h {
-  color: var(--t);
 }
 .coin {
   box-shadow:

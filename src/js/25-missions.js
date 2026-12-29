@@ -26,12 +26,15 @@ const MP = [
   ['con', '📜', (g) => `Podpisz kontrakt (${g}×)`, [1, 2]],
   ['upg', '⬆️', (g) => `Spróbuj upgrade'u (${g}×)`, [2, 5]],
   ['cwin', '🍀', (g) => `Wygraj ${g} razy w kasynie`, [3, 6]],
+  ['tr', '🔪', (g) => `Zrób ${g} udane wymiany w Drodze do noża`, [3, 6]],
+  ['mk', '📈', (g) => `Kup lub sprzedaj ${g} skiny na rynku`, [2, 5]],
 ];
 const WP = [
   ['open', '📦', (g) => `Otwórz ${g} skrzynek lub kapsuł`, [120, 200]],
   ['con', '📜', (g) => `Podpisz ${g} kontraktów`, [6, 10]],
   ['cwin', '🍀', (g) => `Wygraj ${g} razy w kasynie`, [20, 30]],
   ['pink', '💗', (g) => `Wylosuj ${g} skinów Classified lub lepszych`, [6, 10]],
+  ['tr', '🔪', (g) => `Zrób ${g} udanych wymian w Drodze do noża`, [20, 35]],
 ];
 const MTXT = (m, week) => ((week ? WP : MP).find((x) => x[0] === m.id) || MP.find((x) => x[0] === m.id))[2](m.goal);
 function weekId() {
@@ -121,7 +124,6 @@ function newMis() {
   misDot();
 }
 function mis(id, amt = 1) {
-  if (BDMG[id]) bossHit(BDMG[id] * amt);
   if (!S.mis || !S.mis.d) return;
   [...S.mis.d, ...(S.mis.w || [])].forEach((m) => {
     if (m.id !== id || m.done) return;
@@ -192,7 +194,6 @@ document.querySelector('#p-mis').addEventListener('click', (e) => {
     addMoney(rw.cash);
     addXp(rw.xp);
     sfAdd(60);
-    bossHit(200);
     S.tok = (S.tok | 0) + rw.tok;
     let g;
     SRCX = { k: 'coll' };
@@ -218,7 +219,6 @@ document.querySelector('#p-mis').addEventListener('click', (e) => {
   m.cl = true;
   S.st.misD++;
   sfAdd(b.dataset.mc[0] === 'w' ? 80 : 12);
-  bossHit(b.dataset.mc[0] === 'w' ? 300 : 60);
   {
     const mb = 1 + 0.08 * sk('c4');
     m.cash = r2(m.cash * mb);

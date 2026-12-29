@@ -1,7 +1,9 @@
 /* ===== okno przedmiotu ===== */
-let shown = null;
+let shown = null,
+  gGain = null;
 function showItem(it, mode) {
   shown = it;
+  gGain = null;
   const v = priceOf(it),
     box = $('m-item');
   box.style.setProperty('--rc', RC[it.r]);
@@ -26,6 +28,8 @@ function showItem(it, mode) {
     const c = dropCtx,
       x = c ? v / Math.max(0.01, c.one) : 0,
       m = [];
+    if (S.inv.includes(it) && !isSt(it.n)) gGain = gabGain(it);
+    if (gGain && gGain.d * 60 >= 0.01) m.push(`<span class="gb2">W gablocie +${fm(gGain.d * 60)}/min</span>`);
     if (c) {
       m.push(
         `<span class="${v >= c.one ? 'up2' : 'dn2'}">${v >= c.one ? '+' : '−'}${fm(Math.abs(v - c.one))} · ${c.one < 0.01 ? 'gratis' : `×${x >= 10 ? Math.round(x) : x.toFixed(2).replace('.', ',')}`}</span>`,
@@ -60,6 +64,7 @@ function showItem(it, mode) {
       ? '<button class="ghost" data-a="keep">Zachowaj</button><button class="ghost" data-a="again">Otwórz kolejną<kbd>spacja</kbd></button><button class="btn green" data-a="sellagain">Sprzedaj i otwórz ponownie<kbd>⇧+spacja</kbd></button>'
       : `<button class="ghost" data-a="keep">${mode === 'inv' ? 'Zamknij' : 'Zachowaj'}</button>`) +
     (isWpn(it.n) && S.inv.includes(it) ? `<button class="ghost" data-a="stk">Naklejki ${(it.stk || []).length}/4</button>` : '') +
+    (gGain && gGain.d * 60 >= 0.01 ? '<button class="btn gold" data-a="gab">Do gabloty</button>' : '') +
     `<button class="btn" data-a="sell">Sprzedaj ${fm(sellVal(it))}</button>`;
   box.classList.add('on');
 }
@@ -72,6 +77,15 @@ $('dActs').addEventListener('click', (e) => {
     return;
   }
   $('m-item').classList.remove('on');
+  if (a === 'gab' && gGain) {
+    const ids = gabItems()
+      .filter((i) => i !== gGain.out)
+      .map((i) => i.id);
+    gabSet([...ids, shown.id]);
+    sfx('gold');
+    toast(`W gablocie: +${fm(gGain.d * 60)} na minutę`, 2200);
+    rerender();
+  }
   if (a === 'sell') {
     const v = sellId(shown.id);
     toast('Sprzedano za ' + fm(v));

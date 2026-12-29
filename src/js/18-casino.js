@@ -1,20 +1,5 @@
 /* ===== kasyno ===== */
-let ctab = 'crash';
-document.querySelectorAll('[data-c]').forEach((b) =>
-  b.addEventListener('click', () => {
-    if (cr.state === 'run' || bj.state !== 'idle') {
-      toast('Poczekaj na koniec rundy');
-      return;
-    }
-    ctab = b.dataset.c;
-    document.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('on', x === b));
-    ['crash', 'rou', 'jack', 'bj', 'bt', 'cf', 'mn'].forEach((k) => ($('c-' + k).hidden = k !== ctab));
-    if (ctab === 'jack') renderJack();
-    if (ctab === 'bt') btRender();
-    if (ctab === 'cf') cfRender();
-    renderCLock();
-  }),
-);
+let ctab = ''; // '' = sala gier
 const CUNL = { crash: [1000, '📈 Crash'], rou: [2500, '🎡 Ruletka'], bj: [5000, '🃏 Blackjack'], jack: [10000, '💰 Jackpot'] };
 function renderCLock() {
   S.unl = S.unl || {};

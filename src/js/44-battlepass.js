@@ -252,7 +252,6 @@ function renderProf() {
   renderAcct();
   renderHist();
   renderSk();
-  renderGab();
 }
 $('dGo').addEventListener('click', () => {
   const d = daily();

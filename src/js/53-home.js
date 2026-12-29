@@ -43,7 +43,6 @@ $('goal').addEventListener('click', () => {
       b.click();
       goalC = null;
       goalT = 0;
-      lnPickT = 0;
       renderGoal();
     } else go('mis');
     return;
@@ -63,36 +62,45 @@ const art = (id, k, h) => {
 function renderHome() {
   if (!D || pane !== 'click') return;
   renderGoal();
+  vitDraw();
   const d = (S.mis && S.mis.d) || [],
     rd = [...d, ...((S.mis && S.mis.w) || [])].filter((m) => m.done && !m.cl).length,
     dn = d.filter((m) => m.done).length,
     nn = d.length || 3;
   $('hMis').textContent = rd ? `Odbierz ${rd}` : `${dn} z ${nn}`;
-  $('hMisD').textContent = rd ? 'nagroda czeka' : $('misReset').textContent || 'nowe co 2 h';
+  $('hMisD').textContent = rd ? 'nagroda czeka' : ($('misReset').textContent || 'co 2 h').replace('nowe ', '');
   $('hMis').closest('.hc').classList.toggle('rdy', !!rd);
   {
     const pr = (d.reduce((a, m) => a + Math.min(1, m.prog / m.goal), 0) / nn) * 100;
     art('aMis', Math.round(pr), () => `<i class="aring" style="--p:${pr}"></i>`);
   }
-  if (window.G) {
-    bossRoll();
-    const b = evS().boss,
-      t = bossTot(b),
-      k = BOSS.findIndex((x) => t < x[1]),
-      kk = k < 0 ? 4 : k;
-    $('hBoss').textContent = k < 0 ? 'Rozbite' : BOSS[k][0];
-    $('hBossD').textContent = k < 0 ? 'wróci o północy' : `poz. ${k + 1}/5 · ${Math.floor((t / BOSS[k][1]) * 100)}%`;
-    art('aBoss', kk, () => bossSvg(kk));
+  {
+    const r = S.tr && S.tr.run,
+      left = trFreeAt() - Date.now();
+    $('hTr').textContent = r ? fm(r.v) : 'Do noża';
+    $('hTrD').textContent = r ? `wymiana ${r.step + 1}/${Lad.MAX_TRADES}` : left > 0 ? 'wystaw skina' : 'darmowy start';
+    $('hTr')
+      .closest('.hc')
+      .classList.toggle('rdy', !!r || left <= 0);
+    art('aTr', r ? r.it.n : 'k', () => `<img src="${esc(imgOf(r ? r.it.n : trPoster()))}" alt="">`);
+    const o = mkHot();
+    $('hMk').textContent = o ? `${fm(o.price)}` : 'Rynek';
+    $('hMkD').textContent = o ? 'okazja −15%' : 'nowe okazje co 20 min';
+    art('aMk', o ? o.n : '-', () => (o ? `<img src="${esc(imgOf(o.n))}" alt="">` : ''));
+    const dc = dlvTop(),
+      n = lnFrAll();
+    $('hDl').textContent = n ? `Otwórz ×${n}` : 'Dostawa';
+    $('hDlD').textContent = n >= lnCap() ? 'magazyn pełny' : `za ${lnTime(dlvT() * (1 - (L_().dp || 0)))}`;
+    $('hDl')
+      .closest('.hc')
+      .classList.toggle('rdy', n > 0);
+    art('aDl', dc ? dc.name : '-', () => `<img src="${esc(IMG((dc || D.cases.find((c) => kindOf(c) === 'case')).img))}" alt="">`);
   }
   const f = whFree(),
     l = WHC - (Date.now() - evS().ft);
   $('hWh').textContent = f ? `${f} ${f === 1 ? 'spin' : f < 5 ? 'spiny' : 'spinów'}` : 'Wkrótce';
   $('hWhD').textContent = f ? 'za darmo' : `za ${Math.floor(l / 36e5)} h ${Math.floor((l % 36e5) / 6e4)} min`;
   $('hWh').closest('.hc').classList.toggle('rdy', !!f);
-  const c = dayCase();
-  $('hDay').textContent = c ? c.name.replace(/ Case$/, '') : 'Brak';
-  $('hDayD').textContent = c ? `−30% · ${fm((c.price + keyOf(c)) * 0.7)}` : '';
-  art('aDay', c ? c.name : '-', () => (c ? `<img src="${esc(IMG(c.img))}" alt="">` : ''));
 }
 $('p-click').addEventListener('scroll', (e) => document.body.classList.toggle('scr', e.target.scrollTop > 24), { passive: true });
 /* podpowiedzi dla nowych graczy */
@@ -205,6 +213,9 @@ const MCL = {
   'm-sk': 'skOk',
   'm-cf': 'cfOk',
   'm-gab': 'gabCancel',
+  'm-sets': 'stOk',
+  'm-mk': 'mkX',
+  'm-perk': '',
   'm-stk': 'stkOk',
   'm-msg': 'msgOk',
   'm-var': 'varX',
@@ -291,3 +302,11 @@ document.addEventListener('keydown', (e) => {
     e.target.click();
   }
 });
+
+$('hDl')
+  .closest('.hc')
+  .addEventListener('click', () => {
+    const c = dlvTop();
+    if (c) lnGo(c, 1);
+    else toast(`Darmowa skrzynka wpadnie za ${lnTime(dlvT() * (1 - (L_().dp || 0)))}`, 2200);
+  });

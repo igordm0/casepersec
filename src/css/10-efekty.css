@@ -12,21 +12,6 @@
     opacity: 0;
   }
 }
-.bfx {
-  position: fixed;
-  z-index: 90;
-  pointer-events: none;
-  width: 0;
-  height: 0;
-}
-.bfx i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--bc);
-  animation: bfxA 1s ease-out forwards;
-}
 @keyframes bfxA {
   from {
     transform: rotate(var(--a)) translateX(0);

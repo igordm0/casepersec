@@ -21,7 +21,7 @@ Wersja do debugowania: `npm run build -- --dev katalog` (bez kompresji, z funkcj
 
 | Miejsce | Co tam jest |
 | --- | --- |
-| `src/logic/` | czysta logika bez ekranu: ekonomia linii, naprawa i migracje zapisu, kopie, czyszczenie danych z sieci. Ma testy w `tests/` |
+| `src/logic/` | czysta logika bez ekranu: gablota, rynek, Droga do noża, tabele wypłat kasyna, naprawa i migracje zapisu, kopie, czyszczenie danych z sieci. Ma testy w `tests/` |
 | `src/js/` | moduły gry, łączone w kolejności numerów. Dzielą jeden zakres i stan `S` |
 | `src/net.js` | Firebase: konto, zapis w chmurze, ranking, feed |
 | `src/css/` | style, łączone w kolejności numerów (późniejsze nadpisują wcześniejsze) |

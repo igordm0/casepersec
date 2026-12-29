@@ -160,7 +160,7 @@ const MAINP = ['click', 'ev', 'mis', 'cases', 'inv', 'work', 'casino', 'rank', '
     mis: 'Misje',
     cases: 'Skrzynki',
     inv: 'Ekwipunek',
-    work: 'Warsztat',
+    work: 'Wymiana',
     casino: 'Kasyno',
     rank: 'Ekipa',
     prof: 'Profil',
@@ -182,6 +182,7 @@ document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
   if (!g) return;
   go(g.dataset.go);
+  if (g.dataset.gw) wkTab(g.dataset.gw);
   if (g.dataset.gt) {
     evTab = g.dataset.gt;
     evRender();
@@ -190,6 +191,7 @@ document.addEventListener('click', (e) => {
 document.querySelectorAll('#rail button').forEach((b) =>
   b.addEventListener('click', () => {
     if (MAINP.includes(pane)) lastMain = pane;
+    if (pane === 'casino' && b.dataset.p === 'casino' && ctab) casOpen(''); // drugi raz w Kasyno = sala gier
     pane = b.dataset.p;
     navSync(b);
     document.querySelectorAll('#rail button').forEach((x) => x.classList.toggle('on', x === b));
@@ -203,6 +205,9 @@ document.querySelectorAll('#rail button').forEach((b) =>
       casino: () => {
         renderJack();
         renderCLock();
+        lobbyInfo();
+        if (ctab === 'plk') plSetup();
+        if (ctab === 'sl') slSetup();
       },
       rank: () => {
         renderRank();
@@ -213,5 +218,6 @@ document.querySelectorAll('#rail button').forEach((b) =>
       ev: evRender,
     })[pane]?.();
     renderBoostBtn();
+    if (pane === 'work') wkTab(wtab);
   }),
 );

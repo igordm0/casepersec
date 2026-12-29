@@ -99,6 +99,9 @@ function renderOdds() {
         ? '<span style="--rc:var(--gold)">Wszystko jako Souvenir</span>'
         : '') +
     `<span style="--rc:var(--green)">Kolekcja ${cp.have}/${cp.total}</span>` +
+    (lmL(cs.name) >= 10 && lmS(cs.name) < 5
+      ? `<button class="btn green" data-star="${esc(cs.name)}">Zdobądź ★: jej skiny +50% w gablocie</button>`
+      : `<span style="--rc:var(--gold)">${lmS(cs.name) ? '★'.repeat(lmS(cs.name)) + ' ' : ''}Mistrzostwo ${lmL(cs.name)}${lmL(cs.name) < 10 ? `, ${lmN(cs.name)}/${LM[lmL(cs.name)]} otwarć` : ''}</span>`) +
     cstChip(cs);
 }
 function cstChip(cs) {
@@ -249,6 +252,10 @@ function autoSell(wins) {
 }
 // dropy opłacone przed zamknięciem gry
 function settlePending() {
+  if (S.plp > 0) {
+    addMoney(S.plp); // wypłaty z Plinko i Automatu, które nie zdążyły dolecieć
+    S.plp = 0;
+  }
   const p = S.pend;
   S.pend = null;
   if (!p || !Array.isArray(p.w) || !p.w.length) return;
@@ -487,6 +494,12 @@ document.addEventListener('keydown', (e) => {
   $('openBtn').click();
 });
 
+$('odds').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-star]');
+  if (!b) return;
+  lmStar(b.dataset.star);
+  renderOdds();
+});
 /* próg auto-sprzedaży przy ręcznym otwieraniu */
 $('aslSel').value = String(S.asl || 0);
 $('aslSel').addEventListener('change', (e) => {
