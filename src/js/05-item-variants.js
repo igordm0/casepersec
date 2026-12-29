@@ -213,9 +213,11 @@ const fullName = (it) => {
 const IMG = (u) =>
   !u ? '' : /^https?:/.test(u) ? u : ((D && D.cdn) || 'https://community.akamai.steamstatic.com/economy/image/') + u;
 const imgOf = (n) => (D && D.skins[n] ? IMG(D.skins[n].img) : '');
+/* kafel skina: data-k (0–6) steruje światłem rzadkości, .wt to stan, .fl pozycja floata */
 function tile(it, attrs = '', price = true, cls = '') {
-  const [wpn, skin] = it.n.split(' | ');
-  return `<div class="it ${cls}" style="--rc:${RC[it.r]}" ${attrs}><img src="${esc(imgOf(it.n))}" alt="" loading="lazy"><b>${it.st ? '<span class="st">ST</span> ' : ''}${it.sv ? '<span class="sv">SV</span> ' : ''}${esc(wpn)}</b><small>${esc(skin || 'Vanilla')}${it.w && it.w !== 'V' ? ' · ' + it.w : ''}</small>${varChip(it)}${price ? `<em>${fm(priceOf(it))}</em>` : ''}${srcTag(it)}${stkRow(it)}</div>`;
+  const [wpn, skin] = it.n.split(' | '),
+    w = it.w && it.w !== 'V' ? `<i class="wt w-${it.w}">${it.w}</i>` : '';
+  return `<div class="it ${cls}" data-k="${RK(it.r)}" style="--rc:${RC[it.r]}" ${attrs}>${w}<img src="${esc(imgOf(it.n))}" alt="" loading="lazy"><b>${it.st ? '<span class="st">ST</span> ' : ''}${it.sv ? '<span class="sv">SV</span> ' : ''}${esc(wpn)}</b><small>${esc(skin || 'Vanilla')}</small>${varChip(it)}${price ? `<em>${fm(priceOf(it))}</em>` : ''}${price && it.f != null && w ? `<u class="fl" style="--f:${(it.f * 100).toFixed(1)}%"></u>` : ''}${srcTag(it)}${stkRow(it)}</div>`;
 }
 const SRCI = {
     mk: '📈',

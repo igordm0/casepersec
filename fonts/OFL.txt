@@ -1,4 +1,7 @@
-Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
+Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira/SairaStencil)
+Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612), zmienione odstępy przecinka, kropki i spacji
+Copyright 2013 Google LLC (Noto Emoji, plik znaki.woff2)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

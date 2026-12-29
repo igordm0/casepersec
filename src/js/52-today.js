@@ -1,5 +1,5 @@
 /* ===== update 0.30: zakładka Event ===== */
-const PNV = '0.42';
+const PNV = '0.43';
 function evTop() {
   const h = hhInfo(),
     c = $('hhChip');
@@ -19,16 +19,16 @@ const evGift = (k) => {
 };
 /* --- koło fortuny --- */
 const WH = [
-  ['cash', 3, 20, '#ff8a4f'],
-  ['sf', 15, 17, '#8f5bff'],
-  ['xp', 0.1, 14, '#4f8cf5'],
-  ['cash', 8, 11, '#ff6f7d'],
-  ['sf', 40, 9, '#7a4be0'],
-  ['boost', 15, 8, '#2fbf8a'],
+  ['cash', 3, 20, '#222a35'],
+  ['sf', 15, 17, '#2f3947'],
+  ['xp', 0.1, 14, '#35557a'],
+  ['cash', 8, 11, '#222a35'],
+  ['sf', 40, 9, '#2f3947'],
+  ['boost', 15, 8, '#35557a'],
   ['cls', 0, 8, RC[2]],
-  ['spin', 1, 5, '#5d7bf7'],
-  ['cash', 25, 4, '#f0584f'],
-  ['sf', 150, 2.2, '#a63fd6'],
+  ['spin', 1, 5, '#4a5668'],
+  ['cash', 25, 4, '#3a4656'],
+  ['sf', 150, 2.2, '#4a5668'],
   ['cov', 0, 1.5, RC[3]],
   ['kn', 0, 0.3, RC[4]],
 ];
@@ -47,10 +47,10 @@ const whLbl = (w) =>
           : w[0] === 'spin'
             ? '+1 spin'
             : w[0] === 'cls'
-              ? '💗 skin'
+              ? 'Classified'
               : w[0] === 'cov'
-                ? '🔴 Covert'
-                : '🔪 NÓŻ';
+                ? 'Covert'
+                : '★ NÓŻ';
 function whFree() {
   const e = evS(),
     n = Date.now();
@@ -354,7 +354,7 @@ function mnEnd(w) {
     if (v > mn.bet) mis('cwin');
     sfx('win');
     flashEl(box, true);
-    burst(box, '#3ddc84');
+    burst(box, '#6fd08c');
     toast(`💎 +${fm(v)}`);
     if (mnX(mn.o.length) >= 10 && v >= 5) announce(`💣 Miny ${mnX(mn.o.length).toFixed(2)}× (+${fm(v)})`, 3, v);
   } else {
@@ -469,7 +469,7 @@ every(1500, () => {
     save();
     renderTop();
     sfx('gold');
-    burst($('money'), '#f0b93a');
+    burst($('money'), '#f2a900');
     msg(
       '🎁',
       'Paczka na powrót!',

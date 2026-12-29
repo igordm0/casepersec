@@ -41,6 +41,7 @@ $('bkLoad').addEventListener('click', () => {
     o.rev = Date.now();
     o.rid = RESET_ID;
     o.sig = sigOf(o);
+    wiping = true; // bez tego autozapis przed przeładowaniem nadpisałby wczytany postęp
     localStorage.setItem(BAK, JSON.stringify(S));
     localStorage.setItem(KEY, JSON.stringify(o));
     toast('✅ Wczytano zapis – uruchamiam ponownie');

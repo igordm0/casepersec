@@ -151,7 +151,7 @@ $('vit').addEventListener('click', (e) => {
     gabDirty();
     vitKey = '';
     sfx('gold');
-    burst($('vit'), '#FFC95C', 40);
+    burst($('vit'), '#f2a900', 40);
     toast('Gablota ma nowe miejsce!', 2000);
     save();
     renderTop();
@@ -169,7 +169,7 @@ function gabAuto() {
   const d = gabInfo().sum - before;
   if (d > 1e-6) {
     sfx('gold');
-    burst($('vit'), '#FFC95C', 40);
+    burst($('vit'), '#f2a900', 40);
     toast(`Gablota ułożona: +${fm(d * 60)} na minutę`, 2600);
   } else toast('Gablota jest już ułożona najlepiej, jak się da', 2200);
 }

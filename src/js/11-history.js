@@ -3,6 +3,7 @@ function hist(ico, txt, d) {
   if (!S.hist) S.hist = [];
   S.hist.unshift({ t: Date.now(), i: ico, x: String(txt).slice(0, 90), d: r2(d || 0) });
   if (S.hist.length > 50) S.hist.length = 50;
+  if (pane === 'casino') casTick(r2(d || 0));
 }
 function spinStrip(strip, tw, idx, dur, cb) {
   const box = strip.parentElement;

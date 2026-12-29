@@ -19,11 +19,13 @@ const concat = async (dir, ext) => {
 };
 
 // Moduły gry z src/js dzielą jeden zakres (wspólny stan S), a czysta logika z src/logic to zwykłe moduły ES.
+// selektor FE0F wymusza kolorowe emoji, a gra rysuje znaki własną, jednokolorową czcionką
+const plain = (text) => text.replaceAll('\uFE0F', '');
 const js =
   Object.entries({ Lines: 'lines', Save: 'save', Gab: 'gablota', Mk: 'market', Lad: 'ladder', Gm: 'games' })
     .map(([name, file]) => `import * as ${name} from './logic/${file}.js';\n`)
     .join('') +
-  stamp(await concat('js', '.js')) +
+  plain(stamp(await concat('js', '.js'))) +
   (dev ? '\nwindow.__E = (code) => eval(code);\n' : '');
 const app = await build({
   stdin: { contents: js, resolveDir: src, sourcefile: 'app.js' },
@@ -36,13 +38,25 @@ const app = await build({
   logLevel: 'error',
 });
 const css = await transform(await concat('css', '.css'), { loader: 'css', minify: !dev, target, charset: 'utf8' });
+const gl = await build({
+  entryPoints: [path.join(src, 'gl.js')],
+  bundle: true,
+  format: 'iife',
+  minify: true,
+  charset: 'utf8',
+  target,
+  legalComments: 'none',
+  write: false,
+  logLevel: 'error',
+});
 const net = await transform(await readFile(path.join(src, 'net.js'), 'utf8'), { minify: !dev, target, charset: 'utf8' });
 
 const files = {
   'app.js': app.outputFiles[0].text,
   'app.css': css.code,
   'net.js': net.code,
-  'index.html': stamp(await readFile(path.join(src, 'index.html'), 'utf8')),
+  'gl.js': gl.outputFiles[0].text,
+  'index.html': plain(stamp(await readFile(path.join(src, 'index.html'), 'utf8'))),
   'sw.js': stamp(await readFile(path.join(src, 'sw.js'), 'utf8')),
   'ver.txt': tag,
 };

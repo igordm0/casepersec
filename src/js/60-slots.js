@@ -101,7 +101,7 @@ function slGo() {
       if (v > bet) {
         sfx(res.x >= 10 ? 'gold' : 'win');
         flashEl(W, true);
-        if (res.x >= 5) burst(W, '#FFC95C', 50);
+        if (res.x >= 5) burst(W, '#f2a900', 50);
       }
       renderTop();
       save();

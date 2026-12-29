@@ -3,9 +3,31 @@ let FXON = true;
 FXON = lsGet('casepersec-fx') !== '0';
 const lessM = matchMedia('(prefers-reduced-motion:reduce)');
 const fxOk = () => FXON && !lessM.matches;
+/* iPhone nie ma navigator.vibrate; dotyk daje tam ukryty systemowy przełącznik */
+let hapEl = null,
+  hapT = 0;
+function haptic() {
+  if (!hapEl) {
+    if (!/iP(hone|od)/.test(navigator.userAgent)) return;
+    hapEl = document.createElement('label');
+    hapEl.setAttribute('aria-hidden', 'true');
+    hapEl.style.display = 'none';
+    const i = document.createElement('input');
+    i.type = 'checkbox';
+    i.setAttribute('switch', '');
+    hapEl.appendChild(i);
+    document.head.appendChild(hapEl);
+  }
+  const n = performance.now();
+  if (n - hapT < 34) return;
+  hapT = n;
+  hapEl.click();
+}
 const vib = (p) => {
   try {
-    fxOk() && navigator.vibrate && navigator.vibrate(p);
+    if (!fxOk()) return;
+    if (navigator.vibrate) navigator.vibrate(p);
+    else haptic();
   } catch (e) {
     report('fx', e);
   }
@@ -68,6 +90,19 @@ const FX = {
         x.beginPath();
         x.arc(0, 0, p.s * 0.72, 0, 7);
         x.fill();
+      } else if (p.k === 'bill') {
+        x.scale(1, Math.cos(p.r * 2.4));
+        x.fillStyle = '#5f8f5a';
+        x.fillRect(-9, -4.5, 18, 9);
+        x.fillStyle = '#a9cf9c';
+        x.fillRect(-7.5, -3.2, 15, 6.4);
+        x.fillStyle = '#3f6b3d';
+        x.fillRect(-2, -2.4, 4, 4.8);
+      } else if (p.k === 'chip') {
+        // iskra: krótka kreska w kierunku lotu
+        x.rotate(Math.atan2(p.vy, p.vx) - p.r);
+        x.fillStyle = p.c;
+        x.fillRect(-p.s * 2.4, -0.7, p.s * 4.8, 1.4);
       } else if (p.k === 'conf') {
         x.scale(1, Math.cos(p.r * 3));
         x.fillStyle = p.c;
@@ -110,6 +145,45 @@ const FX = {
       });
     }
   },
+  // iskry z metalu
+  chips(x, y, n, c = '#ffd27a', v = 300) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * Math.random(),
+        s = v * (0.35 + Math.random());
+      FX.add({
+        k: 'chip',
+        x,
+        y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        g: 980,
+        dr: 1.2,
+        r: 0,
+        vr: 0,
+        s: 1.2 + Math.random() * 1.6,
+        c,
+        l: 0.24 + Math.random() * 0.3,
+        fade: 0.16,
+      });
+    }
+  },
+  bills(x, y, n) {
+    for (let i = 0; i < n; i++)
+      FX.add({
+        k: 'bill',
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 300,
+        vy: -170 - Math.random() * 210,
+        g: 640,
+        dr: 1.1,
+        r: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 7,
+        s: 1,
+        l: 1.15,
+        fade: 0.3,
+      });
+  },
   coins(x, y, n, c, c2) {
     for (let i = 0; i < n; i++)
       FX.add({
@@ -130,7 +204,7 @@ const FX = {
       });
   },
   confetti(n = 110, cs) {
-    const C = cs || ['#FF8A54', '#FFC95C', '#6FE3A2', '#8DBDFF', '#BBA6FF', '#FF7A9A'];
+    const C = cs || ['#f2a900', '#e6ebf2', '#94a0b2', '#3e4958'];
     for (let i = 0; i < n; i++) {
       const L = i % 2;
       FX.add({

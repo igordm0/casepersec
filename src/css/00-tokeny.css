@@ -1,0 +1,75 @@
+/* Zbrojownia: grafit, stal i jeden żółty akcent. Rzadkość pokazuje siła światła, nie kolor całego kafla. */
+@font-face {
+  font-family: Saira;
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url(fonts/saira.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Saira Stencil One';
+  font-display: swap;
+  src: url(fonts/saira-stencil.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'B612 Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/b612mono-regular.woff2) format('woff2');
+  unicode-range: U+20, U+24-26, U+28-29, U+2B-3A, U+3C-3E, U+A0, U+B7, U+D7, U+2212, U+2013;
+}
+@font-face {
+  font-family: 'B612 Mono';
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/b612mono-bold.woff2) format('woff2');
+  unicode-range: U+20, U+24-26, U+28-29, U+2B-3A, U+3C-3E, U+A0, U+B7, U+D7, U+2212, U+2013;
+}
+/* znaki (dawne emoji) w jednym kolorze, żeby nie rozbijały palety */
+@font-face {
+  font-family: Znaki;
+  font-display: swap;
+  src: url(fonts/znaki.woff2) format('woff2');
+  unicode-range:
+    U+23F1, U+2601, U+2694, U+26A0, U+26A1, U+26AA, U+26C4, U+2705, U+2728, U+2744, U+2754, U+2B06, U+2B50, U+1F333, U+1F340,
+    U+1F381, U+1F384, U+1F385, U+1F389, U+1F392, U+1F393, U+1F396, U+1F39F, U+1F3A1, U+1F3AF, U+1F3B0, U+1F3B2, U+1F3C5, U+1F3C6,
+    U+1F3E6, U+1F3ED, U+1F3F7, U+1F410, U+1F441, U+1F446, U+1F44B, U+1F451, U+1F465, U+1F47E, U+1F480, U+1F48E, U+1F497, U+1F4A3,
+    U+1F4A5, U+1F4B0, U+1F4B5, U+1F4B8, U+1F4BC, U+1F4C5, U+1F4C8, U+1F4CB, U+1F4DA, U+1F4DC, U+1F4DF, U+1F4E6, U+1F504, U+1F512,
+    U+1F513, U+1F514, U+1F525, U+1F52A, U+1F530, U+1F534, U+1F535, U+1F5B1, U+1F5C2, U+1F5C3, U+1F5D1, U+1F5E1, U+1F5FC, U+1F602,
+    U+1F622, U+1F62E, U+1F642, U+1F680, U+1F69A, U+1F6A8, U+1F6D2, U+1F6E1, U+1F7E1, U+1F7E2, U+1F916, U+1F947, U+1F948, U+1F949,
+    U+1F976, U+1F985, U+1F988, U+1F98C, U+1F9CA, U+1F9F0, U+1F9F1, U+1FA99;
+}
+:root {
+  /* powierzchnie */
+  --bg: #090b0e;
+  --bg1: #11151c;
+  --bg2: #171c25;
+  --bg3: #202733;
+  --pan: rgba(14, 18, 24, 0.86);
+  /* stal */
+  --line: #2a323f;
+  --line2: #465264;
+  /* tekst */
+  --label: #e6ebf2;
+  --label2: #9aa6b8;
+  --label3: #6b778a;
+  /* sygnały */
+  --hz: #f2a900;
+  --green: #6fd08c;
+  --red: #f0585c;
+  --gold: #f2a900;
+  --goldf: #f2a900;
+  --orange: #f2a900;
+  --tint: #f2a900;
+  --link: #f2a900;
+  --blue: #6ea8de;
+  --card: var(--bg1);
+  --font: Saira, Znaki, 'Arial Narrow', system-ui, sans-serif;
+  --mono: 'B612 Mono', Saira, Znaki, ui-monospace, monospace; /* cyfry i znaki z B612 Mono, litery z Sairy */
+  --stn: 'Saira Stencil One', Saira, sans-serif;
+  --rail: 60px;
+  --bar: 44px;
+  --gap: 7px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}

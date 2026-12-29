@@ -55,9 +55,9 @@ function plDraw(t) {
       if (plBalls.length < 5) sfx('tick');
     }
     const gr = c.createRadialGradient(x - 2, y - 3, 1, x, y, g.rad);
-    gr.addColorStop(0, '#fff3cf');
-    gr.addColorStop(0.45, '#ffc44d');
-    gr.addColorStop(1, '#ff6a35');
+    gr.addColorStop(0, '#fff6df');
+    gr.addColorStop(0.45, '#f2a900');
+    gr.addColorStop(1, '#8a5f00');
     c.beginPath();
     c.arc(x, y, g.rad, 0, 7);
     c.fillStyle = gr;
@@ -81,7 +81,7 @@ function plLand(b) {
     e.classList.add('hit');
   }
   sfx(b.x >= 3 ? 'win' : 'drop');
-  if (b.x >= 8 && e) burst(e, '#FFC95C', 40);
+  if (b.x >= 8 && e) burst(e, '#f2a900', 40);
   $('plR').innerHTML =
     `<span class="${b.x >= 1 ? 'gup' : 'gdn'}">${b.x >= 1 ? '+' : ''}${fm(b.v)}</span>` +
     [...$('plR').children]

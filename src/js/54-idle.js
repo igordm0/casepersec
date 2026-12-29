@@ -141,7 +141,7 @@ function vitFloat(e, t) {
   e.appendChild(d);
   setTimeout(() => d.remove(), 1100);
 }
-/* klik monety: skiny w gablocie od razu dorzucają swoje i ładuje się gorączka */
+/* stuknięcie w skrzynkę: skiny w gablocie od razu dorzucają swoje i ładuje się gorączka */
 function lnClick(crit) {
   if (D) gabAdv(crit ? 0.6 : 0.2);
   if (fevOn()) return;
@@ -153,14 +153,19 @@ function lnClick(crit) {
     sfx('gold');
     vib([20, 30, 40]);
     toast('🔥 GORĄCZKA! Gablota ×4 przez 12 sekund', 2200);
-    FX.confetti(50, ['#FF8A54', '#FFC95C', '#FF5A2E']);
+    FX.confetti(50, ['#FF8A54', '#f2a900', '#FF5A2E']);
   }
 }
 function fevDraw() {
   $('fevB').style.width = (fevOn() ? (fevT - Date.now()) / 120 : fev) + '%';
   $('fevW').classList.toggle('on', fevOn());
-  $('fevT').textContent = fevOn() ? `Gorączka ×4 · ${Math.ceil((fevT - Date.now()) / 1000)} s` : 'Klikaj, żeby odpalić gorączkę';
-  document.body.classList.toggle('frenzy', fevOn() || gRush > Date.now());
+  $('fevT').textContent = fevOn() ? `Gorączka ×4 · ${Math.ceil((fevT - Date.now()) / 1000)} s` : 'Stukaj, żeby odpalić gorączkę';
+  const hot = fevOn() || gRush > Date.now();
+  document.body.classList.toggle('frenzy', hot);
+  if (glOk() && GLB.hot !== hot && fxOk()) {
+    GLB.hot = hot;
+    CGL.fever(hot); // w gorączce wieko jest uchylone, a ze środka bije światło
+  }
 }
 function lnGo(c, free) {
   if (spinning || !c) return;
@@ -172,7 +177,6 @@ function lnGo(c, free) {
   if (n) {
     cnt = n;
     renderCnt();
-    setRolls(c);
     renderTop();
   }
 }
@@ -247,7 +251,7 @@ const UPG = [
   [
     'al',
     'Auto-klik',
-    'klika monetę za ciebie',
+    'stuka w skrzynkę za ciebie',
     () => S.al,
     () => c2(),
     999,
@@ -378,8 +382,8 @@ function pkSpawn(now) {
     const r = b.getBoundingClientRect(),
       x = r.left + r.width / 2,
       y = r.top + r.height / 2;
-    FX.spark(x, y, '#FFC95C', 50, 480);
-    FX.coins(x, y, 18, '#FFD36E', '#E8920C');
+    FX.spark(x, y, '#f2a900', 50, 480);
+    FX.bills(x, y, 18);
     sfx('gold');
     vib([20, 30, 40]);
     off();
@@ -469,7 +473,7 @@ function offline(from = S.last, stillOpen = false) {
 $('bkOk').addEventListener('click', () => {
   $('m-back').classList.remove('on');
   const r = $('money').getBoundingClientRect();
-  FX.coins(r.left + r.width / 2, r.bottom, 24, '#FFD36E', '#E8920C');
+  FX.bills(r.left + r.width / 2, r.bottom, 24);
 });
 $('bkB').addEventListener('click', (e) => {
   const b = e.target.closest('[data-bf]');

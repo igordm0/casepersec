@@ -2,9 +2,9 @@
 const SKT = [
   [
     '🖱️ Kliker',
-    '#ff7a3c',
+    '#f2a900',
     [
-      ['k1', 'Mocna ręka', '+8% za klik monety'],
+      ['k1', 'Mocna ręka', '+8% za stuknięcie'],
       ['k2', 'Celne oko', '+1% szansy na kryta'],
       ['k3', 'Ciężki kryt', '+0,4× do mnożnika kryta'],
       ['k4', 'Automat', '+8% do auto-klikacza'],
@@ -12,17 +12,17 @@ const SKT = [
   ],
   [
     '💼 Inwestor',
-    '#3ddc84',
+    '#f2a900',
     [
       ['i1', 'Nocna zmiana', 'offline: +1 h limitu, +4% zarobku'],
       ['i2', 'Handlarz', '+1,5% więcej za sprzedaż'],
-      ['i3', 'Oszczędny', 'ulepszenia monety tańsze o 4%'],
+      ['i3', 'Oszczędny', 'ulepszenia klika tańsze o 4%'],
       ['i4', 'Kapitał startowy', '+$300 na start po prestiżu'],
     ],
   ],
   [
     '📦 Kolekcjoner',
-    '#4ea8ff',
+    '#f2a900',
     [
       ['c1', 'Kolekcjoner', '+8% kasy i XP za skompletowanie'],
       ['c2', 'StatTrak™', '+1% szansy na StatTrak™'],
@@ -32,7 +32,7 @@ const SKT = [
   ],
   [
     '🎲 Hazardzista',
-    '#a66bff',
+    '#f2a900',
     [
       ['h1', 'Zimna krew', 'upgrader +0,6 pkt szansy, jackpot −0,6% prowizji'],
       ['h2', 'Podkręcacz', 'podkręcanie tańsze o 7%'],
@@ -42,7 +42,7 @@ const SKT = [
   ],
   [
     '⭐ Weteran',
-    '#f0b93a',
+    '#f2a900',
     [
       ['x1', 'Szybka nauka', '+6% XP ze wszystkiego'],
       ['x2', 'Rutyna', '+15% XP z bonusu dnia'],

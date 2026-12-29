@@ -1,4 +1,4 @@
-/* ===== kasyno: sala gier i wspólne funkcje zakładów ===== */
+/* ===== kasyno: lista gier, jeden stół i wspólne funkcje zakładów ===== */
 const CG = {
   crash: 'Crash',
   plk: 'Plinko',
@@ -13,26 +13,30 @@ const CG = {
   cf: 'Coinflip',
 };
 function casOpen(k) {
-  if (cr.state === 'run' || bj.state !== 'idle' || slBusy || tw.on || mn.on) {
+  k = CG[k] ? k : ctab || lsGet('casepersec-cas') || 'plk';
+  if (!CG[k]) k = 'plk';
+  if (k !== ctab && (cr.state === 'run' || bj.state !== 'idle' || slBusy || tw.on || mn.on)) {
     toast('Dokończ rundę, zanim zmienisz grę');
     return;
   }
+  if (k !== ctab) Object.assign(CAS, { w: 0, sum: 0, n: 0 });
   ctab = k;
-  $('cLobby').hidden = !!k;
-  $('cHead').hidden = !k;
-  $('cName').textContent = CG[k] || '';
+  lsSet('casepersec-cas', k);
+  $('cName').textContent = CG[k];
+  document.querySelectorAll('#cLobby .cgt').forEach((b) => b.classList.toggle('on', b.dataset.c === k));
   Object.keys(CG).forEach((x) => ($('c-' + x).hidden = x !== k));
-  $('p-casino').scrollTop = 0;
+  $('cStage').scrollTop = 0;
   ({ jack: renderJack, bt: btRender, cf: cfRender, plk: plSetup, sl: slSetup, tw: twRender, dc: dcRender })[k]?.();
   renderCLock();
   lobbyInfo();
+  hudDraw();
 }
 $('p-casino').addEventListener('click', (e) => {
   const b = e.target.closest('[data-c]');
   if (b) casOpen(b.dataset.c);
 });
 function lobbyInfo() {
-  if (ctab || pane !== 'casino' || !D) return;
+  if (pane !== 'casino' || !D) return;
   const t = (k, x) => {
     const e = document.querySelector(`#cLobby [data-c="${k}"] small`);
     if (e && e.textContent !== x) e.textContent = x;

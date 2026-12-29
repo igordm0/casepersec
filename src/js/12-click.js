@@ -57,7 +57,7 @@ function acBlock(why) {
   $('coin').classList.add('locked');
   setTimeout(() => $('coin').classList.remove('locked'), sec * 1000);
 }
-// test człowieka: co ~200–350 szybkich kliknięć pojawia się cel w losowym miejscu; auto-clicker klika dalej w monetę i wpada
+// test człowieka: co ~200–350 szybkich kliknięć pojawia się cel w losowym miejscu; auto-clicker klika dalej w skrzynkę i wpada
 function capStart() {
   if (AC.cap) return;
   const b = document.createElement('button');
@@ -125,7 +125,7 @@ function acOk(e) {
     return false;
   }
   if (AC.cap) {
-    if (++AC.cap.miss >= 20) acBlock('dalej klikał w monetę zamiast w cel testu');
+    if (++AC.cap.miss >= 20) acBlock('dalej klikał w skrzynkę zamiast w cel testu');
     else toast('🎯 Najpierw dotknij celu na ekranie', 1200);
     return false;
   }
@@ -195,10 +195,11 @@ $('coin').addEventListener('pointerdown', (e) => {
   if (!acOk(e)) return;
   coinHit(e, $('coinwrap'));
 });
+/* stuknięcie w skrzynkę: metal, odskok, liczba i banknoty */
 function coinHit(e, wrap) {
   const crit = Math.random() < critCh(),
     v = r2(perClick() * (crit ? critX() : 1));
-  if (crit) sfx('crit');
+  sfx(crit ? 'crit' : 'hit');
   addMoney(v);
   lnClick(crit);
   S.clicks++;
@@ -211,64 +212,20 @@ function coinHit(e, wrap) {
   renderTop();
   const p = document.createElement('div');
   p.className = 'pop' + (crit ? ' crit' : '');
-  p.textContent = (crit ? 'KRYT! +' : '+') + fm(v);
+  p.textContent = (crit ? 'KRYT +' : '+') + fm(v);
   const r = wrap.getBoundingClientRect();
   p.style.left = e.clientX - r.left - 30 + wrap.scrollLeft + 'px';
   p.style.top = e.clientY - r.top - 24 + 'px';
   wrap.appendChild(p);
   setTimeout(() => p.remove(), 800);
   if (wrap === $('coinwrap')) {
-    const c = $('coin'),
-      q = c.getBoundingClientRect();
-    c.style.setProperty('--ty', ((e.clientX - q.left) / q.width - 0.5) * 26 + 'deg');
-    c.style.setProperty('--tx', -((e.clientY - q.top) / q.height - 0.5) * 26 + 'deg');
-    clearTimeout(cmb.tt);
-    cmb.tt = setTimeout(() => {
-      c.style.setProperty('--tx', '0deg');
-      c.style.setProperty('--ty', '0deg');
-    }, 130);
-    const T = TIERC[wrap.dataset.t] || TIERC.gold;
-    FX.coins(e.clientX, e.clientY, crit ? 9 : 2, T[0], T[1]);
+    if (glOk() && fxOk()) CGL.hit(((e.clientX - r.left) / r.width - 0.5) * 2, crit);
+    FX.bills(e.clientX, e.clientY, crit ? 9 : 1);
     comboHit();
   }
-  if (crit) {
-    FX.spark(e.clientX, e.clientY, '#FF8A54', 22, 360);
-    vib(18);
-  } else vib(5);
+  FX.chips(e.clientX, e.clientY, crit ? 16 : 5);
+  vib(crit ? 18 : 5);
 }
-let NBUF = null;
-function noise(d, v) {
-  const c = actx();
-  if (!c) return;
-  if (!NBUF) {
-    NBUF = c.createBuffer(1, c.sampleRate * 0.25, c.sampleRate);
-    const a = NBUF.getChannelData(0);
-    for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1;
-  }
-  const t = c.currentTime,
-    o = c.createBufferSource(),
-    g = c.createGain(),
-    f = c.createBiquadFilter();
-  o.buffer = NBUF;
-  f.type = 'lowpass';
-  f.frequency.value = 1800;
-  g.gain.setValueAtTime(v, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(f);
-  f.connect(g);
-  g.connect(c.destination);
-  o.start(t);
-  o.stop(t + d + 0.02);
-}
-const TIERC = {
-  silver: ['#FFB56B', '#E0531F'],
-  gold: ['#FFD36E', '#E8920C'],
-  blue: ['#9FD0FF', '#3E7FD6'],
-  purple: ['#D9B8FF', '#8650DB'],
-  red: ['#FFA79A', '#D4392E'],
-  holo: ['#FFF1C2', '#FF7AB8'],
-};
-const coinTier = (r) => (r >= 17 ? 'holo' : r >= 16 ? 'red' : r >= 14 ? 'purple' : r >= 10 ? 'blue' : r >= 6 ? 'gold' : 'silver');
 const cmb = { n: 0, t: 0, tt: 0 };
 function comboHit() {
   cmb.n++;
@@ -278,9 +235,9 @@ function comboHit() {
     b.innerHTML = `Seria <b>${cmb.n}</b>`;
     b.classList.add('on');
     if (cmb.n % 50 === 0) {
-      sfx('win');
+      sfx('cash');
       const r = $('coin').getBoundingClientRect();
-      FX.coins(r.left + r.width / 2, r.top + r.height / 2, 26, ...(TIERC[$('coinwrap').dataset.t] || TIERC.gold));
+      FX.bills(r.left + r.width / 2, r.top + r.height / 2, 24);
       vib(25);
     }
   }

@@ -35,19 +35,54 @@ const mkLeft = (t) => {
 const wName = (c) => `${c.st ? '<span class="st">ST</span> ' : ''}${esc(Gab.weaponOf(c.n))}`;
 const sName = (n) => esc(n.split(' | ')[1] || 'Vanilla');
 
+/* wiersz notowań: obrazek, nazwa, stan, wykres doby, kurs, cena */
+const mkRow = (attr, c, chg, price, cls) =>
+  `<button class="mkw ${cls}" ${attr} data-k="${RK(c.r)}" style="--rc:${RC[c.r]}"><img src="${esc(imgOf(c.n))}" alt="" loading="lazy"><span class="mkn"><b>${wName(c)}</b><small>${sName(c.n)}</small></span><i class="wt w-${c.w}">${c.w && c.w !== 'V' ? c.w : ''}</i>${mkSpark(c.n, 60, 22, 24, 13)}${chg}<em>${price}</em></button>`;
+/* panel obok listy zawsze coś pokazuje: wybrany wiersz albo pierwszy dostępny */
+function mkAuto() {
+  const rows = [...$('mkBody').querySelectorAll('.mkw')],
+    on = rows.find(
+      (r) =>
+        mkCur &&
+        (mkCur.buy ? r.dataset.mo === String(mkCur.i) : r.dataset.ms === String(mkCur.id)) &&
+        !r.classList.contains('sold'),
+    ),
+    r = on || rows.find((x) => !x.classList.contains('sold'));
+  $('m-mk').hidden = !r;
+  if (r) mkPick(r);
+}
+function mkPick(r) {
+  if (r.dataset.mo != null) {
+    const o = mkOffers().list[+r.dataset.mo];
+    if (mkBought(o)) return;
+    mkSheet({ ...o, buy: true, o, i: +r.dataset.mo });
+  } else {
+    const it = S.inv.find((i) => i.id === +r.dataset.ms);
+    if (!it) return;
+    mkSheet({ n: it.n, w: it.w, st: it.st, r: it.r, v: priceOf(it), id: it.id, sell: mkSell(it) });
+  }
+  document.querySelectorAll('#mkBody .mkw').forEach((x) => x.classList.toggle('on', x === r));
+}
 function mkRender() {
   if (!D) return;
   document.querySelectorAll('#mkTabs button').forEach((b) => b.classList.toggle('on', b.dataset.mt === mkTab));
   const box = $('mkBody');
   box.dataset.t = mkTab;
+  $('mkX2').dataset.t = mkTab;
   if (mkTab === 'buy') {
     const o = mkOffers();
     box.innerHTML = o.list
-      .map(
-        (c, i) =>
-          `<button class="mkc${c.hot ? ' deal' : ''}${mkBought(c) ? ' sold' : ''}" data-mo="${i}" style="--rc:${RC[c.r]}">${c.hot ? '<u>Okazja −15%</u>' : pct(c.k)}<img src="${esc(imgOf(c.n))}" alt=""><span class="mkn"><b>${wName(c)}</b><small>${sName(c.n)}${c.w !== 'V' ? ', ' + c.w : ''}</small></span><em>${mkBought(c) ? 'Kupione' : fm(c.price)}</em></button>`,
+      .map((c, i) =>
+        mkRow(
+          `data-mo="${i}"`,
+          c,
+          c.hot ? '<i class="pc2 deal">−15%</i>' : pct(c.k),
+          mkBought(c) ? 'Kupione' : fm(c.price),
+          mkBought(c) ? 'sold' : '',
+        ),
       )
       .join('');
+    mkAuto();
   } else if (mkTab === 'sell') {
     const L = S.inv
       .filter((i) => isWpn(i.n))
@@ -55,11 +90,9 @@ function mkRender() {
       .sort((a, b) => b.v - sellVal(b.it) - (a.v - sellVal(a.it)))
       .slice(0, 60);
     box.innerHTML = L.length
-      ? L.map(
-          ({ it, k, v }) =>
-            `<button class="mkc${v > sellVal(it) ? '' : ' low'}" data-ms="${it.id}" style="--rc:${RC[it.r]}">${pct(k)}<img src="${esc(imgOf(it.n))}" alt=""><span class="mkn"><b>${wName(it)}</b><small>${sName(it.n)}${it.w && it.w !== 'V' ? ', ' + it.w : ''}</small></span><em>${fm(v)}</em></button>`,
-        ).join('')
+      ? L.map(({ it, k, v }) => mkRow(`data-ms="${it.id}"`, it, pct(k), fm(v), v > sellVal(it) ? '' : 'low')).join('')
       : '<div class="empty">Nie masz skinów na sprzedaż. Otwórz skrzynkę albo kup coś w okazjach.</div>';
+    mkAuto();
   } else {
     const o = Mk.orders(NOW());
     box.innerHTML = o.list
@@ -118,18 +151,20 @@ function mkSheet(c) {
     hi = Math.max(...ch);
   $('mkS').style.setProperty('--rc', RC[c.r]);
   $('mkS').innerHTML =
-    `<div class="mkp"><img src="${esc(imgOf(c.n))}" alt=""></div><div class="mkd"><h2>${c.st ? '<span class="st">StatTrak™</span> ' : ''}${esc(c.n)}</h2><p class="mute">${c.w && c.w !== 'V' ? WFULL[c.w] + ', ' : ''}cena katalogowa ${fm(c.v)}</p><div class="mkch">${mkSpark(c.n, 300, 84, 24, 49)}<span>${Math.round(hi * 100)}%</span><span>${Math.round(lo * 100)}%</span></div><p class="mute">Kurs z ostatniej doby. Teraz ${Math.round(mkK(c.n) * 100)}% ceny.</p></div>`;
-  $('mkGo').textContent = c.buy ? `Kup za ${fm(c.o.price)}` : `Sprzedaj za ${fm(c.sell)}`;
-  $('mkGo').disabled = c.buy ? S.money < c.o.price : false;
-  $('mkX').textContent = c.buy && S.money < c.o.price ? `Brakuje ${fm(c.o.price - S.money)}` : 'Zamknij';
-  $('m-mk').dataset.k = k >= 1 ? 'gup' : 'gdn';
-  $('m-mk').classList.add('on');
+    `<div class="mkp" data-k="${RK(c.r)}"><img src="${esc(imgOf(c.n))}" alt=""></div><div class="mkd"><h2>${c.st ? '<span class="st">ST</span> ' : ''}${esc(c.n)}</h2><p class="mute">${RN[c.r]}${c.w && c.w !== 'V' ? ', ' + WFULL[c.w] : ''}</p><div class="mkch">${mkSpark(c.n, 300, 84, 24, 49)}<span>${Math.round(hi * 100)}%</span><span>${Math.round(lo * 100)}%</span></div><div class="mkq"><span>Katalog<b>${fm(c.v)}</b></span><span>Kurs<b>${Math.round(mkK(c.n) * 100)}%</b></span></div></div>`;
+  const miss = c.buy && S.money < c.o.price;
+  $('mkGo').innerHTML = miss
+    ? `Brakuje <i>${fm(c.o.price - S.money)}</i>`
+    : c.buy
+      ? `Kup <i>${fm(c.o.price)}</i>`
+      : `Sprzedaj <i>${fm(c.sell)}</i>`;
+  $('mkGo').className = c.buy ? 'btn' : 'btn green';
+  $('mkGo').disabled = miss;
+  $('m-mk').dataset.t = k >= 1 ? 'gup' : 'gdn';
 }
-$('mkX').addEventListener('click', () => $('m-mk').classList.remove('on'));
 $('mkGo').addEventListener('click', () => {
   const c = mkCur;
   if (!c) return;
-  $('m-mk').classList.remove('on');
   mkCur = null;
   if (c.buy) {
     const o = c.o;
@@ -159,7 +194,7 @@ $('mkGo').addEventListener('click', () => {
     mis('sell', v);
     mis('mk');
     hist('📈', `Rynek: sprzedaż ${esc(c.n)}`, v);
-    sfx('win');
+    sfx('cash');
     toast(`Sprzedano na rynku za ${fm(v)}`, 2000);
     save();
     renderTop();
@@ -167,16 +202,10 @@ $('mkGo').addEventListener('click', () => {
   }
 });
 $('mkBody').addEventListener('click', (e) => {
-  const a = e.target.closest('[data-mo]'),
-    s = e.target.closest('[data-ms]'),
+  const r = e.target.closest('.mkw'),
     z = e.target.closest('[data-mz]');
-  if (a) {
-    const o = mkOffers().list[+a.dataset.mo];
-    if (!mkBought(o)) mkSheet({ ...o, buy: true, o });
-  } else if (s) {
-    const it = S.inv.find((i) => i.id === +s.dataset.ms);
-    if (it) mkSheet({ n: it.n, w: it.w, st: it.st, r: it.r, v: priceOf(it), id: it.id, sell: mkSell(it) });
-  } else if (z) mkOrder(+z.dataset.mz);
+  if (r) mkPick(r);
+  else if (z) mkOrder(+z.dataset.mz);
 });
 /* --- zlecenia --- */
 let mkOr = null,
@@ -250,7 +279,7 @@ $('orGo').addEventListener('click', () => {
     S.st.sold = r2(S.st.sold + v);
     hist('📈', `Zlecenie: ${esc(items[0].n)}`, v);
     sfx('gold');
-    burst($('mkBody'), '#FFC95C', 30);
+    burst($('mkBody'), '#f2a900', 30);
     toast(`Zlecenie zrobione: +${fm(v)}`, 2400);
   }
   save();

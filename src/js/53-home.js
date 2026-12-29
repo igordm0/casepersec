@@ -23,20 +23,40 @@ function nextGoal() {
     r = myR();
   return (goalC = { ...g, nx, rk: r < 17 && RK_T[r + 1] === cdN() + 1 ? RANKS[r + 1][0] : null });
 }
+/* skrzynka stojąca na blacie: następny cel, a bez celu ostatnio otwierana */
+const homeCase = () => (nextGoal() || {}).c || D.cases.find((c) => kindOf(c) === 'case');
 function renderGoal() {
   const g = nextGoal(),
-    b = $('goal');
-  b.hidden = !g;
-  if (!g) return;
-  const key = g.c.name + g.p.have + g.p.done + (g.nx ? g.nx.name : '');
-  if (b.dataset.k === key) return;
+    b = $('goal'),
+    c = homeCase();
+  b.hidden = !c;
+  if (!c) return;
+  const key = c.name + (g ? `${g.p.have}${g.p.done}${g.nx ? g.nx.name : ''}` : '') + lnFr(c.name);
+  if (b.dataset.k === key) return goalPay();
   b.dataset.k = key;
-  b.innerHTML = `<img src="${esc(IMG(g.c.img))}" alt=""><div><small>${g.p.done ? 'Kolekcja gotowa' : 'Następny cel'}</small><b>${esc(lnNm(g.c))}</b><div class="xpbar"><i style="width:${(g.p.have / g.p.total) * 100}%"></i></div><span>${g.p.done ? 'Odbierz nagrodę i odblokuj następną' : `${g.p.have} z ${g.p.total}`}${g.rk ? ` · ranga ${g.rk}` : g.nx ? ` · odblokuje ${esc(g.nx.name)}` : ''}</span></div><span class="btn${g.p.done ? ' green' : ''}">${g.p.done ? 'Odbierz' : '<svg viewBox="0 0 24 24" aria-label="Otwórz"><path d="M9 5l7 7-7 7"/></svg>'}</span>`;
+  const done = g && g.p.done;
+  b.innerHTML = `<button class="gl1" data-g="v"><img src="${esc(IMG(c.img))}" alt=""><span><b>${esc(shortCase(c))}</b><small>${done ? 'Kolekcja gotowa' : g ? `${g.p.have}/${g.p.total}${g.rk ? `, ranga ${g.rk}` : ''}` : 'Wszystko zebrane'}</small></span>${g ? `<u class="xpbar"><i style="width:${(g.p.have / g.p.total) * 100}%"></i></u>` : ''}</button><button class="btn${done ? ' green' : ''}" data-g="${done ? 'd' : 'o'}">${done ? 'Odbierz' : 'Otwórz <i></i>'}</button>`;
+  goalPay();
+  glSync();
 }
-$('goal').addEventListener('click', () => {
-  const g = nextGoal();
-  if (!g || spinning) return;
-  if (g.p.done) {
+/* cena i stan przycisku na bieżąco, pasek w przycisku pokazuje, ile już uzbierane */
+function goalPay() {
+  if (pane !== 'click' || !D) return;
+  const o = $('goal').querySelector('[data-g=o]');
+  if (!o) return;
+  const c = lnCost(homeCase(), 1),
+    t = c > 0 ? fm(c) : 'gratis',
+    ok = S.money >= c;
+  if (o.lastElementChild.textContent !== t) o.lastElementChild.textContent = t;
+  o.classList.toggle('no', !ok);
+  o.style.setProperty('--p', ok ? '100%' : ((S.money / c) * 100).toFixed(1) + '%');
+}
+$('goal').addEventListener('click', (e) => {
+  const g = nextGoal(),
+    a = e.target.closest('[data-g]')?.dataset.g,
+    c = homeCase();
+  if (!a || spinning) return;
+  if (a === 'd') {
     renderMis();
     const b = [...document.querySelectorAll('#p-mis [data-cc]')].find((x) => x.dataset.cc === g.c.name);
     if (b) {
@@ -47,10 +67,16 @@ $('goal').addEventListener('click', () => {
     } else go('mis');
     return;
   }
-  go('cases');
-  ckind = kindOf(g.c);
-  document.querySelectorAll('#caseTabs button').forEach((x) => x.classList.toggle('on', x.dataset.k === ckind));
-  openView(D.cases.indexOf(g.c));
+  if (a === 'o' && S.money < lnCost(c, 1)) {
+    toast(`Brakuje ${fm(lnCost(c, 1) - S.money)}. Stukaj w skrzynkę`, 1600);
+    return;
+  }
+  lnGo(c, a === 'o' && lnFr(c.name) ? 1 : 0);
+  if (a === 'o') {
+    if (!lnFr(c.name)) cnt = 1;
+    renderCnt();
+    doOpen();
+  }
 });
 const art = (id, k, h) => {
   const e = $(id);
@@ -67,12 +93,12 @@ function renderHome() {
     rd = [...d, ...((S.mis && S.mis.w) || [])].filter((m) => m.done && !m.cl).length,
     dn = d.filter((m) => m.done).length,
     nn = d.length || 3;
-  $('hMis').textContent = rd ? `Odbierz ${rd}` : `${dn} z ${nn}`;
+  $('hMis').textContent = rd ? `Odbierz ${rd}` : 'Misje';
   $('hMisD').textContent = rd ? 'nagroda czeka' : ($('misReset').textContent || 'co 2 h').replace('nowe ', '');
   $('hMis').closest('.hc').classList.toggle('rdy', !!rd);
   {
     const pr = (d.reduce((a, m) => a + Math.min(1, m.prog / m.goal), 0) / nn) * 100;
-    art('aMis', Math.round(pr), () => `<i class="aring" style="--p:${pr}"></i>`);
+    art('aMis', Math.round(pr) + dn / 10, () => `<i class="aring">${dn}/${nn}</i>`);
   }
   {
     const r = S.tr && S.tr.run,
@@ -84,12 +110,12 @@ function renderHome() {
       .classList.toggle('rdy', !!r || left <= 0);
     art('aTr', r ? r.it.n : 'k', () => `<img src="${esc(imgOf(r ? r.it.n : trPoster()))}" alt="">`);
     const o = mkHot();
-    $('hMk').textContent = o ? `${fm(o.price)}` : 'Rynek';
-    $('hMkD').textContent = o ? 'okazja −15%' : 'nowe okazje co 20 min';
+    $('hMk').textContent = 'Rynek';
+    $('hMkD').textContent = o ? `okazja ${fms(o.price)}` : 'okazje co 20 min';
     art('aMk', o ? o.n : '-', () => (o ? `<img src="${esc(imgOf(o.n))}" alt="">` : ''));
     const dc = dlvTop(),
       n = lnFrAll();
-    $('hDl').textContent = n ? `Otwórz ×${n}` : 'Dostawa';
+    $('hDl').textContent = n ? `Dostawa ×${n}` : 'Dostawa';
     $('hDlD').textContent = n >= lnCap() ? 'magazyn pełny' : `za ${lnTime(dlvT() * (1 - (L_().dp || 0)))}`;
     $('hDl')
       .closest('.hc')
@@ -98,8 +124,8 @@ function renderHome() {
   }
   const f = whFree(),
     l = WHC - (Date.now() - evS().ft);
-  $('hWh').textContent = f ? `${f} ${f === 1 ? 'spin' : f < 5 ? 'spiny' : 'spinów'}` : 'Wkrótce';
-  $('hWhD').textContent = f ? 'za darmo' : `za ${Math.floor(l / 36e5)} h ${Math.floor((l % 36e5) / 6e4)} min`;
+  $('hWh').textContent = f ? `Koło ×${f}` : 'Koło';
+  $('hWhD').textContent = f ? 'darmowy spin' : `za ${Math.floor(l / 36e5)} h ${Math.floor((l % 36e5) / 6e4)} min`;
   $('hWh').closest('.hc').classList.toggle('rdy', !!f);
 }
 $('p-click').addEventListener('scroll', (e) => document.body.classList.toggle('scr', e.target.scrollTop > 24), { passive: true });
@@ -112,7 +138,7 @@ function tipTick() {
     if (S.clicks < 12 && !S.opened) {
       if (pane === 'click') {
         el = $('coin');
-        tx = 'Klikaj w monetę, żeby zarobić pierwszą kasę';
+        tx = 'Stukaj w skrzynkę, żeby zarobić pierwszą kasę';
       }
     } else if (!S.opened && S.money >= 3) {
       if (pane === 'click') {
@@ -157,6 +183,7 @@ document.addEventListener(
   (e) => {
     const b = e.target.closest('button,.rrow,.mi,.lrow');
     if (!b || b.disabled || b.id === 'coin' || b.closest('#mnG')) return;
+    if (b.dataset.g === 'o' || b.id === 'openBtn' || b.id === 'opGo' || b.closest('#op')) return vib(6);
     if (b.closest('#rail')) sfx('nav');
     else sfx('tap');
     vib(4);
@@ -190,13 +217,17 @@ $('fxBtn').addEventListener('click', () => {
   lsSet('casepersec-fx', FXON ? '1' : '0');
   $('fxBtn').classList.toggle('on', FXON);
   document.documentElement.classList.toggle('nofx', !FXON);
+  hudTog();
 });
+hudTog();
+turboSet(OP.turbo);
 /* ekran startowy */
 {
   const t0 = Date.now(),
     sp = $('splash'),
     iv = setInterval(() => {
       if ((D && Date.now() - t0 > 900) || Date.now() - t0 > 7000) {
+        glSync();
         clearInterval(iv);
         sp.classList.add('out');
         navFx();
@@ -214,7 +245,6 @@ const MCL = {
   'm-cf': 'cfOk',
   'm-gab': 'gabCancel',
   'm-sets': 'stOk',
-  'm-mk': 'mkX',
   'm-perk': '',
   'm-stk': 'stkOk',
   'm-msg': 'msgOk',

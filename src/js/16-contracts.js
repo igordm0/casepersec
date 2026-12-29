@@ -21,6 +21,20 @@ function renderWork() {
 const NEXT = { 5: 6, 6: 0, 0: 1, 1: 2, 2: 3, 3: 4 },
   CTIERS = [5, 6, 0, 1, 2, 3];
 const conNeed = () => (conTier === 3 ? 5 : 10);
+/* „Do kontraktu” z okna skina: dokłada do rozpoczętego kontraktu albo zaczyna nowy w tej rzadkości */
+function conPut(it) {
+  const old = conSel.map((id) => S.inv.find((i) => i.id === id)).filter(Boolean);
+  if (it.r !== conTier || (old.length && old[0].st !== it.st) || old.length >= conNeed()) {
+    conTier = it.r;
+    conSel = [];
+  }
+  if (!conSel.includes(it.id)) conSel.push(it.id);
+  smp('casing');
+  hudDraw();
+  const n = conSel.length,
+    m = conNeed();
+  toast(n >= m ? 'Kontrakt gotowy do podpisu: Wymiana → Kontrakty' : `Kontrakt ${RN[conTier]}: ${n} z ${m}`, 1800);
+}
 function renderCon() {
   const ids = new Set(S.inv.map((i) => i.id));
   conSel = conSel.filter((id) => ids.has(id));

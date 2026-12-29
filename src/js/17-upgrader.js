@@ -72,10 +72,10 @@ function renderTargets() {
         a[0] && imgOf(a[0].n),
         a.length ? (a.length > 1 ? a.length + ' skiny' : esc(a[0].n)) : 'Wybierz skiny',
         a.length ? fm(V) : '',
-        a[0] ? RC[a[0].r] : '#7583A1',
+        a[0] ? RC[a[0].r] : '#465264',
       ) +
       `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>` +
-      card(c && imgOf(c.n), c ? esc(c.n) + (c.w !== 'V' ? ' · ' + c.w : '') : 'Cel', c ? fm(c.v) : '', c ? RC[c.r] : '#7583A1');
+      card(c && imgOf(c.n), c ? esc(c.n) + (c.w !== 'V' ? ' · ' + c.w : '') : 'Cel', c ? fm(c.v) : '', c ? RC[c.r] : '#465264');
   }
   const ch = upChance();
   $('upChance').textContent = (Math.round(ch * 1000) / 10).toString().replace('.', ',') + '%';
@@ -213,7 +213,7 @@ $('upGo').addEventListener('click', () => {
     if (!win) {
       gg.classList.add('shk');
       setTimeout(() => gg.classList.remove('shk'), 500);
-    } else burst(gg, '#3ddc84');
+    } else burst(gg, '#6fd08c');
     setTimeout(() => {
       gg.classList.remove('uw', 'ul');
       $('upRes').textContent = '';

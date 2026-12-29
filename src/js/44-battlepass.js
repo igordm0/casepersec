@@ -215,7 +215,7 @@ function renderProf() {
     (myR() < 17
       ? `Ranga = etap gry: następna (${RANKS[myR() + 1][0]}) przy ${RK_T[myR() + 1]} skompletowanych pojemnikach (masz ${cdN()}). `
       : 'Masz Global Elite! ') +
-    `Poziom wzmacnia monetę: +${Math.round((cMult() - 1) * 100)}% za klik, auto-klikacz +${Math.round((mult() - 1) * 100)}%. Nowe skrzynki odblokowujesz, kompletując inne tego samego typu.`;
+    `Poziom wzmacnia stuknięcie: +${Math.round((cMult() - 1) * 100)}% za klik, auto-klikacz +${Math.round((mult() - 1) * 100)}%. Nowe skrzynki odblokowujesz, kompletując inne tego samego typu.`;
   const d = daily();
   renderPass();
   $('achN').textContent = `${Object.keys(S.ach).filter((k) => ACH.some((a) => a[0] === k)).length}/${ACH.length}`;

@@ -133,37 +133,31 @@ function openView(i) {
         );
       })
       .join('');
-    setRolls(cs);
     renderTop();
+    glSync();
     $('p-cases').scrollTop = 0;
     return;
   }
   const sv = kindOf(cs) === 'souvenir',
     its = cs.items.map((n) => ({ n, w: isNW(n) ? 'V' : 'FT', r: D.skins[n].r, st: false, sv })).sort((a, b) => RK(b.r) - RK(a.r));
   const rare = cs.rare.length
-    ? `<div class="it${cs.rare.some((n) => S.got[n]) ? ' got' : ''}" data-var="__rare" style="--rc:${RC[4]}"><img src="${esc(imgOf(cs.rare[0]))}" alt="" loading="lazy"><b>★ Rzadki przedmiot</b><small>${cs.rare.length} wariantów</small><em>${fm(Math.min(...cs.rare.map((n) => priceOf({ n, w: 'FT', r: 4 }))))}+</em></div>`
+    ? `<div class="it${cs.rare.some((n) => S.got[n]) ? ' got' : ''}" data-var="__rare" data-k="6" style="--rc:${RC[4]}"><img src="${esc(imgOf(cs.rare[0]))}" alt="" loading="lazy"><b>★ Rzadki przedmiot</b><small>${cs.rare.length} wariantów</small><em>${fm(Math.min(...cs.rare.map((n) => priceOf({ n, w: 'FT', r: 4 }))))}+</em></div>`
     : '';
   $('contents').innerHTML = rare + its.map((it) => tile(it, `data-var="${esc(it.n)}"`, true, S.got[it.n] ? 'got' : '')).join('');
-  setRolls(cs);
   renderTop();
+  glSync();
   $('p-cases').scrollTop = 0;
 }
 $('back').addEventListener('click', () => {
   if (spinning) return;
   cur = null;
+  serReset();
+  tape = [];
   $('caseView').hidden = true;
   $('caseList').hidden = false;
   renderBoostBtn();
   renderCases();
 });
-function setRolls(cs) {
-  $('rolls').className = cnt > 1 ? (cnt > 5 ? 'm5 m10' : 'm5') : '';
-  $('rolls').innerHTML = Array.from(
-    { length: cnt },
-    () =>
-      `<div class="roul"><div class="strip">${Array.from({ length: 12 }, () => tile(roll(cs), '', false)).join('')}</div></div>`,
-  ).join('');
-}
 const MO_PRICE = { 2: 250, 3: 1000, 4: 3000, 5: 8000, 6: 16000, 7: 32000, 8: 64000, 9: 128000, 10: 256000 };
 let moArm = 0;
 function renderCnt() {
@@ -208,33 +202,11 @@ $('cntSel').addEventListener('click', (e) => {
   }
   cnt = n;
   renderCnt();
-  if (cur != null) setRolls(D.cases[cur]);
   renderTop();
 });
 let lastMulti = [];
 $('openBtn').addEventListener('click', doOpen);
-let crateSeen = null,
-  dropCtx = null;
-// skrzynka drży, pęka i dopiero wtedy rusza losowanie (raz na skrzynkę, przy kolejnych otwarciach bez czekania)
-function crateIntro(cs) {
-  const b = $('rolls').querySelector('.roul');
-  if (!b || !cs.img) return 0;
-  const d = document.createElement('div');
-  d.className = 'crin';
-  d.innerHTML = `<img src="${esc(IMG(cs.img))}" alt="">`;
-  b.appendChild(d);
-  sfx('charge');
-  vib([10, 60, 10, 50, 14, 40, 18]);
-  setTimeout(() => {
-    const r = b.getBoundingClientRect();
-    FX.spark(r.left + r.width / 2, r.top + r.height / 2, '#FFC95C', 46, 520);
-    sfx('open');
-    vib(30);
-    d.classList.add('go');
-    setTimeout(() => d.remove(), 420);
-  }, 820);
-  return 900;
-}
+let dropCtx = null;
 // darmowa sztuka pokrywa skrzynkę z kluczem; dopłata za podkręcenie zostaje
 const lnCost = (cs, n) => {
   const one = oneCost(cs),
@@ -283,7 +255,6 @@ function doOpen() {
   if (D.cases[cur].kind === 'custom' && cnt !== 1) {
     cnt = 1;
     renderCnt();
-    setRolls(D.cases[cur]);
   }
   const cs = D.cases[cur];
   const one = oneCost(cs),
@@ -300,7 +271,6 @@ function doOpen() {
     if (l.fr[cs.name] <= 0) delete l.fr[cs.name];
     l.fo = (l.fo | 0) + frN;
   }
-  if (boostLvl()) for (let k = 0; k < 6; k++) setTimeout(spark, k * 70);
   if (kindOf(cs) === 'custom' && G.net && G.net.openCustom) G.net.openCustom(cs.id, n);
   const isCus = kindOf(cs) === 'custom';
   if (!isCus) S.opened += n;
@@ -318,98 +288,67 @@ function doOpen() {
   if (!isCus) mis('open', n);
   if (cs.kind === 'sticker') mis('openSt', n);
   if (n >= 5) mis('x5');
-  renderTop();
-  save();
-  setRolls(cs);
-  const was = S.cdone[cs.name],
-    intro = n === 1 && fxOk() && crateSeen !== cs.name ? crateIntro(cs) : 0;
-  crateSeen = cs.name;
-  document.body.classList.add('rolling');
-  if (!intro) sfx('open');
-  const strips = [...$('rolls').querySelectorAll('.strip')],
-    wins = [],
-    W = 0;
-  let done = 0;
-  strips.forEach(() => wins.push(roll(cs)));
+  const wins = Array.from({ length: n }, () => roll(cs));
   // opłacone dropy zapisujemy od razu: zamknięcie gry w trakcie animacji ich nie zabierze
   S.pend = { c: cs.name, cus: isCus, one, w: wins };
+  renderTop();
   save();
-  strips.forEach((st, k) => {
-    const win = wins[k];
-    const items = [];
-    for (let i = 0; i < 48; i++) items.push(i === 40 ? win : roll(cs));
-    st.innerHTML = items.map((it) => tile(it, '', false)).join('');
-    setTimeout(
-      () =>
-        spinStrip(st, W, 40, (was ? 2600 : 5000) + k * (n > 5 ? 160 : 350), () => {
-          {
-            const wt = st.children[40];
-            wt.classList.add('won');
-            st.classList.add('fin');
-            vib(12);
-          }
-          if (++done < n) return;
-          setTimeout(
-            () => {
-              spinning = false;
-              S.pend = null;
-              document.body.classList.remove('rolling');
-              const had = wins.map((w) => !!S.got[w.n]),
-                cp0 = isCus ? null : collProg(cs);
-              if (!isCus) lmAdd(cs, wins.length);
-              S.cst = S.cst || {};
-              {
-                const c0 = S.cst[cs.name] || { o: 0, n: 0 };
-                c0.o += wins.length;
-                c0.n = r2(c0.n + wins.reduce((a, w) => a + priceOf(rollVar(w)), 0) - one * wins.length);
-                S.cst[cs.name] = c0;
-              }
-              wins.forEach((w) => {
-                addInv(w);
-                const d0 = S.st.dry;
-                if (!isCus) {
-                  trackDrop(w, cs);
-                  dropAch(w);
-                }
-                if (RK(w.r) >= 4) mis('pink');
-                {
-                  const x = w.v0 / Math.max(0.01, one);
-                  if (x >= 20 && w.v0 >= 5)
-                    announce(
-                      fullName(w) +
-                        ` ×${Math.round(x)}` +
-                        (w.r === 4 && kindOf(cs) === 'case' && d0 >= 150 ? ` 🥶 po ${d0 + 1} skrz.` : ''),
-                      w.r,
-                      w.v0,
-                    );
-                }
-              });
-              autoSell(wins);
-              save();
-              renderTop();
-              renderOdds();
-              {
-                const best = wins.reduce((a, w) => (RK(w.r) > RK(a.r) ? w : a), wins[0]);
-                wins.forEach((w) => hist(w.r === 4 ? '★' : '📦', `${cs.name} → ${fullName(w)}`, w.v0 - one));
-                const top = wins.reduce((a, w) => (w.v0 > a.v0 ? w : a), wins[0]),
-                  tx = top.v0 / Math.max(0.01, one);
-                if (isEpic(top, tx)) showcase(top, tx);
-                else dropSfx(best.r);
-              }
-              refreshGot();
-              const cp1 = isCus ? null : collProg(cs);
-              dropCtx = { cs, one: r2(cost / n), had, cp0, cp1 };
-              if (n > 1) showMulti(wins);
-              else if (wins[0].sold) toast(`${fullName(wins[0])} sprzedany za ${fm(wins[0].sold)}`, 1800);
-              else showItem(wins[0], 'drop');
-              dropCtx = null;
-            },
-            fxOk() ? 480 : 60,
-          );
-        }),
-      intro,
-    );
+  opRun(cs, wins, (tape) => {
+    const ctx = dropCommit(cs, wins, one, r2(cost / n), isCus);
+    spinning = false;
+    if (!tape && RK(wins[0].r) < 5 && n === 1 && ctx.x >= 15) FX.bills(innerWidth / 2, innerHeight * 0.6, 30);
+    if (OP.turbo) {
+      tapeAdd(wins, one);
+      if (tape) {
+        turboEnd(cs);
+        renderTop();
+        return;
+      }
+    }
+    dropCtx = ctx;
+    if (n > 1) showMulti(wins);
+    else if (wins[0].sold) toast(`${fullName(wins[0])} sprzedany za ${fm(wins[0].sold)}`, 1800);
+    else showItem(wins[0], 'drop');
+    dropCtx = null;
+    opHide(true);
+    renderTop();
   });
+}
+/* dopisuje wylosowane skiny do ekwipunku, statystyk, kolekcji i misji */
+function dropCommit(cs, wins, one, paid, isCus) {
+  S.pend = null;
+  const had = wins.map((w) => !!S.got[w.n]),
+    cp0 = isCus ? null : collProg(cs);
+  if (!isCus) lmAdd(cs, wins.length);
+  S.cst = S.cst || {};
+  const c0 = S.cst[cs.name] || { o: 0, n: 0 };
+  c0.o += wins.length;
+  c0.n = r2(c0.n + wins.reduce((a, w) => a + priceOf(rollVar(w)), 0) - one * wins.length);
+  S.cst[cs.name] = c0;
+  wins.forEach((w) => {
+    addInv(w);
+    const d0 = S.st.dry;
+    if (!isCus) {
+      trackDrop(w, cs);
+      dropAch(w);
+    }
+    if (RK(w.r) >= 4) mis('pink');
+    const x = w.v0 / Math.max(0.01, one);
+    if (x >= 20 && w.v0 >= 5)
+      announce(
+        fullName(w) + ` ×${Math.round(x)}` + (w.r === 4 && kindOf(cs) === 'case' && d0 >= 150 ? ` 🥶 po ${d0 + 1} skrz.` : ''),
+        w.r,
+        w.v0,
+      );
+    hist(w.r === 4 ? '★' : '📦', `${cs.name} → ${fullName(w)}`, w.v0 - one);
+  });
+  serAdd(wins, one);
+  autoSell(wins);
+  save();
+  renderTop();
+  renderOdds();
+  refreshGot();
+  return { cs, one: paid, had, cp0, cp1: isCus ? null : collProg(cs), x: wins[0].v0 / Math.max(0.01, one) };
 }
 function showMulti(ws) {
   lastMulti = ws;
@@ -417,8 +356,8 @@ function showMulti(ws) {
   $('mmAgain').hidden = !here;
   $('mmSellAgain').hidden = !here;
   $('mmGrid').style.gridTemplateColumns = `repeat(${Math.min(5, ws.length)},minmax(0,1fr))`;
-  $('mmAgain').textContent = `Otwórz ponownie ×${ws.length}`;
-  $('mmSellAgain').textContent = `Sprzedaj i otwórz ponownie ×${ws.length}`;
+  $('mmAgain').textContent = `Otwórz jeszcze ×${ws.length}`;
+  $('mmSellAgain').textContent = `Sprzedaj i otwórz ×${ws.length}`;
   $('mmGrid').innerHTML = ws.map((w) => tile(w, `data-mid="${w.id}"`, true, w.sold ? 'sold' : '')).join('');
   const left = ws.filter((w) => !w.sold).length;
   $('mmHint').textContent =
@@ -481,6 +420,7 @@ document.addEventListener('keydown', (e) => {
   if (pane !== 'cases' || cur == null) return;
   e.preventDefault();
   if (e.repeat || spinning) return;
+  if (opOn()) return $('opGo').click();
   if ($('m-item').classList.contains('on')) {
     const b = $('dActs').querySelector(e.shiftKey ? '[data-a=sellagain]' : '[data-a=again]');
     if (b) b.click();

@@ -1,10 +1,17 @@
 /* ===== UI ogólne ===== */
-let tt;
+/* komunikaty bez emoji na początku i w środku */
+const noEmo = (m) => String(m).replace(/[\p{Extended_Pictographic}\uFE0F]+\s*/gu, '');
+let tt,
+  toastQ = null; // w trakcie losowania komunikat czeka, żeby nie zasłaniał taśmy
 function toast(m, ms = 2200) {
+  if (opOn() && $('op').dataset.s !== 'tape') {
+    toastQ = [m, ms];
+    return;
+  }
   const t = $('toast');
   t.onclick = null;
   t.classList.remove('act');
-  t.textContent = m;
+  t.textContent = noEmo(m);
   t.classList.add('on');
   clearTimeout(tt);
   tt = setTimeout(() => t.classList.remove('on'), ms);
@@ -12,8 +19,13 @@ function toast(m, ms = 2200) {
 const mq = [];
 function msg(ico, t, b) {
   mq.push([ico, t, b]);
-  if (!$('m-msg').classList.contains('on')) nextMsg();
+  msgTry();
 }
+/* awans czy poziom czekają, aż skończy się otwieranie i zamknie okno z dropem */
+function msgTry() {
+  if (mq.length && !opOn() && !document.querySelector('#m-msg.on,#m-item.on,#m-multi.on,.epic')) nextMsg();
+}
+every(400, msgTry);
 function nextMsg() {
   const m = mq.shift();
   if (!m) {
@@ -88,7 +100,7 @@ function addXp(n) {
     msg(
       '⭐',
       `Poziom ${S.lvl}!`,
-      `Nagroda: ${fm(rew)}. Moneta daje teraz +${Math.round((cMult() - 1) * 100)}% za klik (+6% co poziom), auto-klikacz +${Math.round((mult() - 1) * 100)}%.${S.lvl % 5 === 0 ? ' Co 5 poziomów nagroda ×3!' : ''}`,
+      `Nagroda: ${fm(rew)}. Stuknięcie w skrzynkę daje teraz +${Math.round((cMult() - 1) * 100)}% za klik (+6% co poziom), auto-klikacz +${Math.round((mult() - 1) * 100)}%.${S.lvl % 5 === 0 ? ' Co 5 poziomów nagroda ×3!' : ''}`,
     );
     if (S.lvl >= 10) ach('lvl10');
   }
@@ -100,7 +112,6 @@ function renderLvl() {
   const x = Math.min(100, (S.xp / need(S.lvl)) * 100);
   $('xpBar').style.width = x + '%';
   $('coinwrap').style.setProperty('--xp', x.toFixed(1));
-  $('coinwrap').dataset.t = coinTier(myR());
 }
 function setMon(v) {
   const t = fm(v);
@@ -111,8 +122,8 @@ const CHEV = '<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M
 function renderTop() {
   requestAnimationFrame(tweenMoney);
   if (shownM == null) setMon(S.money);
-  $('rate').textContent = `ok. ${fm((perSec() + lnSec()) * 60)}/min`;
-  $('rate2').innerHTML = `<b>${fm(perClick())}</b> za klik`;
+  $('rate').textContent = '+' + fms((perSec() + lnSec()) * 60);
+  $('rate2').innerHTML = `<b>${fm(perClick())}</b> za stuknięcie`;
   $('u1').textContent = fm(c1());
   $('u1').disabled = S.money < c1();
   $('u1d').textContent = `Poz. ${S.cl} → ${fm(r2((perClick() * (S.cl + 2)) / (S.cl + 1)))}`;
@@ -131,16 +142,16 @@ function renderTop() {
     const one = oneCost(D.cases[cur]),
       cost = lnCost(D.cases[cur], cnt),
       frk = Math.min(cnt, lnFr(D.cases[cur].name));
-    const cmp = innerWidth < 1100;
-    $('openBtn').textContent = spinning
+    const cmp = true;
+    $('openBtn').innerHTML = spinning
       ? 'Losowanie…'
       : frk
         ? cost
-          ? `Otwórz · ${frk} gratis + ${fm(cost)}`
-          : `Otwórz gratis${frk > 1 ? ` ×${frk}` : ''}`
+          ? `Otwórz <i>${frk} gratis + ${fm(cost)}</i>`
+          : `Otwórz <i>gratis${frk > 1 ? ` ×${frk}` : ''}</i>`
         : cmp
-          ? `Otwórz · ${fm(cost)}`
-          : `Otwórz ${cnt > 1 ? cnt + '× ' : ''}· ` + fm(cost);
+          ? `Otwórz${cnt > 1 ? ` ×${cnt}` : ''} <i>${fm(cost)}</i>`
+          : `Otwórz${cnt > 1 ? ` ×${cnt}` : ''} <i>${fm(cost)}</i>`;
     $('cvCost').innerHTML = cmp
       ? `<b>${fm(one)}</b>${keyOf(D.cases[cur]) ? ' z kluczem' : ''}${boostLvl() ? ` · 🔥${Math.round(SUR[boostLvl()] * 100)}%` : ''}${cnt > 1 ? ` · ×${cnt}` : ''}`
       : (keyOf(D.cases[cur])
@@ -149,6 +160,7 @@ function renderTop() {
         (cnt > 1 ? ` · ×${cnt} = <b>${fm(cost)}</b>` : '');
     $('openBtn').disabled = spinning || S.money < cost;
   }
+  goalPay();
   if (worth() >= 1000) ach('k1');
 }
 let pane = 'click',
@@ -172,10 +184,13 @@ function navSync(b) {
   document.body.className = document.body.className.replace(/\bpane-\w+/g, '').trim() + ' pane-' + pane;
   $('navBack').hidden = !det;
   $('navT').textContent = TITLE[pane];
-  document.querySelectorAll('#rail button').forEach((x) => x.classList.toggle('par', det && x.dataset.p === lastMain));
+  document.querySelectorAll('#rail [data-p]').forEach((x) => x.classList.toggle('par', det && x.dataset.p === lastMain));
   const p = $('p-' + pane);
   if (p && !(pane === 'cases' && cur != null)) p.scrollTop = 0;
+  moreOpen(false);
   if (pane === 'click') renderHome();
+  glSync();
+  hudDraw();
   navFx();
 }
 document.addEventListener('click', (e) => {
@@ -188,13 +203,12 @@ document.addEventListener('click', (e) => {
     evRender();
   }
 });
-document.querySelectorAll('#rail button').forEach((b) =>
+document.querySelectorAll('#rail [data-p]').forEach((b) =>
   b.addEventListener('click', () => {
     if (MAINP.includes(pane)) lastMain = pane;
-    if (pane === 'casino' && b.dataset.p === 'casino' && ctab) casOpen(''); // drugi raz w Kasyno = sala gier
     pane = b.dataset.p;
     navSync(b);
-    document.querySelectorAll('#rail button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#rail [data-p]').forEach((x) => x.classList.toggle('on', x === b));
     document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + pane));
     ({
       inv: renderInv,
@@ -203,11 +217,8 @@ document.querySelectorAll('#rail button').forEach((b) =>
         if (cur == null) renderCases();
       },
       casino: () => {
+        casOpen(ctab);
         renderJack();
-        renderCLock();
-        lobbyInfo();
-        if (ctab === 'plk') plSetup();
-        if (ctab === 'sl') slSetup();
       },
       rank: () => {
         renderRank();

@@ -1,6 +1,6 @@
 /* ===== drzewko prestiżu ===== */
 const PKT = [
-    ['p1', 'Złota moneta', '+15% do kliku i auto-klikacza'],
+    ['p1', 'Mocny łom', '+15% do kliku i auto-klikacza'],
     ['p2', 'Weteran kolekcji', '+25% kasy i XP za skompletowanie'],
     ['p3', 'Łowca rzadkości', '×1,5 szansy na Ruby/Sapphire/Emerald/Black Pearl i więcej niebieskiego w CH'],
     ['p4', 'Gablota VIP', '+1 miejsce w gablocie i +30% jej dochodu'],

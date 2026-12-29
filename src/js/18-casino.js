@@ -55,7 +55,7 @@ function crDraw(m, el) {
     bx = $('crRk');
   bx.style.top = y + '%';
   bx.style.setProperty('--a', (m < 2 ? 12 + (m - 1) * 30 : Math.min(58, 42 + Math.log(m) * 7)) + 'deg');
-  const cc = m >= 10 ? '#FF7AB8' : m >= 5 ? '#BBA6FF' : m >= 2 ? '#FFC95C' : '#6FE3A2';
+  const cc = m >= 10 ? '#f0585c' : m >= 5 ? '#f7c95a' : m >= 2 ? '#f2a900' : '#e6ebf2';
   document.querySelector('#c-crash .crash').style.setProperty('--cc', cc);
   $('crMult').style.fontSize = '';
 }
@@ -73,7 +73,7 @@ function crCash(at) {
   hist('🚀', `Crash: wypłata ${at.toFixed(2)}×`, w - cr.bet);
   sfx('win');
   flashEl(document.querySelector('#c-crash .crash'), true);
-  burst(document.querySelector('#c-crash .crash'), '#3ddc84');
+  burst(document.querySelector('#c-crash .crash'), '#6fd08c');
   addMoney(w);
   S.st.casOut = r2(S.st.casOut + w);
   S.st.crBest = Math.max(S.st.crBest, at);
@@ -105,12 +105,12 @@ function crLoop() {
       bx.classList.add('bang');
       sfx('boom');
       vib(40);
-      FX.spark(q.left + q.width / 2, q.top + q.height / 2, '#FF7A5C', 50, 520);
-      FX.spark(q.left + q.width / 2, q.top + q.height / 2, '#FFC95C', 26, 340);
+      FX.spark(q.left + q.width / 2, q.top + q.height / 2, '#f0585c', 50, 520);
+      FX.spark(q.left + q.width / 2, q.top + q.height / 2, '#f2a900', 26, 340);
     }
     $('crMult').textContent = cr.cp.toFixed(2) + '×';
     $('crMult').style.color = 'var(--red)';
-    $('crLine').setAttribute('stroke', '#FF3B30');
+    $('crLine').setAttribute('stroke', '#f0585c');
     cr.hist.unshift(cr.cp);
     cr.hist.length = Math.min(cr.hist.length, 12);
     crHist();
@@ -167,7 +167,7 @@ $('crGo').addEventListener('click', () => {
   renderTop();
   save();
   $('crMult').style.color = '';
-  $('crLine').setAttribute('stroke', '#34C759');
+  $('crLine').setAttribute('stroke', '#e6ebf2');
   $('crGo').textContent = 'Wypłać';
   $('crGo').classList.remove('green');
   requestAnimationFrame(crLoop);
@@ -241,7 +241,7 @@ function rRender() {
         .join('')
     : '<span class="mute" style="font-size:12px">Nikt z graczy nie obstawił jeszcze tej rundy</span>';
   $('rHist').innerHTML = rHist
-    .map((n) => `<span style="background:${col(n) === 'r' ? '#c0392b' : col(n) === 'g' ? '#2fbf6c' : '#2c3140'}">${n}</span>`)
+    .map((n) => `<span style="background:${col(n) === 'r' ? '#a8343a' : col(n) === 'g' ? '#2f7f4c' : '#262e3b'}">${n}</span>`)
     .join('');
 }
 function rPay(n, bets, silent) {
@@ -254,7 +254,7 @@ function rPay(n, bets, silent) {
   if (!silent) {
     sfx(w > tot ? 'win' : 'lose');
     flashEl($('c-rou'), w > tot);
-    if (w > tot) burst($('c-rou'), c === 'g' ? '#3ddc84' : '#f0b93a');
+    if (w > tot) burst($('c-rou'), c === 'g' ? '#6fd08c' : '#f2a900');
   }
   if (c === 'g' && bets.g) S.st.rouG++;
   if (w) {
@@ -420,7 +420,7 @@ const BOTS = [
   'Patus_z_Discorda',
 ];
 const WHALE = 'Maciek_Kurierzyna 🚚';
-const PCOL = ['#4b9bff', '#f0b93a', '#b86bff', '#3ddc84', '#ff6fb1', '#5fe0d6', '#c9d1dc', '#ff9f43', '#7f8cff', '#a3e048'];
+const PCOL = ['#6ea8de', '#8b95a5', '#4f7ba8', '#c9d1dc', '#56627a', '#9fc3e6', '#73819a', '#b0bccb', '#5d8fbf', '#e6ebf2'];
 const JMAX = 50,
   JPER = 10,
   J_SPIN = 5000,
@@ -527,7 +527,7 @@ function jState(ri, R) {
       me: e.uid && e.uid === G.uid,
       items,
       v: e.real && e.v0 != null && items.length === e.items.length ? e.v0 : items.reduce((a, i) => a + priceOf(i), 0),
-      col: e.uid === G.uid ? '#ff5a3c' : e.whale ? '#f0b93a' : PCOL[ci++ % PCOL.length],
+      col: e.uid === G.uid ? '#f2a900' : e.whale ? '#f0585c' : PCOL[ci++ % PCOL.length],
     });
     if (n >= JMAX) {
       drawAt = e.at;
@@ -694,7 +694,7 @@ function jResolve() {
     hist('💰', `Jackpot ${R.n}: wygrana`, won - me.v);
     sfx('win');
     flashEl($('c-jack'), true);
-    burst($('c-jack'), '#f0b93a', 40);
+    burst($('c-jack'), '#f2a900', 40);
     S.st.casOut = r2(S.st.casOut + won);
     ach('jack');
     mis('cwin');
