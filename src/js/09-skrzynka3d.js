@@ -83,13 +83,14 @@ function glLoad() {
 /* wstawia jedno wspólne płótno tam, gdzie teraz potrzebna jest skrzynka */
 function glPut(mode, box, c) {
   if (!glOk() || !box) return;
-  const r = box.getBoundingClientRect();
-  if (r.width < 2) return;
-  const at = [mode, r.left | 0, r.top | 0, r.width | 0, r.height | 0].join();
   if (GLB.cv.parentNode !== box) {
     box.prepend(GLB.cv);
     GLB.at = '';
   }
+  const r = GLB.cv.getBoundingClientRect(); // na blacie płótno wystaje poza pole stukania, żeby nic nie ucinało skrzynki
+  GLB.cv.style.visibility = r.width < 2 ? 'hidden' : '';
+  if (r.width < 2) return;
+  const at = [mode, r.left | 0, r.top | 0, r.width | 0, r.height | 0].join();
   const key = c ? c.name : '';
   if (GLB.key !== key && c) {
     GLB.key = key;

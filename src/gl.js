@@ -38,6 +38,14 @@ const clamp = (x) => Math.max(0, Math.min(1, x)),
   back = (x) => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2),
   mixv = (a, b, k) => a + (b - a) * k;
 
+// sprężyny: pole, prędkość, sztywność, tłumienie
+const SPR = [
+  ['r', 'vr', 620, 27],
+  ['p', 'vp', 620, 27],
+  ['s', 'vs', 760, 30],
+  ['lid', 'vl', 240, 26],
+];
+
 async function geometry(url) {
   const buf = await (await fetch(url)).arrayBuffer(),
     n = new Uint32Array(buf, 0, 1)[0],
@@ -145,9 +153,16 @@ const CGL = {
     plate.position.set(0, H * 0.52, D / 2 + 0.0218);
     crate.add(plate);
     // światło ze środka
-    const grad = (w, h, fn) => {
-      const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-      fn(c.getContext('2d'));
+    const pix = (w, h, fn) => {
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: h }),
+        x = c.getContext('2d'),
+        d = x.createImageData(w, h);
+      for (let j = 0, i = 0; j < h; j++)
+        for (let k = 0; k < w; k++, i += 4) {
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+          d.data[i + 3] = 255 * clamp(fn((k + 0.5) / w, (j + 0.5) / h));
+        }
+      x.putImageData(d, 0, 0);
       return new CanvasTexture(c);
     };
     const add = (o) =>
@@ -164,31 +179,18 @@ const CGL = {
       new PlaneGeometry(0.59, 0.35),
       add({
         color: '#ffe3a6',
-        map: grad(64, 64, (x) => {
-          const g = x.createRadialGradient(32, 32, 4, 32, 32, 34);
-          g.addColorStop(0, '#fff');
-          g.addColorStop(1, '#b98a3c');
-          x.fillStyle = g;
-          x.fillRect(0, 0, 64, 64);
-        }),
+        map: pix(64, 64, (u, v) => 1 - 0.45 * Math.hypot(u - 0.5, v - 0.5) * 2),
       }),
     );
     inside.rotation.x = -Math.PI / 2;
     inside.position.y = H - 0.045;
     crate.add(inside);
-    const rayT = grad(128, 128, (x) => {
-        const g = x.createLinearGradient(0, 128, 0, 0);
-        g.addColorStop(0, 'rgba(255,255,255,.95)');
-        g.addColorStop(0.4, 'rgba(255,255,255,.26)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        x.filter = 'blur(5px)';
-        x.fillStyle = g;
-        x.beginPath();
-        x.moveTo(44, 128);
-        x.lineTo(84, 128);
-        x.lineTo(118, 0);
-        x.lineTo(10, 0);
-        x.fill();
+    // snop: szerszy u góry, miękki na bokach i gasnący ku górze
+    const rayT = pix(64, 96, (u, v) => {
+        const up = 1 - v,
+          half = 0.16 + up * 0.27,
+          e = clamp(1 - Math.abs(u - 0.5) / half);
+        return e * e * (3 - 2 * e) * Math.pow(1 - up, 1.7) * 0.95;
       }),
       rays = [];
     for (let i = 0; i < 9; i++) {
@@ -212,17 +214,19 @@ const CGL = {
     sh.rotation.x = -Math.PI / 2;
     sh.receiveShadow = true;
     const ct = new Mesh(
-      new PlaneGeometry(1.02, 0.78),
+      new PlaneGeometry(1.1, 0.84),
       new MeshBasicMaterial({
         transparent: true,
         depthWrite: false,
         toneMapped: false,
         color: '#0d0905',
         opacity: 0.85,
-        map: grad(128, 96, (x) => {
-          x.filter = 'blur(9px)';
-          x.fillStyle = '#fff';
-          x.fillRect(27, 26, 74, 46);
+        map: pix(96, 72, (u, v) => {
+          // pełny pod dnem, miękko znika poza obrysem skrzynki
+          const dx = Math.max(0, Math.abs(u - 0.5) - 0.24) / 0.24,
+            dy = Math.max(0, Math.abs(v - 0.5) - 0.2) / 0.28,
+            e = clamp(1 - Math.hypot(dx, dy));
+          return e * e * (3 - 2 * e);
         }),
       }),
     );
@@ -260,24 +264,8 @@ const CGL = {
       pt,
       cam: new PerspectiveCamera(30, 1.6, 0.05, 30),
     });
-    this.a = {
-      y: 0,
-      vy: 0,
-      z: 0,
-      vz: 0,
-      x: 0,
-      vx: 0,
-      sq: 0,
-      vs: 0,
-      lid: 0,
-      vl: 0,
-      lid0: 0,
-      glow: 0,
-      glow0: 0,
-      yaw: 0,
-      vyaw: 0,
-      sh: 0,
-    };
+    this.a = {};
+    this.rest();
     this.ready = true;
     this.sheen('#6d7a4a', '');
   },
@@ -319,16 +307,19 @@ const CGL = {
       h = Math.max(2, box.h);
     this.gl.setPixelRatio(dpr);
     this.gl.setSize(w, h, false);
-    this.sh.visible = this.ct.visible = true;
+    // na warsztacie cień kończy się tam, gdzie blat, inaczej kładłby się na ścianie
+    const bench = mode === 'home';
+    this.sh.scale.set(bench ? 0.404 : 1, bench ? 0.181 : 1, 1);
+    this.sh.position.set(bench ? -0.31 : 0, 0, bench ? 0.154 : 0);
     if (mode === 'home') {
       // ta sama kamera co w wyrenderowanym tle, płótno pokazuje tylko jego wycinek
       this.set([0, 1.5, 4.3], [0, 1.45, 0]);
       c.fov = 48.46;
       c.aspect = box.sw / box.sh;
       c.setViewOffset(box.sw, box.sh, box.x, box.y, w, h);
-      r.position.set(-1.375, 0.927, 0.52);
-      r.scale.setScalar(1.36);
-      this.yaw0 = 0.3;
+      r.position.set(-1.455, 0.927, 0.42);
+      r.scale.setScalar(1.2);
+      this.yaw0 = 0.26;
       this.light([-3.2, 3.7, 3.4], 3.4);
     } else if (mode === 'view') {
       this.set([0, 0.6, 1.72], [0, 0.17, 0]);
@@ -368,24 +359,27 @@ const CGL = {
     s.far = 9;
     s.updateProjectionMatrix();
   },
-  // uderzenie: side −1..1 to miejsce dotknięcia
+  // uderzenie: side −1..1 to miejsce dotknięcia. Każde ustawia ten sam wychył od zera, więc szybkie stukanie się nie sumuje
   hit(side = 0, crit = false) {
     if (!this.ready) return;
     const a = this.a,
-      k = crit ? 1.7 : 1;
-    if (a.y < 0.03) a.vy = 0.72 * k; // seria szybkich stuknięć podbija skrzynkę, ale jej nie odrywa od stołu
-    a.vz = Math.max(-5, Math.min(5, a.vz - side * 2.6 * k));
-    a.vx = Math.min(2.4, a.vx + 1.1 * k);
-    a.vs = Math.max(-5, a.vs - 3.2 * k);
-    a.vl = Math.min(17, a.vl + (crit ? 17 : 4.2));
-    if (crit) a.glow = 1;
+      k = crit ? 1.5 : 1;
+    a.r = -Math.max(-1, Math.min(1, side)) * 0.055 * k;
+    a.p = 0.05 * k;
+    a.s = k;
+    a.vr = a.vp = a.vs = 0;
+    if (crit) {
+      // kryt: zatrzaski puszczają, wieko odskakuje i samo się zamyka; przy kolejnych krytach z rzędu zostaje otwarte
+      const now = performance.now();
+      a.pop = now - (this.popAt || -9999) < 1100 ? 1 : 0.42;
+      this.popAt = now;
+    }
     this.kick();
   },
-  // gorączka: uchylone wieko i światło w środku
+  // gorączka: odpięte zatrzaski, uchylone wieko i światło w środku (tylko na blacie)
   fever(on) {
     if (!this.ready) return;
-    this.a.lid0 = on ? 0.3 : 0;
-    this.a.glow0 = on ? 0.85 : 0;
+    this.a.hot = on;
     this.kick();
   },
   spin(v) {
@@ -393,21 +387,22 @@ const CGL = {
     this.kick();
   },
   rest() {
+    // r, p, s: przechył na bok, w tył i ściśnięcie; lid, la: wieko i zatrzaski
     Object.assign(this.a, {
-      y: 0,
-      vy: 0,
-      z: 0,
-      vz: 0,
-      x: 0,
-      vx: 0,
-      sq: 0,
+      r: 0,
+      vr: 0,
+      p: 0,
+      vp: 0,
+      s: 0,
       vs: 0,
       lid: 0,
       vl: 0,
+      la: 0,
       glow: 0,
       yaw: 0,
       vyaw: 0,
       sh: 0,
+      pop: 0,
     });
     this.seq = null;
   },
@@ -458,7 +453,7 @@ const CGL = {
   tick(now) {
     this.raf = 0;
     if (!this.ready) return;
-    const dt = Math.min(0.04, (now - this.last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000));
     this.last = now;
     const { cam: c, crate: k, a } = this;
     let alive = false,
@@ -498,48 +493,50 @@ const CGL = {
       tg.set(0, mixv(this.t0.y, 0.12, pu), 0);
       this.ct.material.opacity = 0.85 * (1 - clamp(y * 1.6));
     } else {
-      const sp = (p, v, k1, d, g = 0) => {
-        a[v] += (-(a[p] - g) * k1 - a[v] * d) * dt;
-        a[p] += a[v] * dt;
-        if (Math.abs(a[v]) > 0.004 || Math.abs(a[p] - g) > 0.0008) alive = true;
+      const hot = a.hot && this.mode === 'home',
+        open = hot || a.pop > 0;
+      a.pop = Math.max(0, a.pop - dt);
+      const goal = { r: 0, p: 0, s: 0, lid: a.pop > 0.16 ? 0.85 : hot ? 0.34 : 0 };
+      // stały mały krok: ruch jest taki sam przy 30, 60 i 120 klatkach
+      for (let left = dt; left > 0; left -= 1 / 240) {
+        const h = Math.min(left, 1 / 240);
+        for (const [x, v, k1, d] of SPR) {
+          a[v] += ((goal[x] - a[x]) * k1 - a[v] * d) * h;
+          a[x] += a[v] * h;
+        }
+        if (a.lid < 0) {
+          a.lid = 0;
+          a.vl = 0;
+        }
+      }
+      for (const [x, v] of SPR) {
+        if (Math.abs(a[v]) > 0.01 || Math.abs(a[x] - goal[x]) > 0.0015) alive = true;
         else {
-          a[p] = g;
+          a[x] = goal[x];
           a[v] = 0;
         }
-      };
-      // skok i lądowanie
-      if (a.y > 0 || a.vy > 0) {
-        a.vy -= 6.4 * dt;
-        a.y += a.vy * dt;
-        if (a.y <= 0) {
-          a.y = 0;
-          a.vy = a.vy < -0.5 ? -a.vy * 0.22 : 0;
-          a.vs -= 0.9;
-        }
-        alive = true;
       }
-      sp('z', 'vz', 260, 13);
-      sp('x', 'vx', 260, 13);
-      sp('sq', 'vs', 420, 17);
-      sp('lid', 'vl', 190, 15, a.lid0);
-      if (a.lid < 0) {
-        a.lid = 0;
-        a.vl = Math.abs(a.vl) * 0.25;
-      }
+      // zatrzaski wiszą odpięte, dopóki wieko nie siądzie
+      const lt = open || a.lid > 0.03 ? 1.9 : 0;
+      a.la += (lt - a.la) * Math.min(1, dt * (lt ? 34 : 20));
+      if (Math.abs(lt - a.la) > 0.01) alive = true;
+      else a.la = lt;
+      const gt = a.pop > 0.1 ? 1 : hot ? 0.85 : 0;
+      a.glow += (gt - a.glow) * Math.min(1, dt * 12);
+      if (Math.abs(gt - a.glow) > 0.01) alive = true;
+      else a.glow = gt;
       if (Math.abs(a.vyaw) > 0.003) {
         a.yaw += a.vyaw * dt;
         a.vyaw *= Math.exp(-3.2 * dt);
         alive = true;
       }
-      a.glow += (a.glow0 - a.glow) * Math.min(1, dt * 5);
-      if (Math.abs(a.glow - a.glow0) > 0.01) alive = true;
-      else a.glow = a.glow0;
-      if (a.lid0) alive = true;
-      k.position.y = a.y;
-      k.rotation.set(a.x * 0.05, this.yaw0 + a.yaw, a.z * 0.055);
-      k.scale.set(1 - a.sq * 0.25, 1 + a.sq * 0.5, 1 - a.sq * 0.25);
-      this.pose(a.lid, a.lid * 0.5, a.lid * 0.5, a.glow);
-      this.ct.material.opacity = 0.85 * (1 - clamp(a.y * 3));
+      if (open) alive = true;
+      // kołysze się na krawędzi dna: środek unosi się tyle, żeby nic nie weszło w blat
+      k.position.y = Math.abs(Math.sin(a.r)) * 0.33 + Math.abs(Math.sin(a.p)) * 0.21;
+      k.rotation.set(-a.p, this.yaw0 + a.yaw, a.r);
+      k.scale.set(1 + a.s * 0.022, 1 - a.s * 0.05, 1 + a.s * 0.022);
+      this.pose(a.lid, a.la, a.la, a.glow);
+      this.ct.material.opacity = 0.85;
     }
     if (a.sh > 0.0004) {
       px = (Math.random() - 0.5) * a.sh * 2;

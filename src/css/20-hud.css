@@ -725,6 +725,11 @@ body.nav .pane.on:not(#p-click) {
   height: 100%;
   pointer-events: none;
 }
+.coinwrap .glc {
+  inset: 0 auto auto -60px;
+  width: calc(100% + 140px);
+  height: calc(100% + 40px);
+}
 .coin {
   position: absolute;
   inset: 24% 0 0;

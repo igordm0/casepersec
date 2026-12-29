@@ -189,7 +189,6 @@ function navSync(b) {
   if (p && !(pane === 'cases' && cur != null)) p.scrollTop = 0;
   moreOpen(false);
   if (pane === 'click') renderHome();
-  glSync();
   hudDraw();
   navFx();
 }
@@ -230,5 +229,6 @@ document.querySelectorAll('#rail [data-p]').forEach((b) =>
     })[pane]?.();
     renderBoostBtn();
     if (pane === 'work') wkTab(wtab);
+    glSync(); // dopiero teraz ekran jest widoczny i ma rozmiar
   }),
 );

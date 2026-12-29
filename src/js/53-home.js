@@ -88,6 +88,7 @@ const art = (id, k, h) => {
 function renderHome() {
   if (!D || pane !== 'click') return;
   renderGoal();
+  glSync();
   vitDraw();
   const d = (S.mis && S.mis.d) || [],
     rd = [...d, ...((S.mis && S.mis.w) || [])].filter((m) => m.done && !m.cl).length,
