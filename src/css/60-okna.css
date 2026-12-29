@@ -295,3 +295,23 @@
   fill: currentColor;
   stroke: none;
 }
+@media (max-height: 500px) {
+  .modal {
+    scrollbar-width: none;
+  }
+  #m-acct .box {
+    max-width: 560px !important;
+    padding: 12px 20px 14px;
+  }
+  #m-acct .field {
+    margin-top: 4px !important;
+    gap: 3px;
+  }
+  #m-acct input {
+    min-height: 38px;
+  }
+  #m-acct .acts > *,
+  #m-acct #acSw {
+    min-height: 42px;
+  }
+}

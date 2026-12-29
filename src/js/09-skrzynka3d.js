@@ -15,7 +15,7 @@ const PAINT = {
   'CS:GO Weapon Case 3': '#2b2e33',
   'Operation Bravo Case': '#2b2e33',
 };
-const PAINTK = { case: '#a8781a', sticker: '#3c4654', souvenir: '#8c7434', collection: '#4c5a3a', custom: '#6d2b2b' };
+const PAINTK = { case: '#b9851b', sticker: '#3c4654', souvenir: '#8c7434', collection: '#4c5a3a', custom: '#6d2b2b' };
 const paintOf = (c) => PAINT[c.name] || PAINTK[kindOf(c)] || PAINTK.case;
 const shortCase = (c) =>
   String(c.name)
